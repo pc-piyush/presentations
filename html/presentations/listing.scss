@@ -4,7 +4,7 @@
 // Mirrors html/dfb.scss `.project-list` but self-contained so it can sit
 // alongside the DFB theme without pulling in that theme's defaults.
 
-$talks-accent: #D6001C;                        // DFB red
+$talks-accent: var(--pc-accent, #4F46E5);   // set by indigo / indigo_dark
 $talks-rule:   rgba(128, 128, 128, 0.22);      // reads on both light and dark
 $talks-chip:   rgba(128, 128, 128, 0.18);
 

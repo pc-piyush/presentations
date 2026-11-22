@@ -19,8 +19,8 @@ brand: brand/_brand.yml
 format:
   html:
     theme:
-      light: ["html/dfb.scss", "html/presentations/listing.scss", "brand"]
-      dark: ["html/dfb_dark.scss", "html/presentations/listing.scss", "brand"]
+      light: ["brand", "html/indigo.scss", "html/presentations/listing.scss"]
+      dark: ["brand", "html/indigo_dark.scss", "html/presentations/listing.scss"]
 ---
 
 ## Presentations
