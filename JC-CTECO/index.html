@@ -163,21 +163,35 @@ Piyush Chaudhari
 <div class="three-col">
 <div class="card">
 <p><strong>Observe vs.&nbsp;act</strong></p>
-<p><span class="math inline">\(P(Y\mid X)\)</span> tells you what to expect when you <em>observe</em>; <span class="math inline">\(P(Y\mid do(X))\)</span> tells you what happens when you <em>act</em>. Generalizing under shift needs the second</p>
+<ul>
+<li><p><span class="math inline">\(P(Y\mid X)\)</span> tells you what to expect when you <em>observe</em></p></li>
+<li><p><span class="math inline">\(P(Y\mid do(X))\)</span> tells you what happens when you <em>act</em></p></li>
+<li><p>Generalizing under shift needs the second</p></li>
+</ul>
 </div>
 <div class="card">
 <p><strong>Modular mechanisms</strong></p>
-<p><strong>ICM:</strong> a system is built from independent mechanisms <span class="math inline">\(P(X_i\mid\mathbf{PA}_i)\)</span>. <strong>SMS:</strong> real-world changes touch only a few of them, so the causal factorization transfers</p>
+<ul>
+<li><strong>ICM:</strong> a system is built from independent mechanisms <span class="math inline">\(P(X_i\mid\mathbf{PA}_i)\)</span></li>
+<li><strong>SMS:</strong> real-world changes touch only a few of them, so the causal factorization transfers</li>
+</ul>
 </div>
 <div class="card">
 <p><strong>Variables aren’t given</strong></p>
-<p>Causal inference assumes well-defined variables; real inputs are pixels, waveforms, EHR codes. <strong>CRL</strong> = learning representations that behave like causal variables</p>
+<ul>
+<li><p>Causal inference assumes well-defined variables; real inputs are pixels, waveforms, EHR codes.</p></li>
+<li><p><strong>CRL</strong> = learning representations that behave like causal variables</p></li>
+</ul>
 </div>
 </div>
 <div class="callout callout-none no-icon callout-style-simple">
 <div class="callout-body">
 <div class="callout-content">
-<p>The CRL paper’s ladder (Table I): statistical models are easy to learn but can’t answer “what if”; SCMs answer interventions and counterfactuals but are hard to learn. <strong>The agenda: get the top rows’ capabilities with the bottom row’s learnability</strong></p>
+<ul>
+<li><p>The CRL paper’s ladder (Table I): statistical models are easy to learn but can’t answer “what if”</p></li>
+<li><p>SCMs answer interventions and counterfactuals but are hard to learn</p></li>
+</ul>
+<p><strong>The goal: get the top rows’ capabilities with the bottom row’s learnability</strong></p>
 </div>
 </div>
 </div>
@@ -228,12 +242,12 @@ Piyush Chaudhari
 <p>The hierarchy from the CRL paper (Table I), with today’s model added</p>
 <table class="caption-top">
 <colgroup>
-<col style="width: 29%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
+<col style="width: 20%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -297,7 +311,10 @@ Piyush Chaudhari
 </div>
 </div>
 <div class="callout-pink">
-<p>† The paper says “counterfactual”, but <span class="math inline">\(\mathbb{E}(\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}]\mid\overline{\mathbf{H}}_t)\)</span> is a history-conditional <strong>interventional</strong> expectation. It doesn’t infer a patient’s noise terms the way an SCM counterfactual does</p>
+<p>† The paper specifies <span class="math inline">\(\mathbb{E}(\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}]\mid\overline{\mathbf{H}}_t)\)</span>, which is a history-conditional <strong>interventional</strong> expectation, which is definitionally different from a <strong>counterfactual</strong> expectation <span class="math inline">\(\mathbb{E}(\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}]\mid\overline{\mathbf{H}}_t,\overline{\mathbf{A}}_t)\)</span>, which is what an SCM would give.</p>
+<ul>
+<li>It doesn’t infer a patient’s noise terms the way an SCM counterfactual does</li>
+</ul>
 </div>
 </div>
 </section>
@@ -308,7 +325,7 @@ Piyush Chaudhari
 <div class="callout-content">
 <p><strong>Core idea:</strong></p>
 <ul>
-<li><p>Clinicians want to know *“what would happen to this patient’s trajectory <strong>if</strong> we applied treatment plan* <span class="math inline">\(\overline{\mathbf{a}}\)</span> over the next <span class="math inline">\(\tau\)</span> steps?”</p></li>
+<li><p>Clinicians want to know “what would happen to this patient’s trajectory <strong>if</strong> we applied treatment plan <span class="math inline">\(\overline{\mathbf{a}}\)</span> over the next <span class="math inline">\(\tau\)</span> steps?”</p></li>
 <li><p>Existing deep methods (RMSNs, CRN, G-Net) all rest on one- or two-layer <strong>LSTMs</strong>, which struggle with long-range dependencies in EHR data</p></li>
 <li><p>The <strong>Causal Transformer (CT)</strong> replaces them with three cross-attending transformers and a new adversarial <strong>counterfactual domain confusion (CDC)</strong> loss</p></li>
 </ul>
@@ -481,17 +498,21 @@ Piyush Chaudhari
 </div>
 </div>
 <div class="callout-pink">
-<p>Under these, the target can be written as a <strong>G-computation</strong> integral over future covariates and outcomes. G-Net estimates that integral with Monte Carlo sampling; CT instead learns treatment-invariant representations. Assumption 3 is <strong>untestable</strong> and does the heavy lifting on real EHR data</p>
+<ul>
+<li>Under these, the target can be written as a <strong>G-computation</strong> integral over future covariates and outcomes</li>
+<li>G-Net estimates that integral with Monte Carlo sampling; CT instead learns treatment-invariant representations</li>
+<li>Assumption 3 is <strong>untestable</strong> and does the heavy lifting on real EHR data</li>
+</ul>
 </div>
 </section>
 <section id="where-ct-sits" class="slide level2">
 <h2>Where CT Sits</h2>
 <table class="caption-top">
 <colgroup>
-<col style="width: 21%">
-<col style="width: 21%">
-<col style="width: 34%">
-<col style="width: 21%">
+<col style="width: 22%">
+<col style="width: 22%">
+<col style="width: 31%">
+<col style="width: 22%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -898,13 +919,13 @@ Piyush Chaudhari
 <p>RMSE, random trajectories (Table 1, selected horizons; CT sd ≤ 0.02)</p>
 <table class="caption-top" style="width:100%;">
 <colgroup>
-<col style="width: 20%">
-<col style="width: 13%">
-<col style="width: 13%">
-<col style="width: 13%">
-<col style="width: 13%">
-<col style="width: 13%">
-<col style="width: 13%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -1083,12 +1104,12 @@ Piyush Chaudhari
 <div class="tight">
 <table class="caption-top">
 <colgroup>
-<col style="width: 12%">
-<col style="width: 37%">
-<col style="width: 12%">
-<col style="width: 12%">
-<col style="width: 12%">
-<col style="width: 12%">
+<col style="width: 14%">
+<col style="width: 25%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
 </colgroup>
 <thead>
 <tr class="header">
