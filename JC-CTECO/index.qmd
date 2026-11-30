@@ -1,0 +1,878 @@
+---
+title: "Causal Transformer for Estimating Counterfactual Outcomes"
+subtitle: "Melnychuk, Frauen & Feuerriegel, ICML 2022"
+author: "Piyush Chaudhari"
+institute: "Journal Club"
+date: "2026-11-30"
+description: "How a three-stream transformer with a counterfactual domain confusion loss estimates patient outcomes under hypothetical treatment plans from observational EHR data."
+brand: ../brand/_brand.yml
+categories: ["Journal Club", "Causal AI"]
+format:
+  revealjs:
+    theme: cteco.scss
+    slide-number: c/t
+    progress: true
+    chalkboard: true
+    menu: true
+    hash: true
+    transition: none
+    background-transition: none
+    width: 1280
+    height: 720
+    margin: 0.08
+    logo: "../photos/Piyush.png"
+    footer: "[Causal Transformer for Estimating Counterfactual Outcomes (Melnychuk et al., ICML 2022)](https://arxiv.org/abs/2204.07258)"
+    embed-resources: false
+    incremental: false
+---
+
+## Last Time: Towards Causal Representation Learning
+
+*Schölkopf et al., 2021: a perspective paper on why i.i.d. ML breaks under change*
+
+:::::: three-col
+::: card
+**Observe vs. act**
+
+$P(Y\mid X)$ tells you what to expect when you *observe*; $P(Y\mid do(X))$ tells you what happens when you *act*. Generalizing under shift needs the second
+:::
+
+::: card
+**Modular mechanisms**
+
+**ICM:** a system is built from independent mechanisms $P(X_i\mid\mathbf{PA}_i)$. **SMS:** real-world changes touch only a few of them, so the causal factorization transfers
+:::
+
+::: card
+**Variables aren't given**
+
+Causal inference assumes well-defined variables; real inputs are pixels, waveforms, EHR codes. **CRL** = learning representations that behave like causal variables
+:::
+::::::
+
+::: callout
+The CRL paper's ladder (Table I): statistical models are easy to learn but can't answer "what if"; SCMs answer interventions and counterfactuals but are hard to learn. **The agenda: get the top rows' capabilities with the bottom row's learnability**
+:::
+
+------------------------------------------------------------------------
+
+## From CRL to the Causal Transformer
+
+Today's paper is one concrete instance of that agenda, in a narrower clinical setting
+
+| Idea from JC-CRL | How the Causal Transformer uses it |
+|------------------------------|--------------------------------------------------|
+| **Interventions** $do(\cdot)$ | The query is an intervention on treatments: outcomes under a chosen plan $\overline{\mathbf{a}}_{t:t+\tau-1}$, written as potential outcomes $\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}]$ |
+| **Prediction under shift** | Treated and untreated patients differ systematically; a new treatment plan *is* a distribution shift away from the observational policy |
+| **Invariant representations** | A **balanced** representation $\mathbf{\Phi}_t$ whose distribution doesn't depend on the treatment received. The CDC loss is borrowed straight from **domain adaptation** |
+| **Modularity** | Separate subnetworks for covariates, treatments and outcomes, joined by cross-attention (an architectural nod, not learned causal mechanisms) |
+| **Confounders break discovery** | Assumed away: **sequential ignorability** says every confounder is in the observed history |
+
+::: callout-pink
+The key difference: CT **does not learn causal variables**. $\mathbf{X}$, $\mathbf{A}$, $\mathbf{Y}$ and the causal graph are given; representation learning is used only to *adjust for confounding*. It is causal inference *with* deep representations, not causal representation learning
+:::
+
+------------------------------------------------------------------------
+
+## Where CT Sits on the CRL Ladder
+
+The hierarchy from the CRL paper (Table I), with today's model added
+
+| Model | Predict i.i.d. | Predict under intervention | Counterfactuals | Physical insight | Learn from data |
+|---------------------|:--------:|:--------:|:--------:|:--------:|:--------:|
+| **Mechanistic / physical** | [yes]{.good} | [yes]{.good} | [yes]{.good} | [yes]{.good} | [?]{.unk} |
+| **Structural causal model** | [yes]{.good} | [yes]{.good} | [yes]{.good} | [?]{.unk} | [?]{.unk} |
+| **Causal graphical model** | [yes]{.good} | [yes]{.good} | [no]{.bad} | [?]{.unk} | [?]{.unk} |
+| [**Causal Transformer**]{.ours} | [yes]{.good} | [yes, on treatments*]{.good} | [partial†]{.unk} | [no]{.bad} | [yes]{.good} |
+| **Statistical model** | [yes]{.good} | [no]{.bad} | [no]{.bad} | [no]{.bad} | [yes]{.good} |
+
+::::: two-col
+::: callout
+\* Only for interventions on $\mathbf{A}$, and only under consistency, overlap and **no unobserved confounding**. The model learns from raw observational EHR data, the bottom row's strength
+:::
+
+::: callout-pink
+† The paper says "counterfactual", but $\mathbb{E}(\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}]\mid\overline{\mathbf{H}}_t)$ is a history-conditional **interventional** expectation. It doesn't infer a patient's noise terms the way an SCM counterfactual does
+:::
+:::::
+
+------------------------------------------------------------------------
+
+## Paper at a Glance
+
+::: callout
+**Core idea:**
+
+- Clinicians want to know *"what would happen to this patient's trajectory **if** we applied treatment plan* $\overline{\mathbf{a}}$ over the next $\tau$ steps?"
+
+- Existing deep methods (RMSNs, CRN, G-Net) all rest on one- or two-layer **LSTMs**, which struggle with long-range dependencies in EHR data
+
+- The **Causal Transformer (CT)** replaces them with three cross-attending transformers and a new adversarial **counterfactual domain confusion (CDC)** loss
+:::
+
+Two contributions:
+
+1.  A multi-input transformer architecture with separate subnetworks for **covariates, treatments and outcomes**, trained end-to-end in a single stage
+
+2.  The **CDC loss**: learn representations predictive of the next outcome but *non-predictive* of the current treatment, with a theorem showing this yields balanced representations
+
+------------------------------------------------------------------------
+
+## Motivation
+
+Personalized medicine needs **counterfactual outcomes over time**, estimated from observational data such as EHRs
+
+::::: two-col
+::: {}
+**Why not just run trials?**
+
+- RCTs are costly, often impractical, and sometimes unethical
+- They estimate *average* effects of fixed regimens, not a given patient's trajectory
+- Observational ICU and EHR data are abundant and longitudinal
+:::
+
+::: {}
+**Why not just fit a sequence model?**
+
+- Naive ML on observational data is **biased** under time-varying confounding
+- Treatments change *future covariates*, which then drive *future treatments*
+- Medical effects are often **long-range** (the paper cites obesity, multiple sclerosis and diabetes)
+:::
+:::::
+
+::: callout-pink
+State of the art in 2022 (RMSNs, CRN, G-Net) handles confounding, but every one of them is built on shallow LSTM encoder–decoders
+:::
+
+------------------------------------------------------------------------
+
+## Time-Varying Confounding
+
+```{=html}
+<div class="diagram">
+<svg viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg" font-family="Public Sans, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ct-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1F1D2E"/>
+    </marker>
+    <marker id="ct-arr-pink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#EC4899"/>
+    </marker>
+  </defs>
+  <rect x="2" y="2" width="996" height="296" rx="12" fill="#FFFFFF" stroke="#E6E1FB"/>
+  <!-- row labels -->
+  <text x="40" y="66" font-size="16" fill="#4B4963">covariates</text>
+  <text x="40" y="156" font-size="16" fill="#4B4963">treatments</text>
+  <text x="40" y="246" font-size="16" fill="#4B4963">outcomes</text>
+  <!-- edges -->
+  <line x1="200" y1="88" x2="200" y2="120" stroke="#1F1D2E" stroke-width="2.5" marker-end="url(#ct-arr)"/>
+  <line x1="221" y1="77" x2="457" y2="223" stroke="#1F1D2E" stroke-width="2.5" marker-end="url(#ct-arr)"/>
+  <line x1="227" y1="158" x2="452" y2="230" stroke="#1F1D2E" stroke-width="2.5" marker-end="url(#ct-arr)"/>
+  <line x1="225" y1="138" x2="455" y2="74" stroke="#EC4899" stroke-width="3" marker-end="url(#ct-arr-pink)"/>
+  <line x1="480" y1="212" x2="480" y2="180" stroke="#1F1D2E" stroke-width="2.5" marker-end="url(#ct-arr)"/>
+  <line x1="480" y1="88" x2="480" y2="120" stroke="#EC4899" stroke-width="3" marker-end="url(#ct-arr-pink)"/>
+  <line x1="501" y1="77" x2="737" y2="223" stroke="#EC4899" stroke-width="3" marker-end="url(#ct-arr-pink)"/>
+  <line x1="507" y1="158" x2="732" y2="230" stroke="#1F1D2E" stroke-width="2.5" marker-end="url(#ct-arr)"/>
+  <!-- nodes: time t -->
+  <circle cx="200" cy="60" r="28" fill="#C4B5FD"/><text x="200" y="67" text-anchor="middle" font-size="19" font-weight="700" fill="#08080F">X<tspan font-size="13" dy="4">t</tspan></text>
+  <circle cx="200" cy="150" r="28" fill="#4F46E5"/><text x="200" y="157" text-anchor="middle" font-size="19" font-weight="700" fill="#FFFFFF">A<tspan font-size="13" dy="4">t</tspan></text>
+  <!-- nodes: time t+1 -->
+  <circle cx="480" cy="60" r="28" fill="#C4B5FD" stroke="#EC4899" stroke-width="4"/><text x="480" y="67" text-anchor="middle" font-size="19" font-weight="700" fill="#08080F">X<tspan font-size="13" dy="4">t+1</tspan></text>
+  <circle cx="480" cy="150" r="28" fill="#4F46E5"/><text x="480" y="157" text-anchor="middle" font-size="19" font-weight="700" fill="#FFFFFF">A<tspan font-size="13" dy="4">t+1</tspan></text>
+  <circle cx="480" cy="240" r="28" fill="#FBBF24"/><text x="480" y="247" text-anchor="middle" font-size="19" font-weight="700" fill="#08080F">Y<tspan font-size="13" dy="4">t+1</tspan></text>
+  <!-- nodes: time t+2 -->
+  <circle cx="760" cy="240" r="28" fill="#FBBF24"/><text x="760" y="247" text-anchor="middle" font-size="19" font-weight="700" fill="#08080F">Y<tspan font-size="13" dy="4">t+2</tspan></text>
+  <!-- annotation -->
+  <rect x="610" y="26" width="370" height="96" rx="8" fill="#FDF2F8" stroke="#EC4899"/>
+  <text x="625" y="54" font-size="16" font-weight="700" fill="#BE185D">X<tspan font-size="12" dy="4">t+1</tspan><tspan dy="-4"> plays two roles at once</tspan></text>
+  <text x="625" y="80" font-size="15" fill="#1F1D2E">• a mediator of the earlier treatment A<tspan font-size="11" dy="4">t</tspan></text>
+  <text x="625" y="104" font-size="15" fill="#1F1D2E">• a confounder of the next treatment A<tspan font-size="11" dy="4">t+1</tspan></text>
+  <!-- time axis -->
+  <text x="200" y="290" text-anchor="middle" font-size="15" fill="#4B4963">time t</text>
+  <text x="480" y="290" text-anchor="middle" font-size="15" fill="#4B4963">time t+1</text>
+  <text x="760" y="290" text-anchor="middle" font-size="15" fill="#4B4963">time t+2</text>
+</svg>
+</div>
+<div class="figsrc">Simplified from the paper's causal diagram (Fig. 3); static covariates and noise omitted</div>
+```
+
+::::: two-col
+::: {}
+**Condition on** $X_{t+1}$: you block part of $A_t$'s effect (over-adjustment)
+:::
+
+::: {}
+**Don't condition on it**: $A_{t+1}$ is confounded (selection bias)
+:::
+:::::
+
+::: callout
+Standard regression can't get both right. This is why the field uses IPTW (MSMs, RMSNs), G-computation (G-Net) or **balanced representations** (CRN, CT)
+:::
+
+------------------------------------------------------------------------
+
+## Problem Formulation
+
+For patient $i$ at each time step $t = 1,\dots,T^{(i)}$:
+
+| Symbol | Meaning | Example (ICU) |
+|--------------------|--------------------------|--------------------------|
+| $\mathbf{X}_t \in \mathbb{R}^{d_x}$ | time-varying covariates | heart rate, vitals |
+| $\mathbf{A}_t \in \{a_1,\dots,a_{d_a}\}$ | categorical treatments | ventilation on / off |
+| $\mathbf{Y}_t \in \mathbb{R}^{d_y}$ | outcomes | blood pressure |
+| $\mathbf{V}$ | static covariates | age, gender |
+
+History: $\;\overline{\mathbf{H}}_t=\{\overline{\mathbf{X}}_t,\,\overline{\mathbf{A}}_{t-1},\,\overline{\mathbf{Y}}_t,\,\mathbf{V}\}$
+
+::: eq
+$$\mathbb{E}\big(\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}_{t:t+\tau-1}]\;\big|\;\overline{\mathbf{H}}_t\big)$$
+:::
+
+::: callout
+**Target:** the expected potential outcome $\tau$ steps ahead under a chosen treatment plan $\overline{\mathbf{a}}_{t:t+\tau-1}$, given everything observed so far. CT learns it as a function $g(\tau,\overline{\mathbf{a}}_{t:t+\tau-1},\overline{\mathbf{H}}_t)$
+:::
+
+------------------------------------------------------------------------
+
+## Identification Assumptions
+
+The counterfactual target is identifiable from observational data under three standard assumptions (Appendix A):
+
+:::::: three-col
+::: card
+**1. Consistency**
+
+If the patient actually received $\overline{\mathbf{a}}_t$, the potential outcome equals the observed one:
+
+$\mathbf{Y}_{t+1}[\overline{\mathbf{a}}_t]=\mathbf{Y}_{t+1}$
+:::
+
+::: card
+**2. Sequential overlap**
+
+Every treatment has non-zero probability for every history that occurs:
+
+$0<\mathbb{P}(\mathbf{A}_t=\mathbf{a}_t\mid\overline{\mathbf{H}}_t=\overline{\mathbf{h}}_t)<1$
+:::
+
+::: card
+**3. Sequential ignorability**
+
+No unobserved confounders: given the history, treatment is independent of the potential outcome:
+
+$\mathbf{A}_t \perp\!\!\!\perp \mathbf{Y}_{t+1}[\mathbf{a}_t] \mid \overline{\mathbf{H}}_t$
+:::
+::::::
+
+::: callout-pink
+Under these, the target can be written as a **G-computation** integral over future covariates and outcomes. G-Net estimates that integral with Monte Carlo sampling; CT instead learns treatment-invariant representations. Assumption 3 is **untestable** and does the heavy lifting on real EHR data
+:::
+
+------------------------------------------------------------------------
+
+## Where CT Sits
+
+| Method | Backbone | Handles time-varying confounding via | Training |
+|----------------|----------------|-------------------------|----------------|
+| **MSMs** (Robins et al., 2000) | linear / logistic | inverse probability of treatment weighting (IPTW) | 2 logistic regressions + linear regression |
+| **RMSNs** (Lim et al., 2018) | LSTM encoder–decoder | IPTW from two propensity networks | multi-stage |
+| **CRN** (Bica et al., 2020) | LSTM encoder–decoder | adversarial balancing via **gradient reversal** | 2-stage |
+| **G-Net** (Li et al., 2021) | LSTM | G-computation + Monte Carlo sampling | single net, MC at inference |
+| [**CT** (this paper)]{.ours} | 3 transformers + cross-attention | adversarial balancing via **CDC loss** | **single-stage, end-to-end** |
+
+::: callout
+CT keeps CRN's idea (balanced representations) but changes **both** the backbone and the adversarial loss. The ablations test which change matters
+:::
+
+------------------------------------------------------------------------
+
+## Causal Transformer: Overview
+
+::: paperfig
+![](https://arxiv.org/html/2204.07258v2/multi-input-causal-transformer.svg){.lightbox group="figures" fig-align="center" width="74%"}
+:::
+
+::: figsrc
+Fig. 1 of the paper. Treatments / interventions (blue), outcomes / predictions (green), covariates (red), static covariates (gray), balanced representation $\mathbf{\Phi}_t$ (purple)
+:::
+
+::: callout
+Three parallel transformer subnetworks fused by $B$ stacked multi-input blocks with **cross-attention**. Their outputs are pooled into a balanced representation $\mathbf{\Phi}_t$, which feeds an outcome head $G_Y$ and a treatment classifier $G_A$
+:::
+
+------------------------------------------------------------------------
+
+## Inputs: Three Streams
+
+:::::: three-col
+::: card
+**Treatments**
+
+$\overline{\mathbf{A}}_{t-1}\cup\overline{\mathbf{a}}_{t:t+\tau-1}$
+
+Past treatments, followed by the **intervention** the clinician wants to evaluate
+:::
+
+::: card
+**Outcomes**
+
+$\overline{\mathbf{Y}}_{t}\cup\overline{\hat{\mathbf{Y}}}_{t+1:t+\tau-1}$
+
+Past outcomes, followed by the model's own **autoregressive predictions** past the prediction origin
+:::
+
+::: card
+**Covariates**
+
+$\overline{\mathbf{X}}_{t}$
+
+Observed only up to $t$: future vitals are unknown at deployment, so this stream simply stops
+:::
+::::::
+
+Each stream gets its own linear embedding (shared across time steps); static covariates are embedded once and fed into every block:
+
+::: eq
+$$\begin{gathered}\mathbf{A}_t^0,\mathbf{a}_t^0=\operatorname{Linear}_A(\mathbf{A}_t,\mathbf{a}_t),\qquad \mathbf{X}_t^0=\operatorname{Linear}_X(\mathbf{X}_t),\\ \mathbf{Y}_t^0,\hat{\mathbf{Y}}_t^0=\operatorname{Linear}_Y(\mathbf{Y}_t,\hat{\mathbf{Y}}_t),\qquad \tilde{\mathbf{V}}=\operatorname{Linear}_V(\mathbf{V})\end{gathered}$$
+:::
+
+------------------------------------------------------------------------
+
+## Multi-Input Transformer Blocks
+
+::::: two-col
+::: {}
+**Self-attention** within each stream (standard scaled dot-product):
+
+$$\operatorname{Attn}(Q,K,V)=\operatorname{softmax}\Big(\frac{QK^{\top}}{\sqrt{d_{qkv}}}\Big)V$$
+
+$$\operatorname{MHA}=\operatorname{Concat}(\operatorname{Attn}^{(1)},\dots,\operatorname{Attn}^{(n_h)})$$
+
+The usual output projection after concatenation is **dropped** "to reduce risk of overfitting"
+:::
+
+::: {}
+**Cross-attention** between streams:
+
+- Queries come from one stream; keys and values from the **other two**
+- Placed on top of self-attention (parallel attention combination)
+- Static $\tilde{\mathbf{V}}$ is added when pooling the cross-attention outputs
+- Then feed-forward ($\operatorname{Linear}\!\to\!\operatorname{ReLU}\!\to\!\operatorname{Linear}$), LayerNorm and residuals
+:::
+:::::
+
+::: callout
+**Causal masking:** attention logits to future positions are set to $-\infty$, so information flows only forward in time, in every self- and cross-attention
+:::
+
+------------------------------------------------------------------------
+
+## Relative Positional Encoding
+
+In medicine, **order** matters but absolute clock time often doesn't: *A → side-effect → B* differs from *A → B → side-effect*
+
+::::: two-col
+::: {}
+Learned, clipped relative offsets (Shaw et al., 2018):
+
+$$a^{K}_{ij}=w^{K}_{\operatorname{clip}(j-i,\,l_{\max})},\qquad a^{V}_{ij}=w^{V}_{\operatorname{clip}(j-i,\,l_{\max})}$$
+
+$$\alpha_{ij}=\operatorname{softmax}_j\!\left(\frac{Q_i^{\top}(K_j+a^{K}_{ij})}{\sqrt{d_{qkv}}}\right)$$
+
+$$(\operatorname{Attn})_i=\sum_{j}\alpha_{ij}\,(V_j+a^{V}_{ij})$$
+:::
+
+::: {}
+**Why this choice**
+
+- Only $(l_{\max}+1)\times d_{qkv}$ parameters, shared across heads, blocks and subnetworks
+- Beyond $l_{\max}$ steps, everything is "distant past", which helps **generalize to unseen sequence lengths**
+- Used in every self- *and* cross-attention
+
+In the ablation, swapping in absolute PE is the **single most damaging change** ($+1.00$ RMSE at $\tau=6,\gamma=4$)
+:::
+:::::
+
+------------------------------------------------------------------------
+
+## Balanced Representation and Two Heads
+
+The last block's three streams are **average-pooled** into one representation per time step:
+
+::: eq
+$$\tilde{\mathbf{\Phi}}_i=\begin{cases}\tfrac{1}{3}\big(\mathbf{A}_{i-1}^{B}+\mathbf{X}_{i}^{B}+\mathbf{Y}_{i}^{B}\big), & i\le t \;\;\text{(observed history)}\\[4pt] \tfrac{1}{2}\big(\mathbf{a}_{i-1}^{B}+\hat{\mathbf{Y}}_{i}^{B}\big), & t< i\le t+\tau-1 \;\;\text{(no covariates)}\end{cases}$$
+
+$$\mathbf{\Phi}_t=\operatorname{ELU}\big(\operatorname{Linear}(\tilde{\mathbf{\Phi}}_t)\big)$$
+:::
+
+::::: two-col
+::: card
+**Outcome head** $G_Y$
+
+Input: $\mathbf{\Phi}_t$ **and** the current treatment $\mathbf{A}_t$
+
+Goal (a): predict the next outcome $\mathbf{Y}_{t+1}$
+:::
+
+::: card
+**Treatment classifier** $G_A$
+
+Input: $\mathbf{\Phi}_t$ only
+
+Goal (b): an adversary. If it *can't* recover $\mathbf{A}_t$ from $\mathbf{\Phi}_t$, the representation is balanced
+:::
+:::::
+
+::: callout
+Intuition: if $\mathbf{\Phi}_t$ carries no information about which treatment was chosen, then comparing outcomes across treatments *conditional on* $\mathbf{\Phi}_t$ is no longer confounded by the history
+:::
+
+------------------------------------------------------------------------
+
+## The Counterfactual Domain Confusion (CDC) Loss
+
+:::::: two-col
+::: {}
+**Factual outcome loss** (goal a):
+
+$$L_{G_Y}=\big\|\mathbf{Y}_{t+1}-G_Y(\mathbf{\Phi}_t,\mathbf{A}_t)\big\|^2$$
+
+**Treatment classifier** learns to predict $\mathbf{A}_t$:
+
+$$L_{G_A}=-\sum_{j=1}^{d_a}\mathbf{1}_{[\mathbf{A}_t=a_j]}\log G_A^{j}(\mathbf{\Phi}_t)$$
+
+**Representation** is pushed toward a *uniform* treatment prediction:
+
+$$L_{\text{conf}}=-\sum_{j=1}^{d_a}\frac{1}{d_a}\log G_A^{j}(\mathbf{\Phi}_t)$$
+:::
+
+:::: {}
+**Why not gradient reversal (as in CRN)?**
+
+::: compact
+- $\lambda$ too large: the representation can predict the **opposite** treatment
+- $G_A$ learns too fast: gradients **vanish**, the representation gets no signal
+- CDC instead targets the **uniform** distribution, adapted from domain confusion (Tzeng et al., 2015)
+:::
+
+```{=html}
+<div class="diagram">
+<svg viewBox="0 0 600 225" xmlns="http://www.w3.org/2000/svg" font-family="Public Sans, Helvetica, Arial, sans-serif">
+  <!-- panel 1 -->
+  <rect x="2" y="2" width="190" height="220" rx="10" fill="#FFFFFF" stroke="#E6E1FB"/>
+  <text x="97" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#08080F">G<tspan font-size="12" dy="4">A</tspan><tspan dy="-4"> after L</tspan><tspan font-size="12" dy="4">GA</tspan></text>
+  <rect x="42" y="62" width="45" height="108" rx="3" fill="#4F46E5"/>
+  <rect x="107" y="158" width="45" height="12" rx="3" fill="#C4B5FD"/>
+  <line x1="27" y1="170" x2="167" y2="170" stroke="#4B4963" stroke-width="1.5"/>
+  <text x="64" y="192" text-anchor="middle" font-size="15">a₁ ✓</text><text x="129" y="192" text-anchor="middle" font-size="15">a₂</text>
+  <text x="97" y="214" text-anchor="middle" font-size="13" fill="#4B4963">predicts given a₁</text>
+  <!-- panel 2 -->
+  <rect x="205" y="2" width="190" height="220" rx="10" fill="#FFFFFF" stroke="#E6E1FB"/>
+  <text x="300" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#BE185D">GR, λ too large</text>
+  <rect x="245" y="158" width="45" height="12" rx="3" fill="#4F46E5"/>
+  <rect x="310" y="62" width="45" height="108" rx="3" fill="#EC4899"/>
+  <line x1="230" y1="170" x2="370" y2="170" stroke="#4B4963" stroke-width="1.5"/>
+  <text x="267" y="192" text-anchor="middle" font-size="15">a₁ ✓</text><text x="332" y="192" text-anchor="middle" font-size="15">a₂</text>
+  <text x="300" y="214" text-anchor="middle" font-size="13" fill="#4B4963">flips to the opposite</text>
+  <!-- panel 3 -->
+  <rect x="408" y="2" width="190" height="220" rx="10" fill="#FFFFFF" stroke="#E6E1FB"/>
+  <text x="503" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#4F46E5">CDC target</text>
+  <line x1="433" y1="110" x2="573" y2="110" stroke="#FBBF24" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <rect x="448" y="110" width="45" height="60" rx="3" fill="#4F46E5"/>
+  <rect x="513" y="110" width="45" height="60" rx="3" fill="#C4B5FD"/>
+  <line x1="433" y1="170" x2="573" y2="170" stroke="#4B4963" stroke-width="1.5"/>
+  <text x="470" y="192" text-anchor="middle" font-size="15">a₁ ✓</text><text x="535" y="192" text-anchor="middle" font-size="15">a₂</text>
+  <text x="503" y="214" text-anchor="middle" font-size="13" fill="#4B4963">uniform 1/dₐ: can't tell</text>
+</svg>
+</div>
+<div class="figsrc">Schematic of G_A's treatment probabilities for a patient who received a₁ (illustration, not from the paper)</div>
+```
+::::
+::::::
+
+------------------------------------------------------------------------
+
+## Training: Adversarial Objective + EMA
+
+The two objectives are optimized as an alternating min-min game, with $\alpha$ weighting domain confusion:
+
+::: eq
+$$\begin{aligned}(\hat{\theta}_Y,\hat{\theta}_R)&=\operatorname*{arg\,min}_{\theta_Y,\theta_R}\;L_{G_Y}(\theta_Y,\theta_R)+\alpha\,L_{\text{conf}}(\hat{\theta}_A,\theta_R)\\ \hat{\theta}_A&=\operatorname*{arg\,min}_{\theta_A}\;\alpha\,L_{G_A}(\theta_A,\hat{\theta}_R)\end{aligned}$$
+:::
+
+::::: {.two-col .compact}
+::: {}
+**Stabilization with EMA of weights** (Yaz et al., 2018)
+
+$$\theta^{(i)}_{\text{EMA}}=\beta\,\theta^{(i-1)}_{\text{EMA}}+(1-\beta)\,\theta^{(i)}$$
+
+Damps the parameter cycling typical of adversarial training around the equilibrium
+
+Defaults: $\alpha=0.01$ (rising exponentially during training), $\beta=0.99$
+:::
+
+::: {}
+**Other training details**
+
+- **DropAttention:** attention scores $\alpha_{ij}$ randomly zeroed
+- **Mini-batch augmentation with masking:** duplicate each sample with the last $t_s$ covariates masked, mimicking deployment where future vitals are unknown
+- One model handles **both** one- and multi-step prediction
+- Teacher forcing in training; autoregressive at test time
+:::
+:::::
+
+------------------------------------------------------------------------
+
+## Theory: CDC Yields Balanced Representations
+
+::: callout
+**Theorem 4.1 (informal).** Let $P^{\Phi}_j$ be the distribution of $\mathbf{\Phi}_t=\Phi(\overline{\mathbf{H}}_t)$ among patients who received treatment $a_j$. There is an optimal pair $(\Phi^\ast, G_A^\ast)$ of the population version of the CDC game, and
+
+$$\Phi^\ast \text{ is optimal} \iff P^{\Phi^\ast}_1=P^{\Phi^\ast}_2=\dots=P^{\Phi^\ast}_{d_a}$$
+
+i.e., the representation is **balanced across treatments**
+:::
+
+::::: two-col
+::: {}
+**What it says**
+
+- Eqs. for $L_{G_A}$ and $L_{\text{conf}}$ are exactly the finite-sample versions of the theorem's objectives
+- The proof (Appendix F) reduces the problem to minimizing a **reversed KL** divergence between each treatment-conditional distribution and their mixture
+- This differs from gradient reversal (Ganin & Lempitsky, 2015; CRN)
+:::
+
+::: {}
+**What it doesn't say**
+
+- Nothing about finite-sample rates or whether the alternating optimization reaches the equilibrium
+- Balance is about $\mathbf{\Phi}_t$ vs. $\mathbf{A}_t$ at one time step; it doesn't by itself certify unbiased **multi-step** counterfactuals
+- Perfect balance can discard outcome-relevant information, so $\alpha$ is a trade-off
+:::
+:::::
+
+------------------------------------------------------------------------
+
+## Experimental Setup
+
+:::::: three-col
+::: card
+**Fully synthetic**
+
+Tumor growth simulator (Geng et al., 2017): lung cancer, **2 binary treatments** (radiotherapy, chemotherapy), outcome = tumor volume
+
+10,000 / 1,000 / 1,000 trajectories per confounding level $\gamma$, up to 60 steps
+
+True counterfactuals known
+:::
+
+::: card
+**Semi-synthetic**
+
+**MIMIC-III** ICU vitals (25 time-varying, 3 static), **1,000 patients**, stays of 20–100 h
+
+3 synthetic binary treatments and 2 synthetic outcomes (Schulam & Saria–style simulator), split 60/20/20
+
+True counterfactuals known
+:::
+
+::: card
+**Real world**
+
+**MIMIC-III**, **5,000 patients**, ICU stays ≥ 30 h (cut at 60 h), split 70/15/15
+
+Treatments: **vasopressors, mechanical ventilation**; outcome: **diastolic blood pressure**
+
+Only **factual** outcomes evaluable
+:::
+::::::
+
+::::: two-col
+::: {}
+**Baselines:** MSMs, RMSNs, CRN, G-Net, with the same random-search hyperparameter tuning as CT
+:::
+
+::: {}
+**Metric:** RMSE (normalized for the tumor simulator), mean ± sd over **5 seeds**, for $\tau$-step-ahead prediction
+:::
+:::::
+
+------------------------------------------------------------------------
+
+## Results: Fully Synthetic (Tumor Growth)
+
+::::::: two-col
+::::: {}
+::: paperfig
+![](https://arxiv.org/html/2204.07258v2/tg-sim-six-step-ahead-random.svg){.lightbox group="figures" fig-align="center" width="100%"}
+:::
+
+::: figsrc
+Fig. 2(c): $\tau=6$-step-ahead, random trajectories, by confounding $\gamma$
+:::
+:::::
+
+::: tight
+Normalized RMSE, $\tau=6$, random trajectories (Table 10)
+
+| $\gamma$        |    0     |    1     |    2     |    3     |    4     |
+|-----------------|:--------:|:--------:|:--------:|:--------:|:--------:|
+| MSMs            |   0.71   |   0.78   |   0.91   |   0.93   |   0.99   |
+| RMSNs           |   0.73   |   0.87   |   0.77   |   0.90   |   1.01   |
+| CRN             |   0.62   | **0.62** |   0.70   |   0.96   |   1.10   |
+| G-Net           |   0.79   |   0.79   |   0.82   |   0.86   |   1.18   |
+| CT ($\alpha=0$) | **0.59** |   0.63   | **0.67** |   0.80   |   1.00   |
+| [CT]{.ours}     | **0.59** |   0.63   | **0.67** | **0.77** | **0.93** |
+:::
+:::::::
+
+::: callout-pink
+Gains grow with **confounding** $\gamma$ and **horizon** $\tau$; at low $\gamma$ CRN is close (and best at $\gamma=1$). For **one-step** prediction at $\gamma=4$, CT (1.32) is not better than CRN (1.30)
+:::
+
+------------------------------------------------------------------------
+
+## Results: Semi-Synthetic MIMIC-III
+
+::: tight
+RMSE, random trajectories (Table 1, selected horizons; CT sd ≤ 0.02)
+
+|   | $\tau=1$ | $\tau=2$ | $\tau=4$ | $\tau=6$ | $\tau=8$ | $\tau=10$ |
+|---------------|:--------:|:--------:|:--------:|:--------:|:--------:|:--------:|
+| MSMs | 0.37 | 0.57 | 0.88 | 1.95 | \> 10 | \> 10 |
+| RMSNs | 0.24 | 0.47 | 0.70 | 0.84 | 0.94 | 1.00 |
+| CRN | 0.30 | 0.48 | 0.65 | 0.71 | 0.74 | 0.78 |
+| G-Net | 0.34 | 0.67 | 0.94 | 1.10 | 1.21 | 1.29 |
+| EDCT w/ GR (single-subnetwork transformer) | 0.29 | 0.46 | 0.62 | 0.70 | 0.74 | 0.78 |
+| CT ($\alpha=0$, no CDC) | **0.20** | **0.38** | 0.50 | 0.55 | 0.58 | 0.61 |
+| [CT]{.ours} | **0.20** | **0.38** | **0.49** | **0.53** | **0.56** | **0.59** |
+:::
+
+::::: two-col
+::: callout
+Average improvement over baselines: **38.5%**, consistent at every horizon
+:::
+
+::: callout-pink
+A plain transformer with CRN's loss (EDCT w/ GR) only matches CRN; most of the gain comes from the **three-subnetwork architecture**, with CDC adding a small margin at long horizons
+:::
+:::::
+
+------------------------------------------------------------------------
+
+## Results: Real-World MIMIC-III
+
+Predicting **diastolic blood pressure** under vasopressors and mechanical ventilation (Table 2, RMSE, mean ± sd over 5 runs)
+
+::: tight
+|   | $\tau=1$ | $\tau=2$ | $\tau=3$ | $\tau=4$ | $\tau=5$ |
+|------------|:----------:|:----------:|:----------:|:----------:|:----------:|
+| MSMs | 6.37 ± 0.26 | 9.06 ± 0.41 | 11.89 ± 1.28 | 13.12 ± 1.25 | 14.44 ± 1.12 |
+| RMSNs | 5.20 ± 0.15 | 9.79 ± 0.31 | 10.52 ± 0.39 | 11.09 ± 0.49 | 11.64 ± 0.62 |
+| CRN | 4.84 ± 0.08 | 9.15 ± 0.16 | 9.81 ± 0.17 | 10.15 ± 0.19 | 10.40 ± 0.21 |
+| G-Net | 5.13 ± 0.05 | 11.88 ± 0.20 | 12.91 ± 0.26 | 13.57 ± 0.30 | 14.08 ± 0.31 |
+| [CT]{.ours} | **4.59 ± 0.09** | **8.99 ± 0.21** | **9.59 ± 0.22** | **9.91 ± 0.26** | **10.14 ± 0.29** |
+:::
+
+::::: two-col
+::: callout
+CT wins at every horizon, but its margin over CRN is modest (about **2–5%**)
+:::
+
+::: callout-pink
+True counterfactuals are unknown here, so this measures **factual** prediction. It shows CT forecasts well; it can't show its *counterfactual* estimates are correct
+:::
+:::::
+
+------------------------------------------------------------------------
+
+## Ablation Study
+
+Δ normalized RMSE vs. full CT (tumor simulator; Table 3): [+]{.bad} worse, [−]{.good} better
+
+::: tight
+|   | Variant | $\tau=1,\gamma=1$ | $\tau=1,\gamma=4$ | $\tau=6,\gamma=1$ | $\tau=6,\gamma=4$ |
+|---------|---------------------------|:-------:|:-------:|:-------:|:-------:|
+|  | [CT (proposed), absolute RMSE]{.ours} | 0.80 | 1.32 | 0.63 | 0.93 |
+| **a** | non-trainable relative PE | ±0.00 | [−0.02]{.good} | [+0.01]{.bad} | [−0.03]{.good} |
+|  | absolute PE | [+0.04]{.bad} | [+0.16]{.bad} | [+0.15]{.bad} | [+1.00]{.bad} |
+|  | w/o attentional dropout | ±0.00 | [+0.07]{.bad} | +0.00 | [+0.09]{.bad} |
+|  | w/o cross-attention | [+0.03]{.bad} | [+0.16]{.bad} | [+0.06]{.bad} | [+0.10]{.bad} |
+| **b** | w/o EMA ($\beta=0$) | [+0.03]{.bad} | [+0.38]{.bad} | [+0.03]{.bad} | [+0.33]{.bad} |
+|  | w/o balancing ($\alpha=0$) | [−0.01]{.good} | [−0.02]{.good} | ±0.00 | [+0.07]{.bad} |
+|  | gradient reversal instead of CDC | [+0.02]{.bad} | [+0.17]{.bad} | [+0.08]{.bad} | [+0.33]{.bad} |
+| **c** | EDCT (single subnetwork) w/ GR | [+0.16]{.bad} | [+0.08]{.bad} | [+0.05]{.bad} | [+0.23]{.bad} |
+|  | EDCT (single subnetwork) w/ CDC | [−0.03]{.good} | [+0.10]{.bad} | [−0.03]{.good} | [+0.23]{.bad} |
+:::
+
+::: callout
+Biggest effects: **relative PE**, **EMA**, and **avoiding gradient reversal**. Balancing itself ($\alpha=0$) matters only at the hardest setting; adding GR to CT is *worse* than no balancing at all
+:::
+
+------------------------------------------------------------------------
+
+## The CDC Loss Transfers, and CT Is Faster
+
+::::: two-col
+::: tight
+**CRN with each loss** (tumor simulator, $\gamma=4$; Table 4)
+
+| $\tau$    |    1     |    2     |    3     |    4     |    5     |    6     |
+|-----------|:--------:|:--------:|:--------:|:--------:|:--------:|:--------:|
+| CRN + GR  | **1.30** | **1.12** |   1.23   |   1.23   |   1.17   |   1.10   |
+| CRN + CDC |   1.33   |   1.18   | **1.19** | **1.12** | **1.03** | **0.93** |
+
+Swapping only the loss improves CRN at longer horizons ($\tau \ge 3$), with slightly worse short-horizon error
+:::
+
+::: tight
+**Total runtime**, synthetic experiments (min; Table 12, one TITAN V GPU)
+
+| Model       | Stages                              | Runtime  |
+|-------------|-------------------------------------|:--------:|
+| MSMs        | 2 logistic + 1 linear regression    |   3.5    |
+| RMSNs       | 2 IPTW networks + encoder + decoder |  109.7   |
+| CRN         | encoder + decoder                   |   75.3   |
+| G-Net       | single network + MC sampling        |  118.0   |
+| [CT]{.ours} | single multi-input network          | **13.5** |
+
+Fastest neural model: parallel attention plus single-stage training
+:::
+:::::
+
+::: callout-pink
+Caveat: the standard deviations in Table 4 are large (≈ 0.2–0.35), so the CDC-vs-GR comparison for CRN is suggestive rather than decisive
+:::
+
+------------------------------------------------------------------------
+
+## Inside the Model
+
+::::::::::: two-col
+:::::: {}
+**Balanced representations (t-SNE, Appendix N)**
+
+::: paperfig
+![](https://arxiv.org/html/2204.07258v2/tsne-treatments.svg){.lightbox group="figures" fig-align="center" width="42%"}
+:::
+
+::: figsrc
+Fig. 5(a): $\mathbf{\Phi}_t$ for 100 tumor-simulator patients ($\gamma=4$), by current treatment
+:::
+
+::: compact
+- Treatments mix in many regions, while $\mathbf{\Phi}_t$ still tracks the outcome
+- Balancing fails for large tumors: few such patients go **untreated** (an overlap problem)
+:::
+::::::
+
+:::::: {}
+**Which stream matters? (Appendix O)**
+
+::: paperfig
+![](https://arxiv.org/html/2204.07258v2/subnet-isolation.svg){.lightbox group="figures" fig-align="center" width="100%"}
+:::
+
+::: figsrc
+Fig. 6: RMSE increase when a subnetwork's cross-attention is removed (semi-synthetic)
+:::
+
+::: compact
+- **Covariates** stream matters most
+- **Treatment** stream's importance is \~0 for small $\tau$ and grows with $\tau$, which the authors read as evidence of **long-range treatment effects**
+:::
+::::::
+:::::::::::
+
+------------------------------------------------------------------------
+
+## Strengths and Limitations
+
+*The paper's conclusion doesn't list limitations; these are my reading*
+
+::::: {.two-col .compact}
+::: {}
+**Strengths**
+
+- Separate streams respect the different roles of $\mathbf{X}$, $\mathbf{A}$, $\mathbf{Y}$
+- CDC loss is simple, comes with a balancing theorem, and **also improves CRN**
+- Thorough ablations that separate architecture from loss
+- One model for one- and multi-step prediction; **\~6–9× faster** than LSTM baselines
+- [Public code](https://github.com/Valentyn1997/CausalTransformer) with tuned hyperparameters
+:::
+
+::: {}
+**Limitations**
+
+- Assumes **sequential ignorability** (no unobserved confounders), which is strong for ICU data
+- Counterfactual accuracy shown only on **(semi-)synthetic** data; real-world evaluation is factual
+- Balancing helps little except at high confounding; most gain is **sequence-modeling capacity**
+- No uncertainty estimates for individual counterfactual trajectories
+- Sequences ≤ 100 steps hardly stress "long-range"; discrete treatments only (no dosing)
+:::
+:::::
+
+------------------------------------------------------------------------
+
+## Why This Matters for Clinical Data
+
+::::: two-col
+::: {}
+**EHRs are exactly this setting**
+
+- Treatments (vasopressors, ventilation, medications) are chosen **because of** the patient's recent vitals and labs, which is time-varying confounding by indication
+- Treatment effects persist and feed back into future covariates
+- Decisions are sequential: the question is about **plans** $\overline{\mathbf{a}}_{t:t+\tau-1}$, not single doses
+:::
+
+::: {}
+**Questions for our own pipelines**
+
+- Do we have the confounders? Sequential ignorability fails silently if key drivers live in notes or are never recorded
+- Is there **overlap**? Very sick patients are almost always treated (CT's own t-SNE shows balancing breaks there)
+- How would we **validate** a counterfactual model on real data, beyond factual RMSE?
+:::
+:::::
+
+::: callout
+Would a CT-style model trained on multi-site data (e.g., PCORnet / OMOP) give stable counterfactuals across sites, or only better forecasts?
+:::
+
+------------------------------------------------------------------------
+
+## Key Takeaways
+
+::: callout
+**1.** Estimating outcomes under hypothetical treatment **plans** from EHRs requires handling **time-varying confounding**, where today's covariates are both effects of past treatment and causes of future treatment
+:::
+
+::: callout
+**2.** CT models covariates, treatments and outcomes in **three cross-attending transformer streams** with relative positional encoding, trained end-to-end in one stage
+:::
+
+::: callout
+**3.** The **CDC loss** pushes the treatment classifier toward a uniform prediction; it provably yields balanced representations and is more stable than gradient reversal
+:::
+
+::: callout-pink
+**4.** CT beats LSTM baselines, most clearly at long horizons and high confounding. The evidence for *counterfactual* correctness is still synthetic, and everything rests on no unobserved confounding
+:::
+
+```{=html}
+<!-- ------------------------------------------------------------------------
+
+## Further Reading
+
+**This paper:**\
+Melnychuk, Frauen & Feuerriegel (2022). *Causal Transformer for Estimating Counterfactual Outcomes.* ICML. arXiv:2204.07258
+
+**Baselines:**\
+Lim, Alaa & van der Schaar (2018). *Forecasting Treatment Responses Over Time Using Recurrent Marginal Structural Networks.* NeurIPS\
+Bica, Alaa, Jordon & van der Schaar (2020). *Estimating Counterfactual Treatment Outcomes over Time Through Adversarially Balanced Representations.* ICLR\
+Li et al. (2021). *G-Net: A Recurrent Network Approach to G-Computation for Counterfactual Prediction Under a Dynamic Treatment Regime.* ML4H
+
+**Foundations:**\
+Robins & Hernán (2009). *Estimation of the Causal Effects of Time-Varying Exposures.*\
+Tzeng et al. (2015). *Simultaneous Deep Transfer Across Domains and Tasks.* ICCV -->
+```

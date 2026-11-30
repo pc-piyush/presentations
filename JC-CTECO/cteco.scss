@@ -1,0 +1,289 @@
+/*-- scss:defaults --*/
+
+// Theme for the Causal Transformer (CT) journal-club deck.
+// Same layout helpers as ../JC-CRL/crl.scss, recoloured to the website palette in
+// ../../pc-piyush.github.io/html/indigo.scss (indigo / lavender / gold / pink).
+
+$ct-indigo:   #4F46E5;   // primary identity
+$ct-violet:   #7C3AED;   // gradient partner for indigo
+$ct-lavender: #C4B5FD;   // secondary accents
+$ct-gold:     #FBBF24;   // highlights
+$ct-gold-ink: #B7791F;   // readable gold for text on white
+$ct-pink:     #EC4899;   // links / interactive highlights
+$ct-black:    #08080F;
+$ct-white:    #FFFFFF;
+$ct-ink:      #1F1D2E;
+$ct-ink-soft: #4B4963;
+$ct-border:   #E6E1FB;
+$ct-green:    #15803D;
+
+$font-family-sans-serif: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$presentation-heading-font: Georgia, "Times New Roman", serif;
+$presentation-heading-font-weight: 400;
+
+$body-bg:    $ct-white;
+$body-color: $ct-ink;
+$link-color: $ct-indigo;
+$presentation-heading-color: $ct-black;
+$code-block-bg: $ct-ink;
+$code-color: #BE185D;
+
+// 80% of reveal.js's 40px default; all em-based sizes scale with it.
+$presentation-font-size-root: 28px;
+
+/*-- scss:rules --*/
+
+// ---------------------------------------------------------------------------
+// Page background: the website's soft lavender / indigo / gold glow
+// ---------------------------------------------------------------------------
+.reveal-viewport {
+  background:
+    radial-gradient(900px 520px at 88% -8%, rgba($ct-lavender, 0.38), transparent 62%),
+    radial-gradient(700px 480px at -10% 10%, rgba($ct-indigo, 0.06), transparent 60%),
+    radial-gradient(600px 400px at 100% 55%, rgba($ct-gold, 0.07), transparent 60%),
+    $ct-white;
+}
+
+.reveal .slides {
+  color: $ct-ink;
+  font-family: $font-family-sans-serif;
+}
+
+.reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+  font-family: $presentation-heading-font;
+  font-weight: 400;
+  color: $ct-black;
+}
+
+// Slide titles: short gold bar above, hairline lavender rule below (website h2 style)
+.reveal h2 {
+  position: relative;
+  padding-top: 0.4em;
+  padding-bottom: 0.15em;
+  border-bottom: 1px solid $ct-border;
+}
+.reveal h2::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 64px;
+  height: 5px;
+  border-radius: 3px;
+  background: $ct-gold;
+}
+
+.reveal h3 {
+  color: $ct-indigo;
+}
+
+.reveal a {
+  color: $ct-indigo;
+  &:hover { color: $ct-pink; }
+}
+
+.reveal strong {
+  color: $ct-indigo;
+}
+
+.reveal blockquote {
+  border-left: 5px solid $ct-lavender;
+  background: rgba($ct-lavender, 0.15);
+  color: $ct-ink-soft;
+}
+
+.reveal pre code {
+  background-color: $ct-ink;
+  color: $ct-white;
+}
+
+.reveal table thead {
+  background-color: $ct-indigo;
+  color: $ct-white;
+}
+.reveal table thead th {
+  border-bottom: 0;
+}
+.reveal table tbody tr:nth-child(even) {
+  background-color: rgba($ct-lavender, 0.16);
+}
+
+.reveal .slide-number,
+.reveal .slide-number a {
+  background-color: transparent !important;
+  color: $ct-ink-soft !important;
+}
+
+.reveal .footer {
+  color: $ct-ink-soft;
+}
+
+.reveal .panel-tabset .nav-link.active {
+  color: $ct-indigo;
+  border-color: $ct-indigo;
+}
+
+// Progress bar carries the site's tri-colour signature stripe
+.reveal .progress {
+  color: $ct-indigo;
+  span {
+    background: linear-gradient(to right, $ct-indigo, $ct-pink, $ct-gold);
+  }
+}
+
+.reveal ::selection {
+  background: rgba($ct-lavender, 0.55);
+  color: $ct-black;
+}
+
+// ---------------------------------------------------------------------------
+// Title slide: light, with the indigo / pink / gold stripe under the title
+// ---------------------------------------------------------------------------
+.reveal #title-slide,
+.reveal .slides section.title-slide,
+.reveal .title-slide {
+  h1.title {
+    display: inline-block;
+    color: $ct-black;
+    border-bottom: 6px solid $ct-indigo;
+    border-image: linear-gradient(to right, $ct-indigo 0 33%, $ct-pink 33% 66%, $ct-gold 66% 100%) 1;
+    padding-bottom: 0.2em;
+  }
+  p.subtitle {
+    color: $ct-indigo;
+  }
+  .quarto-title-author-name,
+  .quarto-title-affiliation,
+  .date {
+    color: $ct-ink-soft;
+  }
+}
+
+// "# Part N" section slides, if added with {background-color="#08080F"}
+.reveal section.title-slide.level1 h1 {
+  color: $ct-white;
+  display: inline-block;
+  border-bottom: 6px solid $ct-indigo;
+  border-image: linear-gradient(to right, $ct-indigo 0 33%, $ct-pink 33% 66%, $ct-gold 66% 100%) 1;
+  padding-bottom: 0.2em;
+}
+
+// ---------------------------------------------------------------------------
+// Highlight boxes (plain divs, not Quarto callout blocks)
+// ---------------------------------------------------------------------------
+.reveal .callout {
+  background: rgba($ct-lavender, 0.2);
+  border-left: 5px solid $ct-indigo;
+  padding: 0.5em 0.9em;
+  border-radius: 6px;
+  margin: 0.5em 0;
+}
+
+.reveal .callout-pink {
+  background: rgba($ct-pink, 0.07);
+  border-left: 5px solid $ct-pink;
+  font-size: 0.7em; // match Quarto's .callout sizing
+  padding: 0.5em 0.9em;
+  border-radius: 6px;
+  margin: 0.5em 0;
+  strong { color: #BE185D; }
+}
+
+// Grid layouts
+.reveal .two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.4em;
+}
+
+.reveal .three-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1em;
+}
+
+// Cards rotate lavender / gold / pink tints, like the website's listing cards
+.reveal .card {
+  background: rgba($ct-lavender, 0.14);
+  border: 1px solid rgba($ct-lavender, 0.75);
+  border-top: 4px solid $ct-indigo;
+  border-radius: 12px;
+  padding: 0.6em 0.9em;
+  font-size: 0.85em;
+}
+.reveal .card:nth-child(3n+2) {
+  background: rgba($ct-gold, 0.07);
+  border-color: rgba($ct-gold, 0.45);
+  border-top-color: $ct-gold;
+}
+.reveal .card:nth-child(3n+3) {
+  background: rgba($ct-pink, 0.05);
+  border-color: rgba($ct-pink, 0.28);
+  border-top-color: $ct-pink;
+}
+.reveal .card p:first-child { margin-top: 0.1em; }
+
+// Density tweaks carried over from the CRL deck
+.reveal table {
+  font-size: 0.8em;
+}
+
+.reveal code {
+  font-size: 0.78em;
+  color: #BE185D;
+}
+
+.reveal ul li {
+  margin-bottom: 0.3em;
+}
+
+// ---------------------------------------------------------------------------
+// Deck helpers
+// ---------------------------------------------------------------------------
+// Native SVG diagrams: centred, scale to slide width
+.reveal .diagram {
+  text-align: center;
+  margin: 0.4em 0;
+  svg { max-width: 100%; height: auto; }
+}
+
+// Paper figures (SVGs from arXiv) sit on a white card so they read on the glow
+.reveal .paperfig img {
+  background: $ct-white;
+  border: 1px solid $ct-border;
+  border-radius: 10px;
+  padding: 0.4em;
+}
+
+// Small grey source / attribution line under figures
+.reveal .figsrc {
+  font-size: 0.55em;
+  color: #6b6980;
+  text-align: center;
+  margin-top: 0.2em;
+}
+
+// Centred hero equation
+.reveal .eq {
+  text-align: center;
+  font-size: 1.15em;
+  margin: 0.3em 0;
+}
+
+// Denser text for bullet-heavy slides
+.reveal .compact {
+  font-size: 0.82em;
+}
+
+// Compact tables for result grids
+.reveal .tight table {
+  font-size: 0.68em;
+}
+
+// Better / worse / neutral marks in result and ablation tables
+.reveal .good { color: $ct-green; font-weight: 700; }
+.reveal .bad  { color: #BE185D; font-weight: 700; }
+.reveal .unk  { color: #8a8798; font-weight: 700; }
+
+// Row label for the proposed method
+.reveal .ours { color: $ct-indigo; font-weight: 700; }
