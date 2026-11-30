@@ -34,24 +34,36 @@ format:
 ::: card
 **Observe vs. act**
 
-$P(Y\mid X)$ tells you what to expect when you *observe*; $P(Y\mid do(X))$ tells you what happens when you *act*. Generalizing under shift needs the second
+- $P(Y\mid X)$ tells you what to expect when you *observe*
+
+- $P(Y\mid do(X))$ tells you what happens when you *act*
+
+- Generalizing under shift needs the second
 :::
 
 ::: card
 **Modular mechanisms**
 
-**ICM:** a system is built from independent mechanisms $P(X_i\mid\mathbf{PA}_i)$. **SMS:** real-world changes touch only a few of them, so the causal factorization transfers
+- **ICM:** a system is built from independent mechanisms $P(X_i\mid\mathbf{PA}_i)$
+- **SMS:** real-world changes touch only a few of them, so the causal factorization transfers
 :::
 
 ::: card
 **Variables aren't given**
 
-Causal inference assumes well-defined variables; real inputs are pixels, waveforms, EHR codes. **CRL** = learning representations that behave like causal variables
+- Causal inference assumes well-defined variables; real inputs are pixels, waveforms, EHR codes. 
+
+- **CRL** = learning representations that behave like causal variables
 :::
 ::::::
 
 ::: callout
-The CRL paper's ladder (Table I): statistical models are easy to learn but can't answer "what if"; SCMs answer interventions and counterfactuals but are hard to learn. **The agenda: get the top rows' capabilities with the bottom row's learnability**
+
+- The CRL paper's ladder (Table I): statistical models are easy to learn but can't answer "what if"
+
+- SCMs answer interventions and counterfactuals but are hard to learn 
+
+**The goal: get the top rows' capabilities with the bottom row's learnability**
 :::
 
 ------------------------------------------------------------------------
@@ -61,7 +73,7 @@ The CRL paper's ladder (Table I): statistical models are easy to learn but can't
 Today's paper is one concrete instance of that agenda, in a narrower clinical setting
 
 | Idea from JC-CRL | How the Causal Transformer uses it |
-|------------------------------|--------------------------------------------------|
+|---------------------------|---------------------------------------------|
 | **Interventions** $do(\cdot)$ | The query is an intervention on treatments: outcomes under a chosen plan $\overline{\mathbf{a}}_{t:t+\tau-1}$, written as potential outcomes $\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}]$ |
 | **Prediction under shift** | Treated and untreated patients differ systematically; a new treatment plan *is* a distribution shift away from the observational policy |
 | **Invariant representations** | A **balanced** representation $\mathbf{\Phi}_t$ whose distribution doesn't depend on the treatment received. The CDC loss is borrowed straight from **domain adaptation** |
@@ -79,11 +91,11 @@ The key difference: CT **does not learn causal variables**. $\mathbf{X}$, $\math
 The hierarchy from the CRL paper (Table I), with today's model added
 
 | Model | Predict i.i.d. | Predict under intervention | Counterfactuals | Physical insight | Learn from data |
-|---------------------|:--------:|:--------:|:--------:|:--------:|:--------:|
+|---------------|:----------:|:----------:|:----------:|:----------:|:----------:|
 | **Mechanistic / physical** | [yes]{.good} | [yes]{.good} | [yes]{.good} | [yes]{.good} | [?]{.unk} |
 | **Structural causal model** | [yes]{.good} | [yes]{.good} | [yes]{.good} | [?]{.unk} | [?]{.unk} |
 | **Causal graphical model** | [yes]{.good} | [yes]{.good} | [no]{.bad} | [?]{.unk} | [?]{.unk} |
-| [**Causal Transformer**]{.ours} | [yes]{.good} | [yes, on treatments*]{.good} | [partial†]{.unk} | [no]{.bad} | [yes]{.good} |
+| [**Causal Transformer**]{.ours} | [yes]{.good} | [yes, on treatments\*]{.good} | [partial†]{.unk} | [no]{.bad} | [yes]{.good} |
 | **Statistical model** | [yes]{.good} | [no]{.bad} | [no]{.bad} | [no]{.bad} | [yes]{.good} |
 
 ::::: two-col
@@ -92,7 +104,9 @@ The hierarchy from the CRL paper (Table I), with today's model added
 :::
 
 ::: callout-pink
-† The paper says "counterfactual", but $\mathbb{E}(\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}]\mid\overline{\mathbf{H}}_t)$ is a history-conditional **interventional** expectation. It doesn't infer a patient's noise terms the way an SCM counterfactual does
+† The paper specifies $\mathbb{E}(\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}]\mid\overline{\mathbf{H}}_t)$, which is a history-conditional **interventional** expectation, which is definitionally different from a **counterfactual** expectation $\mathbb{E}(\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}]\mid\overline{\mathbf{H}}_t,\overline{\mathbf{A}}_t)$, which is what an SCM would give.
+
+- It doesn't infer a patient's noise terms the way an SCM counterfactual does
 :::
 :::::
 
@@ -103,7 +117,7 @@ The hierarchy from the CRL paper (Table I), with today's model added
 ::: callout
 **Core idea:**
 
-- Clinicians want to know *"what would happen to this patient's trajectory **if** we applied treatment plan* $\overline{\mathbf{a}}$ over the next $\tau$ steps?"
+- Clinicians want to know "what would happen to this patient's trajectory **if** we applied treatment plan $\overline{\mathbf{a}}$ over the next $\tau$ steps?"
 
 - Existing deep methods (RMSNs, CRN, G-Net) all rest on one- or two-layer **LSTMs**, which struggle with long-range dependencies in EHR data
 
@@ -266,7 +280,9 @@ $\mathbf{A}_t \perp\!\!\!\perp \mathbf{Y}_{t+1}[\mathbf{a}_t] \mid \overline{\ma
 ::::::
 
 ::: callout-pink
-Under these, the target can be written as a **G-computation** integral over future covariates and outcomes. G-Net estimates that integral with Monte Carlo sampling; CT instead learns treatment-invariant representations. Assumption 3 is **untestable** and does the heavy lifting on real EHR data
+- Under these, the target can be written as a **G-computation** integral over future covariates and outcomes
+- G-Net estimates that integral with Monte Carlo sampling; CT instead learns treatment-invariant representations
+- Assumption 3 is **untestable** and does the heavy lifting on real EHR data
 :::
 
 ------------------------------------------------------------------------
@@ -274,7 +290,7 @@ Under these, the target can be written as a **G-computation** integral over futu
 ## Where CT Sits
 
 | Method | Backbone | Handles time-varying confounding via | Training |
-|----------------|----------------|-------------------------|----------------|
+|-----------------|-----------------|-----------------------|-----------------|
 | **MSMs** (Robins et al., 2000) | linear / logistic | inverse probability of treatment weighting (IPTW) | 2 logistic regressions + linear regression |
 | **RMSNs** (Lim et al., 2018) | LSTM encoder–decoder | IPTW from two propensity networks | multi-stage |
 | **CRN** (Bica et al., 2020) | LSTM encoder–decoder | adversarial balancing via **gradient reversal** | 2-stage |
@@ -639,7 +655,7 @@ Gains grow with **confounding** $\gamma$ and **horizon** $\tau$; at low $\gamma$
 RMSE, random trajectories (Table 1, selected horizons; CT sd ≤ 0.02)
 
 |   | $\tau=1$ | $\tau=2$ | $\tau=4$ | $\tau=6$ | $\tau=8$ | $\tau=10$ |
-|---------------|:--------:|:--------:|:--------:|:--------:|:--------:|:--------:|
+|-----------|:---------:|:---------:|:---------:|:---------:|:---------:|:---------:|
 | MSMs | 0.37 | 0.57 | 0.88 | 1.95 | \> 10 | \> 10 |
 | RMSNs | 0.24 | 0.47 | 0.70 | 0.84 | 0.94 | 1.00 |
 | CRN | 0.30 | 0.48 | 0.65 | 0.71 | 0.74 | 0.78 |
@@ -693,7 +709,7 @@ True counterfactuals are unknown here, so this measures **factual** prediction. 
 
 ::: tight
 |   | Variant | $\tau=1,\gamma=1$ | $\tau=1,\gamma=4$ | $\tau=6,\gamma=1$ | $\tau=6,\gamma=4$ |
-|---------|---------------------------|:-------:|:-------:|:-------:|:-------:|
+|-----------|-------------------|:---------:|:---------:|:---------:|:---------:|
 |  | [CT (proposed), absolute RMSE]{.ours} | 0.80 | 1.32 | 0.63 | 0.93 |
 | **a** | non-trainable relative PE | ±0.00 | [−0.02]{.good} | [+0.01]{.bad} | [−0.03]{.good} |
 |  | absolute PE | [+0.04]{.bad} | [+0.16]{.bad} | [+0.15]{.bad} | [+1.00]{.bad} |
