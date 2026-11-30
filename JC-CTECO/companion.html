@@ -1,0 +1,2561 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Piyush Chaudhari">
+<meta name="dcterms.date" content="2026-11-30">
+<meta name="description" content="Every slide of the Causal Transformer journal club deck, with the math and concepts explained both technically and in plain language.">
+
+<title>Causal Transformer: The Slides, Explained – Piyush Chaudhari</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../photos/Piyush.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-993615bec231d6057790b9e3465a04b0.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-8f3d97f8e51a6dae54ce054eebf10868.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-993615bec231d6057790b9e3465a04b0.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-0959b473a4e00d0644157561f1e7c74b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-2d6c11dd24d1bd60741f6b59d3d32df0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-0959b473a4e00d0644157561f1e7c74b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/quarto-contrib/fontawesome6-6.7.2/all.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/fontawesome6-6.7.2/latex-fontsize.css" rel="stylesheet">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta name="twitter:title" content="Causal Transformer: The Slides, Explained – Piyush Chaudhari">
+<meta name="twitter:description" content="Every slide of the Causal Transformer journal club deck, with the math and concepts explained both technically and in plain language.">
+<meta name="twitter:creator" content="@iampiyushvc">
+<meta name="twitter:card" content="summary">
+</head>
+
+<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../photos/PC_White.png" alt="" class="navbar-logo light-content">
+    <img src="../photos/PC_White.png" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Piyush Chaudhari</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://pc-piyush.github.io"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active" data-toc-expanded="99">
+    <h2 id="toc-title">Slides</h2>
+   
+  <ul class="collapse">
+  <li><a href="#the-paper-in-one-paragraph" id="toc-the-paper-in-one-paragraph" class="nav-link active" data-scroll-target="#the-paper-in-one-paragraph">The paper in one paragraph</a></li>
+  <li><a href="#slide-1-title" id="toc-slide-1-title" class="nav-link" data-scroll-target="#slide-1-title">1. Title slide</a></li>
+  <li><a href="#last-time-towards-causal-representation-learning" id="toc-last-time-towards-causal-representation-learning" class="nav-link" data-scroll-target="#last-time-towards-causal-representation-learning">2. Last Time: Towards Causal Representation Learning</a></li>
+  <li><a href="#from-crl-to-the-causal-transformer" id="toc-from-crl-to-the-causal-transformer" class="nav-link" data-scroll-target="#from-crl-to-the-causal-transformer">3. From CRL to the Causal Transformer</a></li>
+  <li><a href="#where-ct-sits-on-the-crl-ladder" id="toc-where-ct-sits-on-the-crl-ladder" class="nav-link" data-scroll-target="#where-ct-sits-on-the-crl-ladder">4. Where CT Sits on the CRL Ladder</a></li>
+  <li><a href="#paper-at-a-glance" id="toc-paper-at-a-glance" class="nav-link" data-scroll-target="#paper-at-a-glance">5. Paper at a Glance</a></li>
+  <li><a href="#motivation" id="toc-motivation" class="nav-link" data-scroll-target="#motivation">6. Motivation</a></li>
+  <li><a href="#time-varying-confounding" id="toc-time-varying-confounding" class="nav-link" data-scroll-target="#time-varying-confounding">7. Time-Varying Confounding</a></li>
+  <li><a href="#problem-formulation" id="toc-problem-formulation" class="nav-link" data-scroll-target="#problem-formulation">8. Problem Formulation</a></li>
+  <li><a href="#identification-assumptions" id="toc-identification-assumptions" class="nav-link" data-scroll-target="#identification-assumptions">9. Identification Assumptions</a></li>
+  <li><a href="#where-ct-sits" id="toc-where-ct-sits" class="nav-link" data-scroll-target="#where-ct-sits">10. Where CT Sits</a></li>
+  <li><a href="#causal-transformer-overview" id="toc-causal-transformer-overview" class="nav-link" data-scroll-target="#causal-transformer-overview">11. Causal Transformer: Overview</a></li>
+  <li><a href="#inputs-three-streams" id="toc-inputs-three-streams" class="nav-link" data-scroll-target="#inputs-three-streams">12. Inputs: Three Streams</a></li>
+  <li><a href="#multi-input-transformer-blocks" id="toc-multi-input-transformer-blocks" class="nav-link" data-scroll-target="#multi-input-transformer-blocks">13. Multi-Input Transformer Blocks</a></li>
+  <li><a href="#relative-positional-encoding" id="toc-relative-positional-encoding" class="nav-link" data-scroll-target="#relative-positional-encoding">14. Relative Positional Encoding</a></li>
+  <li><a href="#balanced-representation-and-two-heads" id="toc-balanced-representation-and-two-heads" class="nav-link" data-scroll-target="#balanced-representation-and-two-heads">15. Balanced Representation and Two Heads</a></li>
+  <li><a href="#the-counterfactual-domain-confusion-cdc-loss" id="toc-the-counterfactual-domain-confusion-cdc-loss" class="nav-link" data-scroll-target="#the-counterfactual-domain-confusion-cdc-loss">16. The Counterfactual Domain Confusion (CDC) Loss</a></li>
+  <li><a href="#training-adversarial-objective-ema" id="toc-training-adversarial-objective-ema" class="nav-link" data-scroll-target="#training-adversarial-objective-ema">17. Training: Adversarial Objective + EMA</a></li>
+  <li><a href="#theory-cdc-yields-balanced-representations" id="toc-theory-cdc-yields-balanced-representations" class="nav-link" data-scroll-target="#theory-cdc-yields-balanced-representations">18. Theory: CDC Yields Balanced Representations</a></li>
+  <li><a href="#experimental-setup" id="toc-experimental-setup" class="nav-link" data-scroll-target="#experimental-setup">19. Experimental Setup</a></li>
+  <li><a href="#results-fully-synthetic-tumor-growth" id="toc-results-fully-synthetic-tumor-growth" class="nav-link" data-scroll-target="#results-fully-synthetic-tumor-growth">20. Results: Fully Synthetic (Tumor Growth)</a></li>
+  <li><a href="#results-semi-synthetic-mimic-iii" id="toc-results-semi-synthetic-mimic-iii" class="nav-link" data-scroll-target="#results-semi-synthetic-mimic-iii">21. Results: Semi-Synthetic MIMIC-III</a></li>
+  <li><a href="#results-real-world-mimic-iii" id="toc-results-real-world-mimic-iii" class="nav-link" data-scroll-target="#results-real-world-mimic-iii">22. Results: Real-World MIMIC-III</a></li>
+  <li><a href="#ablation-study" id="toc-ablation-study" class="nav-link" data-scroll-target="#ablation-study">23. Ablation Study</a></li>
+  <li><a href="#the-cdc-loss-transfers-and-ct-is-faster" id="toc-the-cdc-loss-transfers-and-ct-is-faster" class="nav-link" data-scroll-target="#the-cdc-loss-transfers-and-ct-is-faster">24. The CDC Loss Transfers, and CT Is Faster</a></li>
+  <li><a href="#inside-the-model" id="toc-inside-the-model" class="nav-link" data-scroll-target="#inside-the-model">25. Inside the Model</a></li>
+  <li><a href="#strengths-and-limitations" id="toc-strengths-and-limitations" class="nav-link" data-scroll-target="#strengths-and-limitations">26. Strengths and Limitations</a></li>
+  <li><a href="#why-this-matters-for-clinical-data" id="toc-why-this-matters-for-clinical-data" class="nav-link" data-scroll-target="#why-this-matters-for-clinical-data">27. Why This Matters for Clinical Data</a></li>
+  <li><a href="#key-takeaways" id="toc-key-takeaways" class="nav-link" data-scroll-target="#key-takeaways">28. Key Takeaways</a></li>
+  <li><a href="#glossary" id="toc-glossary" class="nav-link" data-scroll-target="#glossary">Glossary</a></li>
+  <li><a href="#where-the-slides-simplify-or-go-beyond-the-paper" id="toc-where-the-slides-simplify-or-go-beyond-the-paper" class="nav-link" data-scroll-target="#where-the-slides-simplify-or-go-beyond-the-paper">Where the slides simplify or go beyond the paper</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Causal Transformer: The Slides, Explained</h1>
+<p class="subtitle lead">A companion to the journal club deck on Melnychuk, Frauen &amp; Feuerriegel (ICML 2022)</p>
+</div>
+
+<div>
+  <div class="description">
+    Every slide of the Causal Transformer journal club deck, with the math and concepts explained both technically and in plain language.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Piyush Chaudhari </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">November 30, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>This page walks through the <a href="index.html">journal club slides</a> on <strong>Valentyn Melnychuk, Dennis Frauen &amp; Stefan Feuerriegel (2022), <em>Causal Transformer for Estimating Counterfactual Outcomes</em></strong> (ICML 2022; <a href="https://arxiv.org/abs/2204.07258">arXiv:2204.07258</a>, <a href="https://arxiv.org/html/2204.07258v2">HTML version</a>, <a href="https://github.com/Valentyn1997/CausalTransformer">code</a>), one slide at a time and in the same order.</p>
+<p>For each slide:</p>
+<ul>
+<li><strong>The idea</strong> gives the precise version, staying close to the paper’s wording.</li>
+<li><strong>In plain words</strong> (the green boxes) says the same thing without jargon, usually with a clinical or everyday analogy.</li>
+<li><strong>Reading the math</strong> goes through each equation symbol by symbol.</li>
+</ul>
+<p>Anything that comes from outside the paper (textbook background, or my own interpretation) is marked <em>(background)</em> or <em>(my reading)</em>. A glossary and a list of places where the slides simplify or go beyond the paper are at the end.</p>
+<hr>
+<section id="the-paper-in-one-paragraph" class="level2">
+<h2 class="anchored" data-anchor-id="the-paper-in-one-paragraph">The paper in one paragraph</h2>
+<p><strong>The idea.</strong> Given a patient’s history of time-varying covariates, treatments and outcomes in electronic health records, the paper estimates what the patient’s outcome would be <span class="math inline">\(\tau\)</span> steps ahead <strong>if</strong> a particular sequence of treatments were applied. Earlier deep-learning methods for this task (RMSNs, CRN, G-Net) are built on LSTMs. The paper proposes the <strong>Causal Transformer (CT)</strong>: three transformer subnetworks, one each for covariates, treatments and outcomes, connected by cross-attention. CT is trained with a new <strong>counterfactual domain confusion (CDC)</strong> loss that makes its internal representation uninformative about which treatment the patient received. A theorem shows this yields <em>balanced</em> representations, and CT beats the baselines on synthetic, semi-synthetic and real ICU data.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Doctors constantly ask “if we start this drug now and keep it up for five hours, where will this patient’s blood pressure be?” Hospital records contain the answers only for the treatments patients <em>actually</em> got, and those treatments were chosen <em>because</em> of how sick each patient looked. The paper builds a transformer, the same family of model behind modern language models, that reads a patient’s chart and answers “what if” questions. It is trained so that its internal summary of the patient hides which treatment was chosen, so the comparison between treatments is fairer.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="slide-1-title" class="level2">
+<h2 class="anchored" data-anchor-id="slide-1-title">1. Title slide</h2>
+<p>The talk covers one ICML 2022 paper by three authors at LMU Munich. The slides were built from the arXiv HTML version (v2, June 2022), and its figures are embedded from there.</p>
+<hr>
+</section>
+<section id="last-time-towards-causal-representation-learning" class="level2">
+<h2 class="anchored" data-anchor-id="last-time-towards-causal-representation-learning">2. Last Time: Towards Causal Representation Learning</h2>
+<p>This slide recaps the previous journal club (<a href="https://arxiv.org/abs/2102.11107">Schölkopf et al., 2021</a>) in three ideas.</p>
+<p><strong>Observe vs.&nbsp;act.</strong> <span class="math inline">\(P(Y\mid X)\)</span> is a <em>conditional</em> distribution: what you expect to see for <span class="math inline">\(Y\)</span> among cases where you <strong>observed</strong> <span class="math inline">\(X\)</span>. <span class="math inline">\(P(Y\mid do(X))\)</span> is an <em>interventional</em> distribution: what happens to <span class="math inline">\(Y\)</span> if you <strong>set</strong> <span class="math inline">\(X\)</span> yourself, overriding whatever normally determines it. The two differ whenever something else (a confounder) drives both <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span>. Predicting under distribution shift requires the second.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Patients who get more medication often do <em>worse</em>, simply because sicker people get more medication. “What do I see among medicated patients?” is not the same question as “what would happen if I gave this patient medication?”</p>
+</div>
+</div>
+<p><strong>Modular mechanisms.</strong> The <strong>Independent Causal Mechanisms (ICM)</strong> principle says a system is made of mechanisms <span class="math inline">\(P(X_i\mid\mathbf{PA}_i)\)</span> (each variable given its direct causes) that don’t inform or influence each other. The <strong>Sparse Mechanism Shift (SMS)</strong> hypothesis says real-world changes (a new hospital, a new country) alter only a few of these mechanisms. So a model factorized along causal lines transfers better.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A body is a set of separate machines (heart, kidneys, liver). A new hospital changes <em>who walks in the door</em>, not how a kidney works. A model built from parts that match those machines only needs a few parts updated when the setting changes.</p>
+</div>
+</div>
+<p><strong>Variables aren’t given.</strong> Classical causal inference starts from a table of well-defined variables. Real data are pixels, waveforms or billing codes. <strong>Causal representation learning (CRL)</strong> is about learning representations that behave like causal variables.</p>
+<p><strong>The ladder (CRL paper’s Table I).</strong> Models range from mechanistic/physical models (can answer anything, hard to learn) down to statistical models (easy to learn from data, can’t answer “what if”). The CRL agenda is to get the top rows’ abilities with the bottom row’s learnability.</p>
+<hr>
+</section>
+<section id="from-crl-to-the-causal-transformer" class="level2">
+<h2 class="anchored" data-anchor-id="from-crl-to-the-causal-transformer">3. From CRL to the Causal Transformer</h2>
+<p>This slide maps each CRL idea to how CT uses it.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 29%">
+<col style="width: 23%">
+<col style="width: 46%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>CRL idea</th>
+<th>In CT</th>
+<th>In plain words</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Interventions</strong> <span class="math inline">\(do(\cdot)\)</span></td>
+<td>The question is an intervention on treatments: outcomes under a plan <span class="math inline">\(\overline{\mathbf{a}}_{t:t+\tau-1}\)</span>, written as potential outcomes <span class="math inline">\(\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}]\)</span></td>
+<td>“What if we <em>chose</em> this treatment schedule?”</td>
+</tr>
+<tr class="even">
+<td><strong>Prediction under shift</strong></td>
+<td>Treated and untreated patients differ systematically. A new treatment plan is a shift away from the policy that generated the data</td>
+<td>The records reflect past doctors’ choices; a new plan is a different world</td>
+</tr>
+<tr class="odd">
+<td><strong>Invariant representations</strong></td>
+<td>A <em>balanced</em> representation <span class="math inline">\(\mathbf{\Phi}_t\)</span> whose distribution doesn’t depend on the treatment received. The CDC loss comes from <strong>domain adaptation</strong></td>
+<td>A patient summary that looks the same whether or not they were treated</td>
+</tr>
+<tr class="even">
+<td><strong>Modularity</strong></td>
+<td>Separate subnetworks for covariates, treatments and outcomes, linked by cross-attention</td>
+<td>Three specialists, each reading one part of the chart</td>
+</tr>
+<tr class="odd">
+<td><strong>Confounders break things</strong></td>
+<td>Assumed away by <em>sequential ignorability</em></td>
+<td>We assume nothing important is missing from the record</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Potential outcomes vs.</strong> <span class="math inline">\(do\)</span>-notation <em>(background)</em>. The CRL paper uses Pearl’s <span class="math inline">\(do(\cdot)\)</span>; this paper uses Rubin’s <strong>potential outcomes</strong> <span class="math inline">\(\mathbf{Y}[\mathbf{a}]\)</span>: the outcome that <em>would</em> occur under treatment <span class="math inline">\(\mathbf{a}\)</span>. Under the standard assumptions, <span class="math inline">\(\mathbb{E}(\mathbf{Y}[\mathbf{a}])\)</span> and <span class="math inline">\(\mathbb{E}(\mathbf{Y}\mid do(\mathbf{A}=\mathbf{a}))\)</span> are the same quantity in two notations.</p>
+<p><strong>The key difference.</strong> CT is <strong>not</strong> causal representation learning. The variables <span class="math inline">\(\mathbf{X}\)</span>, <span class="math inline">\(\mathbf{A}\)</span>, <span class="math inline">\(\mathbf{Y}\)</span> and the causal structure (history → treatment → outcome) are given up front. Representation learning is used only as a tool to <em>adjust for confounding</em>. It is causal inference <em>with</em> deep representations.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>CRL asks “what are the meaningful things in this data, and how do they cause each other?” CT already knows what the things are (vitals, treatments, blood pressure) and how they connect. It only uses a neural network to make a fair comparison between treated and untreated patients.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="where-ct-sits-on-the-crl-ladder" class="level2">
+<h2 class="anchored" data-anchor-id="where-ct-sits-on-the-crl-ladder">4. Where CT Sits on the CRL Ladder</h2>
+<p>The slide adds a “Causal Transformer” row to the CRL paper’s Table I. <em>This row is my reading, not a claim from either paper.</em></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 45%">
+<col style="width: 25%">
+<col style="width: 29%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>CT</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Predict i.i.d.</td>
+<td>yes</td>
+<td>It is first of all a good sequence forecaster</td>
+</tr>
+<tr class="even">
+<td>Predict under intervention</td>
+<td>yes, on treatments*</td>
+<td>It answers “what if we set the treatments to <span class="math inline">\(\overline{\mathbf{a}}\)</span>”, but only for treatments and only under the three assumptions (slide 9)</td>
+</tr>
+<tr class="odd">
+<td>Counterfactuals</td>
+<td>partial†</td>
+<td>See below</td>
+</tr>
+<tr class="even">
+<td>Physical insight</td>
+<td>no</td>
+<td>It is a black-box network, not a mechanistic model</td>
+</tr>
+<tr class="odd">
+<td>Learn from data</td>
+<td>yes</td>
+<td>Trained directly on observational EHR data</td>
+</tr>
+</tbody>
+</table>
+<p><strong>† Why “partial”.</strong> In Pearl’s hierarchy, a true <strong>counterfactual</strong> concerns one individual: “given that <em>this</em> patient got treatment A and ended with outcome Y, what would <em>their</em> outcome have been under B?” Answering that needs a structural causal model (SCM): you infer the patient’s specific noise terms from what happened, then replay the model under B. CT’s target, <span class="math inline">\(\mathbb{E}(\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}]\mid\overline{\mathbf{H}}_t)\)</span>, is an <em>average</em> over all patients with the same history. That is an <strong>interventional</strong> quantity conditioned on a rich history. The paper (like the rest of this literature) calls it a “counterfactual outcome” because the plan <span class="math inline">\(\overline{\mathbf{a}}\)</span> may differ from the one actually given.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>CT answers “for patients who look exactly like this one so far, what happens on average if we follow plan B?” It doesn’t answer “what would have happened to <em>this exact person</em>, with all their hidden quirks, had we done B instead?” For most clinical decisions the first question is the useful one, but the two are not the same.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="paper-at-a-glance" class="level2">
+<h2 class="anchored" data-anchor-id="paper-at-a-glance">5. Paper at a Glance</h2>
+<p><strong>The idea.</strong> The clinical question is <em>“what would happen to this patient’s trajectory if we applied treatment plan* <span class="math inline">\(\overline{\mathbf{a}}\)</span> over the next <span class="math inline">\(\tau\)</span> steps?” The state-of-the-art deep methods all use one- or two-layer LSTMs, which the authors argue struggle with </em>”complex, long-range dependencies”*. CT makes two contributions:</p>
+<ol type="1">
+<li><strong>Architecture:</strong> a multi-input transformer with separate subnetworks for covariates, treatments and outcomes, trained end-to-end in a single stage.</li>
+<li><strong>Loss:</strong> the CDC loss, which makes representations <em>“predictive of the next outcome but non-predictive of the current treatment assignment”</em>, backed by a theorem.</li>
+</ol>
+<p><strong>LSTM</strong> <em>(background)</em>: a long short-term memory network reads a sequence one step at a time, carrying a memory vector forward. Information from far back must survive many update steps, which makes long-range patterns hard to learn. <strong>Transformers</strong> instead let every time step look directly at every earlier step through attention.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>An LSTM reads the chart like a person with a short memory, line by line, trying to remember what mattered. A transformer can flip back to any earlier page directly. The paper swaps one for the other and adds a training trick that stops the model from simply learning “sick patients get treated”.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="motivation" class="level2">
+<h2 class="anchored" data-anchor-id="motivation">6. Motivation</h2>
+<p><strong>Why not run trials?</strong> Randomized controlled trials (RCTs) are the gold standard for causal effects, but they are costly, often impractical, and sometimes unethical. They also estimate <em>average</em> effects of fixed regimens, not a specific patient’s trajectory under a specific plan. Meanwhile, observational data in electronic health records (EHRs) are abundant and longitudinal.</p>
+<p><strong>Why not just fit a sequence model?</strong> A forecaster trained on observational data learns <span class="math inline">\(\mathbb{E}(\mathbf{Y}_{t+1}\mid\text{history},\mathbf{A}_t)\)</span> as treatments were <em>actually</em> assigned. Doctors assign treatment based on the patient’s state, so treatment and outcome share causes. The forecaster’s “effect of treatment” mixes the real effect with the reasons the treatment was given. The paper adds that treatments also influence <em>future covariates</em>, which then influence future treatments (next slide). It cites long-range treatment effects in obesity, multiple sclerosis and diabetes.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In ICU records, patients on vasopressors (drugs that raise blood pressure) tend to have low blood pressure, because that’s <em>why</em> they’re on vasopressors. A naive model might conclude vasopressors are linked to low blood pressure. You need a method that separates “this drug was given to people in trouble” from “this drug did something”.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="time-varying-confounding" class="level2">
+<h2 class="anchored" data-anchor-id="time-varying-confounding">7. Time-Varying Confounding</h2>
+<div style="text-align:center;margin:1rem 0">
+<svg viewbox="0 0 1000 300" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Public Sans, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="cp-arr" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="7" markerheight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F1D2E"></path></marker>
+    <marker id="cp-arr-pink" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="7" markerheight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#EC4899"></path></marker>
+  </defs>
+  <rect x="2" y="2" width="996" height="296" rx="12" fill="#FFFFFF" stroke="#E6E1FB"></rect>
+  <text x="40" y="66" font-size="16" fill="#4B4963">covariates</text>
+  <text x="40" y="156" font-size="16" fill="#4B4963">treatments</text>
+  <text x="40" y="246" font-size="16" fill="#4B4963">outcomes</text>
+  <line x1="200" y1="88" x2="200" y2="120" stroke="#1F1D2E" stroke-width="2.5" marker-end="url(#cp-arr)"></line>
+  <line x1="221" y1="77" x2="457" y2="223" stroke="#1F1D2E" stroke-width="2.5" marker-end="url(#cp-arr)"></line>
+  <line x1="227" y1="158" x2="452" y2="230" stroke="#1F1D2E" stroke-width="2.5" marker-end="url(#cp-arr)"></line>
+  <line x1="225" y1="138" x2="455" y2="74" stroke="#EC4899" stroke-width="3" marker-end="url(#cp-arr-pink)"></line>
+  <line x1="480" y1="212" x2="480" y2="180" stroke="#1F1D2E" stroke-width="2.5" marker-end="url(#cp-arr)"></line>
+  <line x1="480" y1="88" x2="480" y2="120" stroke="#EC4899" stroke-width="3" marker-end="url(#cp-arr-pink)"></line>
+  <line x1="501" y1="77" x2="737" y2="223" stroke="#EC4899" stroke-width="3" marker-end="url(#cp-arr-pink)"></line>
+  <line x1="507" y1="158" x2="732" y2="230" stroke="#1F1D2E" stroke-width="2.5" marker-end="url(#cp-arr)"></line>
+  <circle cx="200" cy="60" r="28" fill="#C4B5FD"></circle><text x="200" y="67" text-anchor="middle" font-size="19" font-weight="700" fill="#08080F">X<tspan font-size="13" dy="4">t</tspan></text>
+  <circle cx="200" cy="150" r="28" fill="#4F46E5"></circle><text x="200" y="157" text-anchor="middle" font-size="19" font-weight="700" fill="#FFFFFF">A<tspan font-size="13" dy="4">t</tspan></text>
+  <circle cx="480" cy="60" r="28" fill="#C4B5FD" stroke="#EC4899" stroke-width="4"></circle><text x="480" y="67" text-anchor="middle" font-size="19" font-weight="700" fill="#08080F">X<tspan font-size="13" dy="4">t+1</tspan></text>
+  <circle cx="480" cy="150" r="28" fill="#4F46E5"></circle><text x="480" y="157" text-anchor="middle" font-size="19" font-weight="700" fill="#FFFFFF">A<tspan font-size="13" dy="4">t+1</tspan></text>
+  <circle cx="480" cy="240" r="28" fill="#FBBF24"></circle><text x="480" y="247" text-anchor="middle" font-size="19" font-weight="700" fill="#08080F">Y<tspan font-size="13" dy="4">t+1</tspan></text>
+  <circle cx="760" cy="240" r="28" fill="#FBBF24"></circle><text x="760" y="247" text-anchor="middle" font-size="19" font-weight="700" fill="#08080F">Y<tspan font-size="13" dy="4">t+2</tspan></text>
+  <rect x="610" y="26" width="370" height="96" rx="8" fill="#FDF2F8" stroke="#EC4899"></rect>
+  <text x="625" y="54" font-size="16" font-weight="700" fill="#BE185D">X<tspan font-size="12" dy="4">t+1</tspan><tspan dy="-4"> plays two roles at once</tspan></text>
+  <text x="625" y="80" font-size="15" fill="#1F1D2E">• a mediator of the earlier treatment A<tspan font-size="11" dy="4">t</tspan></text>
+  <text x="625" y="104" font-size="15" fill="#1F1D2E">• a confounder of the next treatment A<tspan font-size="11" dy="4">t+1</tspan></text>
+  <text x="200" y="290" text-anchor="middle" font-size="15" fill="#4B4963">time t</text>
+  <text x="480" y="290" text-anchor="middle" font-size="15" fill="#4B4963">time t+1</text>
+  <text x="760" y="290" text-anchor="middle" font-size="15" fill="#4B4963">time t+2</text>
+</svg>
+</div>
+<p><strong>The idea.</strong> The diagram is a simplified version of the paper’s Fig. 3 (which also includes unobserved noise <span class="math inline">\(\mathbf{U}_t\)</span> that affects covariates and outcomes but not treatments). Follow the pink arrows. The treatment <span class="math inline">\(A_t\)</span> changes the next covariates <span class="math inline">\(X_{t+1}\)</span>. Those covariates then influence <em>both</em> the next treatment <span class="math inline">\(A_{t+1}\)</span> and the later outcome <span class="math inline">\(Y_{t+2}\)</span>. So <span class="math inline">\(X_{t+1}\)</span> is simultaneously:</p>
+<ul>
+<li>a <strong>mediator</strong> of <span class="math inline">\(A_t\)</span>: part of <span class="math inline">\(A_t\)</span>’s effect on later outcomes flows <em>through</em> <span class="math inline">\(X_{t+1}\)</span>;</li>
+<li>a <strong>confounder</strong> of <span class="math inline">\(A_{t+1}\)</span>: it is a common cause of the next treatment and the outcome.</li>
+</ul>
+<p>That puts a standard regression in a bind:</p>
+<ul>
+<li><strong>Condition on</strong> <span class="math inline">\(X_{t+1}\)</span> (include it as a predictor): you remove the part of <span class="math inline">\(A_t\)</span>’s effect that runs through it. This is <em>over-adjustment</em>.</li>
+<li><strong>Don’t condition on it</strong>: <span class="math inline">\(A_{t+1}\)</span> and <span class="math inline">\(Y_{t+2}\)</span> remain confounded. This is <em>selection bias</em> / confounding bias.</li>
+</ul>
+<p>Methods for this setting <em>(background)</em>:</p>
+<ul>
+<li><strong>IPTW</strong> (inverse probability of treatment weighting; used by MSMs, RMSNs) reweights each patient by <span class="math inline">\(1/P(\text{treatment actually received}\mid\text{history})\)</span>, creating a pseudo-population where treatment is unrelated to history.</li>
+<li><strong>G-computation</strong> (used by G-Net) simulates forward: predict the next covariates under the plan, then the next outcome, and so on, averaging over possibilities.</li>
+<li><strong>Balanced representations</strong> (CRN, CT) learn a summary of history that carries no information about the treatment.</li>
+</ul>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Yesterday’s vasopressor raised today’s blood pressure. Today’s blood pressure now decides whether the vasopressor continues, <em>and</em> predicts tomorrow’s blood pressure. If you “control for” today’s blood pressure, you erase some of yesterday’s drug effect. If you don’t, today’s dosing decision is tangled up with how sick the patient is. Ordinary regression can’t do both at once, so special methods are needed.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="problem-formulation" class="level2">
+<h2 class="anchored" data-anchor-id="problem-formulation">8. Problem Formulation</h2>
+<p><strong>The idea.</strong> For patient <span class="math inline">\(i\)</span> at each time step <span class="math inline">\(t=1,\dots,T^{(i)}\)</span> the data contain:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 58%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Meaning</th>
+<th>Paper’s own example (COVID-19 ICU)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\mathbf{X}_t\in\mathbb{R}^{d_x}\)</span></td>
+<td><span class="math inline">\(d_x\)</span> time-varying covariates</td>
+<td>blood pressure, heart rate</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\mathbf{A}_t\in\{a_1,\dots,a_{d_a}\}\)</span></td>
+<td>a categorical treatment with <span class="math inline">\(d_a\)</span> options</td>
+<td>ventilation</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\mathbf{Y}_t\in\mathbb{R}^{d_y}\)</span></td>
+<td><span class="math inline">\(d_y\)</span> outcomes</td>
+<td>respiratory frequency</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\mathbf{V}\)</span></td>
+<td>static covariates</td>
+<td>gender, age, risk factors</td>
+</tr>
+</tbody>
+</table>
+<p>The slide’s “Example” column uses blood pressure as the outcome to match the paper’s real-world experiment. The paper’s own illustration in §3 is the COVID example above.</p>
+<p>The <strong>history</strong> up to time <span class="math inline">\(t\)</span> is</p>
+<p><span class="math display">\[\overline{\mathbf{H}}_t=\{\overline{\mathbf{X}}_t,\,\overline{\mathbf{A}}_{t-1},\,\overline{\mathbf{Y}}_t,\,\mathbf{V}\},\]</span></p>
+<p>and the <strong>target</strong> is</p>
+<p><span class="math display">\[\mathbb{E}\big(\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}_{t:t+\tau-1}]\;\big|\;\overline{\mathbf{H}}_t\big).\]</span></p>
+<p><strong>Reading the math.</strong></p>
+<ul>
+<li>An overline means “the whole sequence up to here”: <span class="math inline">\(\overline{\mathbf{X}}_t=(\mathbf{X}_1,\dots,\mathbf{X}_t)\)</span>.</li>
+<li>Treatments stop at <span class="math inline">\(t-1\)</span> in the history because <span class="math inline">\(\mathbf{A}_t\)</span> is the decision being made <em>now</em>.</li>
+<li><span class="math inline">\(\tau\ge 1\)</span> is the <strong>projection horizon</strong>: how many steps ahead we predict.</li>
+<li><span class="math inline">\(\overline{\mathbf{a}}_{t:t+\tau-1}=(\mathbf{a}_t,\dots,\mathbf{a}_{t+\tau-1})\)</span> is a <em>fixed, chosen</em> treatment plan (lowercase: a value we set, not a random variable we observe).</li>
+<li><span class="math inline">\(\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}]\)</span> is the <strong>potential outcome</strong>: the outcome at <span class="math inline">\(t+\tau\)</span> that would occur if the plan were followed.</li>
+<li><span class="math inline">\(\mathbb{E}(\cdot\mid\overline{\mathbf{H}}_t)\)</span> averages over everything not determined by the history.</li>
+</ul>
+<p>CT learns a single function <span class="math inline">\(g(\tau,\overline{\mathbf{a}}_{t:t+\tau-1},\overline{\mathbf{H}}_t)\)</span> that returns this expectation. The paper notes that estimating <span class="math inline">\(g\)</span> with “traditional machine learning is biased”, for instance because treatments influence future covariates.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Input: everything we know about the patient so far, plus a proposed treatment schedule for the next <span class="math inline">\(\tau\)</span> hours. Output: our best guess of the patient’s outcome at the end of that schedule. The square brackets mean “in the version of events where we follow this schedule”, which for most schedules is a version we never saw.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="identification-assumptions" class="level2">
+<h2 class="anchored" data-anchor-id="identification-assumptions">9. Identification Assumptions</h2>
+<p><strong>The idea.</strong> <strong>Identifiability</strong> means the target can, in principle, be computed from the distribution of the observed data. The paper (Appendix A) relies on three standard assumptions.</p>
+<p><strong>1. Consistency.</strong> If a patient actually received <span class="math inline">\(\overline{\mathbf{a}}_t\)</span>, then <span class="math inline">\(\mathbf{Y}_{t+1}[\overline{\mathbf{a}}_t]=\mathbf{Y}_{t+1}\)</span>: the potential outcome under the treatments received <em>is</em> the observed outcome. This links the hypothetical quantities to the data.</p>
+<p><strong>2. Sequential overlap (positivity).</strong> <span class="math display">\[0&lt;\mathbb{P}(\mathbf{A}_t=\mathbf{a}_t\mid\overline{\mathbf{H}}_t=\overline{\mathbf{h}}_t)&lt;1\quad\text{whenever }\mathbb{P}(\overline{\mathbf{H}}_t=\overline{\mathbf{h}}_t)&gt;0.\]</span> For every history that actually occurs, every treatment option has some chance of being chosen. Without this, there are histories for which some treatments were never observed, and the data say nothing about them.</p>
+<p><strong>3. Sequential ignorability (no unobserved confounding).</strong> <span class="math display">\[\mathbf{A}_t\perp\!\!\!\perp\mathbf{Y}_{t+1}[\mathbf{a}_t]\mid\overline{\mathbf{H}}_t\quad\forall\,\mathbf{a}_t.\]</span> The symbol <span class="math inline">\(\perp\!\!\!\perp\)</span> means “independent of”. Given the recorded history, the treatment choice carries no extra information about how the patient would respond. Equivalently, everything that drove both the treatment choice and the outcome is in the record.</p>
+<p><strong>G-computation</strong> <em>(paper’s Corollary A.4)</em>. Under these three assumptions the target equals an integral: predict the outcome given the history, the future covariates and outcomes, and the plan, then average over the distribution of future covariates and outcomes under the plan. G-Net estimates this by Monte Carlo simulation. CT instead learns treatment-invariant representations and predicts directly.</p>
+<p><strong>Testability</strong> <em>(background)</em>. Overlap can be checked approximately (fit a propensity model and look for probabilities near 0 or 1). Consistency is mostly a matter of defining treatments clearly. Sequential ignorability <strong>cannot be tested</strong> from the data. It is a judgement about what the record is missing.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><strong>Consistency:</strong> what we saw is what that treatment does; there’s no hidden difference between “vasopressor as recorded” and “vasopressor as we’d give it”.</li>
+<li><strong>Overlap:</strong> for every kind of patient, some got the drug and some didn’t. If every patient this sick always gets the drug, we can’t learn what happens without it.</li>
+<li><strong>No hidden confounders:</strong> the doctor didn’t base the decision on something unrecorded, like how the patient looked at the bedside. This is the big one, and no amount of data can confirm it.</li>
+</ol>
+</div>
+</div>
+<hr>
+</section>
+<section id="where-ct-sits" class="level2">
+<h2 class="anchored" data-anchor-id="where-ct-sits">10. Where CT Sits</h2>
+<p><strong>The idea.</strong> The four baselines, as described in the paper’s related work and Appendix G, with the “Training” column taken from the runtime table (Table 12):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 50%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>How it handles time-varying confounding</th>
+<th>Backbone</th>
+<th>Training</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>MSMs</strong> (marginal structural models)</td>
+<td>IPTW from logistic propensity models; linear outcome model</td>
+<td>linear / logistic</td>
+<td>2 logistic regressions + 1 linear regression</td>
+</tr>
+<tr class="even">
+<td><strong>RMSNs</strong> (recurrent MSMs)</td>
+<td>IPTW, with two propensity networks; weights used to train prediction networks</td>
+<td>LSTM encoder–decoder</td>
+<td>multi-stage</td>
+</tr>
+<tr class="odd">
+<td><strong>CRN</strong> (counterfactual recurrent network)</td>
+<td>adversarial balanced representations via <strong>gradient reversal</strong></td>
+<td>LSTM encoder–decoder</td>
+<td>2-stage</td>
+</tr>
+<tr class="even">
+<td><strong>G-Net</strong></td>
+<td>predicts outcomes <em>and</em> covariates, then runs G-computation by Monte Carlo sampling</td>
+<td>LSTM</td>
+<td>single network, sampling at inference</td>
+</tr>
+<tr class="odd">
+<td><strong>CT</strong></td>
+<td>adversarial balanced representations via the <strong>CDC loss</strong></td>
+<td>3 transformers + cross-attention</td>
+<td>single stage, end to end</td>
+</tr>
+</tbody>
+</table>
+<p>CT inherits CRN’s central idea (balanced representations) and changes two things: the backbone (LSTM → transformer) and the adversarial loss (gradient reversal → CDC). The ablation study (slide 23) tests which change matters.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>There are three families of fix. Reweight patients so the treated and untreated groups look alike (MSMs, RMSNs). Simulate the future step by step (G-Net). Or learn a patient summary that hides the treatment (CRN, CT). CT is closest to CRN, with a stronger reader and a better-behaved training trick.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="causal-transformer-overview" class="level2">
+<h2 class="anchored" data-anchor-id="causal-transformer-overview">11. Causal Transformer: Overview</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="https://arxiv.org/html/2204.07258v2/multi-input-causal-transformer.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="The paper’s Fig. 1"><img src="https://arxiv.org/html/2204.07258v2/multi-input-causal-transformer.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:95.0%" alt="The paper’s Fig. 1"></a></p>
+</figure>
+</div>
+<figcaption>The paper’s Fig. 1</figcaption>
+</figure>
+</div>
+<p><strong>The idea.</strong> Fig. 1 has two timelines: steps <span class="math inline">\(1,\dots,t\)</span> are the observed history (input), and steps <span class="math inline">\(t+1,\dots,t+\tau\)</span> are the projection horizon (output). Three transformer subnetworks run in parallel:</p>
+<ul>
+<li>treatments and planned interventions (blue),</li>
+<li>outcomes and the model’s own outcome predictions (green),</li>
+<li>time-varying covariates (red).</li>
+</ul>
+<p>Static covariates (gray) feed every block. The streams are fused through <span class="math inline">\(B\)</span> stacked <strong>multi-input blocks</strong> that use cross-attention. At the end, the three streams are averaged into a representation <span class="math inline">\(\mathbf{\Phi}_t\)</span> (purple). Two small networks sit on top: an outcome predictor <span class="math inline">\(G_Y\)</span> and a treatment classifier <span class="math inline">\(G_A\)</span>. Layer normalization and residual connections are omitted from the figure.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Three readers each go through one part of the chart (medications, outcomes, vitals) and keep passing notes to each other. Their combined notes become one summary per hour. Two judges look at the summary: one tries to predict the next outcome, the other tries to guess which treatment the patient got. The model is trained so the first judge succeeds and the second one fails.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="inputs-three-streams" class="level2">
+<h2 class="anchored" data-anchor-id="inputs-three-streams">12. Inputs: Three Streams</h2>
+<p><strong>The idea.</strong> Each subnetwork gets a different sequence.</p>
+<ul>
+<li><strong>Treatments:</strong> <span class="math inline">\(\overline{\mathbf{A}}_{t-1}\cup\overline{\mathbf{a}}_{t:t+\tau-1}\)</span>, the past treatments followed by the <strong>intervention</strong> (the plan we want to evaluate).</li>
+<li><strong>Outcomes:</strong> <span class="math inline">\(\overline{\mathbf{Y}}_{t}\cup\overline{\hat{\mathbf{Y}}}_{t+1:t+\tau-1}\)</span>, the past outcomes followed by the model’s own <strong>autoregressive predictions</strong> (a hat <span class="math inline">\(\hat{\ }\)</span> marks a prediction). The model predicts one step, feeds that prediction back in, and predicts the next.</li>
+<li><strong>Covariates:</strong> <span class="math inline">\(\overline{\mathbf{X}}_t\)</span> only. Future vitals are unknown at deployment, so this stream stops at the prediction origin <span class="math inline">\(t\)</span>.</li>
+</ul>
+<p>Each stream gets its own linear embedding into a <span class="math inline">\(d_h\)</span>-dimensional hidden space (Eq. 2):</p>
+<p><span class="math display">\[\begin{gathered}\mathbf{A}_t^0,\mathbf{a}_t^0=\operatorname{Linear}_A(\mathbf{A}_t,\mathbf{a}_t),\qquad \mathbf{X}_t^0=\operatorname{Linear}_X(\mathbf{X}_t),\\ \mathbf{Y}_t^0,\hat{\mathbf{Y}}_t^0=\operatorname{Linear}_Y(\mathbf{Y}_t,\hat{\mathbf{Y}}_t),\qquad \tilde{\mathbf{V}}=\operatorname{Linear}_V(\mathbf{V})\end{gathered}\]</span></p>
+<p><strong>Reading the math.</strong> <span class="math inline">\(\operatorname{Linear}(\mathbf{z})=W\mathbf{z}+b\)</span>, a learned matrix multiply plus bias. The superscript <span class="math inline">\(0\)</span> means “input to the first block”. The same <span class="math inline">\(\operatorname{Linear}_A\)</span> is used for past treatments and planned interventions, and the same weights are shared across all time steps. <span class="math inline">\(\tilde{\mathbf{V}}\)</span> is the static-covariate embedding, computed once per patient.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Each kind of information is translated into the model’s internal “language” (a vector of numbers) by its own simple translator. Past treatments and proposed future treatments use the same translator, so the model treats “what was given” and “what we plan to give” alike. For the future, the model has no vitals to read, so it reads its own previous guesses about the outcome instead.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="multi-input-transformer-blocks" class="level2">
+<h2 class="anchored" data-anchor-id="multi-input-transformer-blocks">13. Multi-Input Transformer Blocks</h2>
+<p><strong>The idea.</strong> Each block has three parts.</p>
+<p><strong>(i) Multi-head self- and cross-attention.</strong> Attention, for one head (Eq. 3):</p>
+<p><span class="math display">\[\operatorname{Attn}(Q,K,V)=\operatorname{softmax}\Big(\frac{QK^{\top}}{\sqrt{d_{qkv}}}\Big)V\]</span></p>
+<p>with <span class="math inline">\(Q=\mathrm{H}W_Q+\mathbf{1}b_Q^\top\)</span>, <span class="math inline">\(K=\mathrm{H}W_K+\mathbf{1}b_K^\top\)</span>, <span class="math inline">\(V=\mathrm{H}W_V+\mathbf{1}b_V^\top\)</span> computed from a sequence of hidden states <span class="math inline">\(\mathrm{H}\)</span> (Eqs. 4–6). Heads are concatenated (Eq. 7):</p>
+<p><span class="math display">\[\operatorname{MHA}(Q,K,V)=\operatorname{Concat}(\operatorname{Attn}^{(1)},\dots,\operatorname{Attn}^{(n_h)})\]</span></p>
+<p><strong>Reading the math.</strong></p>
+<ul>
+<li>Each time step produces a <strong>query</strong> (“what am I looking for?”), a <strong>key</strong> (“what do I contain?”) and a <strong>value</strong> (“what do I pass on?”).</li>
+<li><span class="math inline">\(QK^\top\)</span> scores every query against every key. Dividing by <span class="math inline">\(\sqrt{d_{qkv}}\)</span> keeps the scores from growing with dimension <em>(background: it stops the softmax from saturating)</em>.</li>
+<li><span class="math inline">\(\operatorname{softmax}\)</span> turns each row of scores into weights that are positive and sum to 1.</li>
+<li>Multiplying by <span class="math inline">\(V\)</span> gives each step a weighted average of the values it attends to.</li>
+<li><span class="math inline">\(n_h\)</span> heads run in parallel, each with dimension <span class="math inline">\(d_{qkv}=d_h/n_h\)</span>, so different heads can track different patterns.</li>
+<li>The original transformer (Vaswani et al., 2017) applies one more linear “output projection” after concatenation. CT <strong>drops it</strong> <em>“to reduce risk of overfitting”</em>.</li>
+</ul>
+<p><strong>Self- vs.&nbsp;cross-attention.</strong> In <em>self-attention</em>, queries, keys and values all come from the same stream. In <em>cross-attention</em>, queries come from one stream and keys and values from the <strong>other two</strong>. That lets, say, the outcome stream look up the relevant treatments. The paper places cross-attention on top of self-attention (“parallel attention combination”, from multi-source translation) and adds <span class="math inline">\(\tilde{\mathbf{V}}\)</span> when pooling the cross-attention outputs.</p>
+<p><strong>(ii) Feed-forward.</strong> Applied to each time step separately: <span class="math inline">\(\operatorname{FF}(\mathbf{h}_t)=\operatorname{Linear}(\operatorname{ReLU}(\operatorname{Linear}(\mathbf{h}_t)))\)</span>, with dropout after each linear layer. <span class="math inline">\(\operatorname{ReLU}(z)=\max(0,z)\)</span>.</p>
+<p><strong>(iii) Layer normalization and residuals.</strong> After each attention layer, the output is added back to its input (a <strong>residual connection</strong>) and normalized (Eqs. 8–9):</p>
+<p><span class="math display">\[\operatorname{LN}(\mathbf{h}_t)=\frac{\gamma}{\sigma}\odot(\mathbf{h}_t-\mu)+\beta,\]</span></p>
+<p>where <span class="math inline">\(\mu\)</span> and <span class="math inline">\(\sigma\)</span> are the mean and standard deviation across the <span class="math inline">\(d_h\)</span> entries of <span class="math inline">\(\mathbf{h}_t\)</span>, <span class="math inline">\(\gamma,\beta\)</span> are learned scale and shift vectors, and <span class="math inline">\(\odot\)</span> is element-wise multiplication.</p>
+<p><strong>Causal masking.</strong> Attention scores to future positions are set to <span class="math inline">\(-\infty\)</span> before the softmax, so their weight becomes exactly 0. Information flows only forward in time, in every self- and cross-attention.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Attention is a smart lookup. At each hour, the model asks “which earlier hours matter for understanding now?” and blends information from them, weighted by relevance. Self-attention is each reader flipping back through <em>their own</em> section of the chart. Cross-attention is a reader checking another reader’s section (“what drugs were given just before this blood pressure drop?”). Masking means no peeking at the future: hour 5 can only use hours 1–5.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="relative-positional-encoding" class="level2">
+<h2 class="anchored" data-anchor-id="relative-positional-encoding">14. Relative Positional Encoding</h2>
+<p><strong>The idea.</strong> Attention by itself ignores order, so transformers add <strong>positional encodings</strong>. The original transformer adds a fixed vector for each <em>absolute</em> position (“this is step 17”) to the inputs. CT instead uses learned <strong>relative</strong> encodings (Shaw et al., 2018) inside every self- and cross-attention (Eqs. 11–14):</p>
+<p><span class="math display">\[a^{K}_{ij}=w^{K}_{\operatorname{clip}(j-i,\,l_{\max})},\qquad a^{V}_{ij}=w^{V}_{\operatorname{clip}(j-i,\,l_{\max})},\qquad \operatorname{clip}(x,l_{\max})=\max\{-l_{\max},\min\{l_{\max},x\}\}\]</span></p>
+<p><span class="math display">\[\alpha_{ij}=\operatorname{softmax}_j\!\left(\frac{Q_i^{\top}(K_j+a^{K}_{ij})}{\sqrt{d_{qkv}}}\right),\qquad (\operatorname{Attn})_i=\sum_{j}\alpha_{ij}\,(V_j+a^{V}_{ij})\]</span></p>
+<p><strong>Reading the math.</strong></p>
+<ul>
+<li><span class="math inline">\(i\)</span> is the current position and <span class="math inline">\(j\)</span> an earlier (or the same) position, so <span class="math inline">\(j-i\le 0\)</span> is “how many steps back”.</li>
+<li><span class="math inline">\(w^K_l, w^V_l\)</span> are learned vectors, one per offset <span class="math inline">\(l\in\{-l_{\max},\dots,0\}\)</span>.</li>
+<li><span class="math inline">\(\operatorname{clip}\)</span> caps the offset at <span class="math inline">\(l_{\max}\)</span>: anything further back than <span class="math inline">\(l_{\max}\)</span> steps shares one vector, “distant past”.</li>
+<li><span class="math inline">\(a^K_{ij}\)</span> is added to the key, so it changes <em>how much</em> position <span class="math inline">\(i\)</span> attends to <span class="math inline">\(j\)</span> based on their distance. <span class="math inline">\(a^V_{ij}\)</span> is added to the value, so it changes <em>what</em> is passed along.</li>
+<li><span class="math inline">\(\alpha_{ij}\)</span> are the attention weights, and the output at <span class="math inline">\(i\)</span> is their weighted sum.</li>
+<li>Only <span class="math inline">\((l_{\max}+1)\times d_{qkv}\)</span> parameters are needed, and they are shared across all heads, blocks and the three subnetworks. In the experiments <span class="math inline">\(l_{\max}\)</span> is 15, 20 or 30 depending on the dataset (Appendix H).</li>
+</ul>
+<p><strong>Why relative.</strong> The paper argues that in patient trajectories the <em>order</em> of treatments and diagnoses is informative but the absolute time step is not. It gives the example that <span class="math inline">\(\langle\)</span>treatment A → side-effect S → treatment B<span class="math inline">\(\rangle\)</span> should be distinguishable from <span class="math inline">\(\langle\)</span>A → B → S<span class="math inline">\(\rangle\)</span>. Relative encodings also generalize to sequence lengths not seen in training. In the ablation, absolute PE is the single most damaging change: <span class="math inline">\(+1.00\)</span> normalized RMSE at <span class="math inline">\(\tau=6,\gamma=4\)</span>.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Absolute position is “this happened at hour 17 of the stay”. Relative position is “this happened 3 hours before that”. For medicine the second is what matters: a drug given 2 hours ago means the same thing whether the patient arrived yesterday or last week. Beyond a cutoff, the model just files everything as “a long time ago”.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="balanced-representation-and-two-heads" class="level2">
+<h2 class="anchored" data-anchor-id="balanced-representation-and-two-heads">15. Balanced Representation and Two Heads</h2>
+<p><strong>The idea.</strong> After the last block <span class="math inline">\(B\)</span>, the streams are average-pooled per time step, then passed through a linear layer and an ELU nonlinearity (Eq. 10):</p>
+<p><span class="math display">\[\tilde{\mathbf{\Phi}}_i=\begin{cases}\tfrac{1}{3}\big(\mathbf{A}_{i-1}^{B}+\mathbf{X}_{i}^{B}+\mathbf{Y}_{i}^{B}\big), &amp; i\in\{1,\dots,t\}\\[4pt] \tfrac{1}{2}\big(\mathbf{a}_{i-1}^{B}+\hat{\mathbf{Y}}_{i}^{B}\big), &amp; i\in\{t+1,\dots,t+\tau-1\}\end{cases}\qquad \mathbf{\Phi}_t=\operatorname{ELU}\big(\operatorname{Linear}(\tilde{\mathbf{\Phi}}_t)\big)\]</span></p>
+<p><strong>Reading the math.</strong></p>
+<ul>
+<li>In the observed history there are three streams, so we average three. In the projection horizon there are no covariates, so we average two.</li>
+<li>The treatment index is <span class="math inline">\(i-1\)</span>: the representation at step <span class="math inline">\(i\)</span> uses the <em>previous</em> treatment, because the current treatment <span class="math inline">\(\mathbf{A}_i\)</span> is what we’re about to ask about.</li>
+<li><span class="math inline">\(\operatorname{ELU}(z)=z\)</span> for <span class="math inline">\(z&gt;0\)</span> and <span class="math inline">\(e^z-1\)</span> otherwise, a smooth ReLU variant <em>(background)</em>.</li>
+<li><span class="math inline">\(\mathbf{\Phi}_t\in\mathbb{R}^{d_r}\)</span>; <span class="math inline">\(d_r\)</span> is tuned.</li>
+</ul>
+<p>Two single-hidden-layer networks sit on <span class="math inline">\(\mathbf{\Phi}_t\)</span>:</p>
+<ul>
+<li><strong>Outcome head</strong> <span class="math inline">\(G_Y\)</span> takes <span class="math inline">\(\mathbf{\Phi}_t\)</span> <strong>and the current treatment</strong> <span class="math inline">\(\mathbf{A}_t\)</span>, and predicts <span class="math inline">\(\mathbf{Y}_{t+1}\)</span>.</li>
+<li><strong>Treatment classifier</strong> <span class="math inline">\(G_A\)</span> takes only <span class="math inline">\(\mathbf{\Phi}_t\)</span> and tries to predict <span class="math inline">\(\mathbf{A}_t\)</span>. It is an <strong>adversary</strong>: training pushes <span class="math inline">\(\mathbf{\Phi}_t\)</span> to make <span class="math inline">\(G_A\)</span> fail.</li>
+</ul>
+<p><strong>Why balance helps</strong> <em>(background, following CRN)</em>. Confounding means the history (and therefore anything computed from it) is predictive of the treatment received. If <span class="math inline">\(\mathbf{\Phi}_t\)</span> is <em>not</em> predictive of <span class="math inline">\(\mathbf{A}_t\)</span>, then the distribution of <span class="math inline">\(\mathbf{\Phi}_t\)</span> is the same in every treatment group. <span class="math inline">\(G_Y\)</span> then learns “outcome given summary and treatment” on groups that look alike, as in a randomized comparison. The treatment is fed to <span class="math inline">\(G_Y\)</span> separately, so its effect is still learned.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Think of <span class="math inline">\(\mathbf{\Phi}_t\)</span> as an anonymized case summary. A good summary lets you predict what happens next once you’re told the treatment, but by itself doesn’t give away which treatment was chosen. If you can’t tell from the summary who got the drug, the treated and untreated summaries are comparable, and differences in outcome are more likely due to the drug.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="the-counterfactual-domain-confusion-cdc-loss" class="level2">
+<h2 class="anchored" data-anchor-id="the-counterfactual-domain-confusion-cdc-loss">16. The Counterfactual Domain Confusion (CDC) Loss</h2>
+<p><strong>The idea.</strong> Three losses work together.</p>
+<p><strong>Factual outcome loss</strong> (Eq. 15), mean squared error on the next outcome:</p>
+<p><span class="math display">\[L_{G_Y}(\theta_Y,\theta_R)=\big\|\mathbf{Y}_{t+1}-G_Y(\mathbf{\Phi}_t(\theta_R),\mathbf{A}_t;\theta_Y)\big\|^2\]</span></p>
+<p><strong>Treatment classification loss</strong> (Eq. 16), standard cross-entropy, which trains <span class="math inline">\(G_A\)</span> to predict the actual treatment:</p>
+<p><span class="math display">\[L_{G_A}(\theta_A,\theta_R)=-\sum_{j=1}^{d_a}\mathbf{1}_{[\mathbf{A}_t=a_j]}\log G_A^j(\mathbf{\Phi}_t(\theta_R);\theta_A)\]</span></p>
+<p><strong>Confusion loss</strong> (Eq. 17), cross-entropy against the <strong>uniform</strong> distribution, which trains the representation:</p>
+<p><span class="math display">\[L_{\text{conf}}(\theta_A,\theta_R)=-\sum_{j=1}^{d_a}\frac{1}{d_a}\log G_A^j(\mathbf{\Phi}_t(\theta_R);\theta_A)\]</span></p>
+<p><strong>Reading the math.</strong></p>
+<ul>
+<li><span class="math inline">\(\theta_R\)</span>: all parameters that produce <span class="math inline">\(\mathbf{\Phi}_t\)</span> (the transformer). <span class="math inline">\(\theta_Y\)</span>: the outcome head. <span class="math inline">\(\theta_A\)</span>: the treatment classifier.</li>
+<li><span class="math inline">\(G_A^j\)</span> is <span class="math inline">\(G_A\)</span>’s predicted probability of treatment <span class="math inline">\(a_j\)</span>.</li>
+<li><span class="math inline">\(\mathbf{1}_{[\mathbf{A}_t=a_j]}\)</span> is 1 for the treatment actually given and 0 otherwise, so <span class="math inline">\(L_{G_A}=-\log(\text{probability assigned to the true treatment})\)</span>.</li>
+<li>In <span class="math inline">\(L_{\text{conf}}\)</span>, every treatment gets weight <span class="math inline">\(1/d_a\)</span>. The loss is smallest when <span class="math inline">\(G_A\)</span> predicts <span class="math inline">\(1/d_a\)</span> for every option, i.e.&nbsp;when it is maximally unsure.</li>
+</ul>
+<p><strong>Why not gradient reversal?</strong> CRN trains the representation to <em>maximize</em> <span class="math inline">\(G_A\)</span>’s loss, by flipping the sign of its gradient (gradient reversal, Ganin &amp; Lempitsky, 2015). The paper names two problems:</p>
+<ol type="1">
+<li>If the reversal weight <span class="math inline">\(\lambda\)</span> is too large, the representation can become predictive of the <strong>opposite</strong> treatment (Atan et al., 2018). Maximizing the classifier’s error doesn’t stop at “can’t tell”; it can overshoot to “confidently wrong”, which still leaks treatment information.</li>
+<li>If <span class="math inline">\(G_A\)</span> learns too fast, the gradients reaching the representation <strong>vanish</strong> and it stops learning (Tzeng et al., 2017).</li>
+</ol>
+<p>CDC sets a fixed, sensible target (uniform), adapted from <strong>domain confusion</strong> for unsupervised domain adaptation (Tzeng et al., 2015). The analogy: in domain adaptation, the “domains” are datasets you want features to be indistinguishable across. Here the “domains” are treatment groups.</p>
+<div style="text-align:center;margin:1rem 0">
+<svg viewbox="0 0 600 225" style="max-width:600px;width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Public Sans, Helvetica, Arial, sans-serif">
+  <rect x="2" y="2" width="190" height="220" rx="10" fill="#FFFFFF" stroke="#E6E1FB"></rect>
+  <text x="97" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#08080F">G<tspan font-size="12" dy="4">A</tspan><tspan dy="-4"> after L</tspan><tspan font-size="12" dy="4">GA</tspan></text>
+  <rect x="42" y="62" width="45" height="108" rx="3" fill="#4F46E5"></rect>
+  <rect x="107" y="158" width="45" height="12" rx="3" fill="#C4B5FD"></rect>
+  <line x1="27" y1="170" x2="167" y2="170" stroke="#4B4963" stroke-width="1.5"></line>
+  <text x="64" y="192" text-anchor="middle" font-size="15">a₁ ✓</text><text x="129" y="192" text-anchor="middle" font-size="15">a₂</text>
+  <text x="97" y="214" text-anchor="middle" font-size="13" fill="#4B4963">predicts given a₁</text>
+  <rect x="205" y="2" width="190" height="220" rx="10" fill="#FFFFFF" stroke="#E6E1FB"></rect>
+  <text x="300" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#BE185D">GR, λ too large</text>
+  <rect x="245" y="158" width="45" height="12" rx="3" fill="#4F46E5"></rect>
+  <rect x="310" y="62" width="45" height="108" rx="3" fill="#EC4899"></rect>
+  <line x1="230" y1="170" x2="370" y2="170" stroke="#4B4963" stroke-width="1.5"></line>
+  <text x="267" y="192" text-anchor="middle" font-size="15">a₁ ✓</text><text x="332" y="192" text-anchor="middle" font-size="15">a₂</text>
+  <text x="300" y="214" text-anchor="middle" font-size="13" fill="#4B4963">flips to the opposite</text>
+  <rect x="408" y="2" width="190" height="220" rx="10" fill="#FFFFFF" stroke="#E6E1FB"></rect>
+  <text x="503" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#4F46E5">CDC target</text>
+  <line x1="433" y1="110" x2="573" y2="110" stroke="#FBBF24" stroke-width="2.5" stroke-dasharray="6 5"></line>
+  <rect x="448" y="110" width="45" height="60" rx="3" fill="#4F46E5"></rect>
+  <rect x="513" y="110" width="45" height="60" rx="3" fill="#C4B5FD"></rect>
+  <line x1="433" y1="170" x2="573" y2="170" stroke="#4B4963" stroke-width="1.5"></line>
+  <text x="470" y="192" text-anchor="middle" font-size="15">a₁ ✓</text><text x="535" y="192" text-anchor="middle" font-size="15">a₂</text>
+  <text x="503" y="214" text-anchor="middle" font-size="13" fill="#4B4963">uniform 1/dₐ: can't tell</text>
+</svg>
+<div style="font-size:0.85em;color:#6b6980">Schematic of G_A's treatment probabilities for a patient who received a₁ (illustration, not from the paper)</div>
+</div>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The summary should keep a <strong>poker face</strong> about the treatment. Gradient reversal tells it to “make the guesser wrong”, and it can overdo it by consistently pointing the guesser at the <em>other</em> treatment, which is just as revealing (the guesser only has to flip its answer). CDC tells it to “make the guesser shrug”: 50/50 with two treatments, one in three with three. That target is stable and can’t be overshot.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="training-adversarial-objective-ema" class="level2">
+<h2 class="anchored" data-anchor-id="training-adversarial-objective-ema">17. Training: Adversarial Objective + EMA</h2>
+<p><strong>The idea.</strong> The losses are combined into two coupled problems (Eqs. 18–19):</p>
+<p><span class="math display">\[\begin{aligned}(\hat{\theta}_Y,\hat{\theta}_R)&amp;=\operatorname*{arg\,min}_{\theta_Y,\theta_R}\;L_{G_Y}(\theta_Y,\theta_R)+\alpha\,L_{\text{conf}}(\hat{\theta}_A,\theta_R)\\ \hat{\theta}_A&amp;=\operatorname*{arg\,min}_{\theta_A}\;\alpha\,L_{G_A}(\theta_A,\hat{\theta}_R)\end{aligned}\]</span></p>
+<p><strong>Reading the math.</strong></p>
+<ul>
+<li>The first line: the transformer and outcome head minimize prediction error <strong>plus</strong> <span class="math inline">\(\alpha\)</span> times the confusion loss, holding the classifier fixed at its current best <span class="math inline">\(\hat\theta_A\)</span>.</li>
+<li>The second line: the classifier minimizes its own classification loss, holding the representation fixed.</li>
+<li>These pull in opposite directions on <span class="math inline">\(G_A\)</span>’s accuracy, so the solution is an <strong>equilibrium</strong>, not a single minimum. The paper implements it by alternating gradient updates rather than solving either problem fully (Appendix E has pseudocode).</li>
+<li><span class="math inline">\(\alpha\)</span> sets the trade-off between predicting outcomes and hiding the treatment. The paper uses <span class="math inline">\(\alpha=0.01\)</span>, increased exponentially during training. The slide calls this a “min-min game” because both lines are minimizations; it is adversarial because their goals conflict.</li>
+</ul>
+<p><strong>EMA of weights</strong> (Eq. 20, Yaz et al., 2018):</p>
+<p><span class="math display">\[\theta^{(i)}_{\text{EMA}}=\beta\,\theta^{(i-1)}_{\text{EMA}}+(1-\beta)\,\theta^{(i)},\qquad \theta^{(0)}_{\text{EMA}}=\theta^{(0)}\]</span></p>
+<p>with <span class="math inline">\(\beta=0.99\)</span>, applied to all parameters. <span class="math inline">\(\theta^{(i)}\)</span> is the parameter value after optimization step <span class="math inline">\(i\)</span>. The EMA copy moves only 1% of the way toward each new value. Adversarial training tends to <em>cycle</em> around the equilibrium; averaging damps the cycles and speeds convergence.</p>
+<p><strong>Other training details.</strong></p>
+<ul>
+<li><strong>DropAttention</strong> (Zehui et al., 2019): during training, attention weights <span class="math inline">\(\alpha_{ij}\)</span> are randomly zeroed with probability <span class="math inline">\(p\)</span>, reducing overfitting between time steps. (CT uses ordinary dropout rescaling rather than the original paper’s normalized rescaling, which was more stable for short sequences.)</li>
+<li><strong>Mini-batch augmentation with masking:</strong> in training, full covariate sequences are available, but at deployment future covariates are not. So each training sample is duplicated, a window length <span class="math inline">\(t_s\)</span> is sampled uniformly, and the last <span class="math inline">\(t_s\)</span> covariates in the copy are masked (their attention logits set to <span class="math inline">\(-\infty\)</span>). This lets one model learn both one-step and multi-step prediction end to end. RMSNs and CRN instead train separate encoder and decoder stages.</li>
+<li><strong>Teacher forcing</strong> (Williams &amp; Zipser, 1989): during training, the true previous outcomes are fed in. At test time, for multi-step prediction, the model’s own predictions are fed back (autoregressive).</li>
+<li>Optimizer: Adam. Implemented in PyTorch Lightning. Other hyperparameters (blocks <span class="math inline">\(B\)</span>, heads <span class="math inline">\(n_h\)</span>, sizes <span class="math inline">\(d_h, d_r, n_{FC}\)</span>, dropout, learning rate, batch size) are tuned by random search.</li>
+</ul>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Training is a tug of war. The guesser keeps getting better at spotting the treatment; the summary keeps getting better at hiding it while still predicting outcomes. Tugs of war wobble, so the model keeps a slow-moving average of its settings (EMA), like smoothing a jittery stock chart. During training it also practices on copies of patients whose recent vitals are hidden, because that’s what forecasting the future will look like.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="theory-cdc-yields-balanced-representations" class="level2">
+<h2 class="anchored" data-anchor-id="theory-cdc-yields-balanced-representations">18. Theory: CDC Yields Balanced Representations</h2>
+<p><strong>The idea (Theorem 4.1).</strong> Fix a time <span class="math inline">\(t\)</span>. Let <span class="math inline">\(P_j^{\Phi}\)</span> be the distribution of <span class="math inline">\(\mathbf{\Phi}_t=\Phi(\overline{\mathbf{H}}_t)\)</span> among patients who received treatment <span class="math inline">\(a_j\)</span>. Consider the population version of the CDC game: <span class="math inline">\(\Phi^\ast\)</span> maximizes <span class="math inline">\(\sum_j\mathbb{E}_{\overline{\mathbf{H}}_t\sim P}[\log G_A^{\ast j}(\Phi(\overline{\mathbf{H}}_t))]\)</span> (Eq. 21), and <span class="math inline">\(G_A^\ast\)</span> maximizes the treatment-weighted log-likelihood <span class="math inline">\(\sum_j\mathbb{E}_{\overline{\mathbf{H}}_t\sim P_j}[\log G_A^j(\Phi^\ast(\overline{\mathbf{H}}_t))]\,\mathbb{P}(\mathbf{A}_t=a_j)\)</span> subject to probabilities summing to 1 (Eqs. 22–23). Then an optimal pair exists, and</p>
+<p><span class="math display">\[\Phi^\ast\text{ satisfies (21)}\iff P^{\Phi^\ast}_1=P^{\Phi^\ast}_2=\dots=P^{\Phi^\ast}_{d_a}.\]</span></p>
+<p>The paper notes that Eqs. 16 and 17 are exactly the finite-sample versions of Eqs. 22 and 21.</p>
+<p><strong>Reading the math.</strong></p>
+<ul>
+<li><span class="math inline">\(P^{\Phi}_j\)</span> is “what the summaries look like among patients given treatment <span class="math inline">\(j\)</span>”.</li>
+<li>“Balanced” means these look the same for every treatment, so the summary tells you nothing about which treatment was given.</li>
+<li>The proof (Appendix F) shows the objective amounts to minimizing a <strong>reversed KL divergence</strong> between each treatment-conditional distribution of the representation and the mixture of all of them. KL divergence <em>(background)</em> measures how different two distributions are; it is zero only when they are identical.</li>
+<li>This is a different objective from gradient reversal, which is why CDC’s behavior differs.</li>
+</ul>
+<p><strong>What it doesn’t say</strong> <em>(my reading)</em>:</p>
+<ul>
+<li>It concerns the <em>optimum</em>. It says nothing about finite-sample rates, or whether alternating gradient updates actually reach that optimum.</li>
+<li>Balance is between <span class="math inline">\(\mathbf{\Phi}_t\)</span> and <span class="math inline">\(\mathbf{A}_t\)</span> at a single time step. By itself, it doesn’t certify that multi-step counterfactual predictions are unbiased.</li>
+<li>Perfect balance can throw away outcome-relevant information: if some feature strongly predicts both treatment and outcome, hiding the treatment also blurs that feature. That’s why <span class="math inline">\(\alpha\)</span> is small and tuned.</li>
+</ul>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The theorem says: if training reaches its ideal end point, the patient summaries for treated and untreated patients have exactly the same spread, so you couldn’t tell the groups apart from the summaries. It’s a guarantee about the destination, not about whether training gets there or how much data it takes.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="experimental-setup" class="level2">
+<h2 class="anchored" data-anchor-id="experimental-setup">19. Experimental Setup</h2>
+<p><strong>Why synthetic data at all.</strong> On real data we never observe the counterfactuals, so we can’t directly check counterfactual predictions. Following RMSNs, CRN and G-Net, the paper uses simulators where the true counterfactuals are known.</p>
+<p><strong>1. Fully synthetic: tumor growth simulator</strong> (Geng et al., 2017). A pharmacokinetic–pharmacodynamic model of lung cancer. The outcome is tumor volume (<span class="math inline">\(d_y=1\)</span>). Two binary treatments: <strong>radiotherapy</strong> (immediate effect on the next outcome) and <strong>chemotherapy</strong> (exponentially decaying effect over several steps). The paper’s Eq. 68:</p>
+<p><span class="math display">\[\mathbf{Y}_{t+1}=\Big(1+\rho\log\big(\tfrac{K}{\mathbf{Y}_t}\big)-\beta_cC_t-(\alpha_rd_t+\beta_rd_t^2)+\varepsilon_t\Big)\mathbf{Y}_t\]</span></p>
+<p>Here <span class="math inline">\(\rho\log(K/\mathbf{Y}_t)\)</span> is natural growth toward a carrying capacity <span class="math inline">\(K\)</span>, <span class="math inline">\(\beta_cC_t\)</span> is the chemotherapy effect, <span class="math inline">\(\alpha_rd_t+\beta_rd_t^2\)</span> is the radiotherapy effect, and <span class="math inline">\(\varepsilon_t\)</span> is noise. Patient-specific response parameters come from a three-component mixture, whose component index serves as a static covariate. <strong>Confounding</strong> is controlled by <span class="math inline">\(\gamma\)</span>: treatment assignment depends on recent tumor size, and larger <span class="math inline">\(\gamma\)</span> means stronger dependence (more treatment-assignment bias). Per <span class="math inline">\(\gamma\)</span>: 10,000 training, 1,000 validation and 1,000 test trajectories of up to 60 steps. Two multi-step settings: <em>single sliding treatment</em> (one treatment in the trajectory, as in CRN) and <em>random trajectories</em> (one or more treatments).</p>
+<p><strong>2. Semi-synthetic: MIMIC-III.</strong> Real ICU covariates from MIMIC-III (via MIMIC-Extract, hourly), with synthetic treatments and outcomes on top. 1,000 patients with stays of at least 20 h, clipped at 100 h. Covariates: 25 vital signs, plus 3 static features (gender, ethnicity, age), one-hot encoded to 44 dimensions. The simulator (extending Schulam &amp; Saria, 2017) generates:</p>
+<ul>
+<li>untreated outcomes: B-spline trend + Gaussian-process random function + a random function of current vitals + noise;</li>
+<li>3 binary treatments, assigned with sigmoid probabilities depending on recent outcomes and vitals (that is the confounding);</li>
+<li>treatment effects that last over a window with inverse-square decay.</li>
+</ul>
+<p>That gives 2 outcomes, split 60/20/20.</p>
+<p><strong>3. Real world: MIMIC-III.</strong> 5,000 patients with ICU stays of at least 30 h, cut at 60 h, split 70/15/15. Same 25 vitals and static features. Treatments: <strong>vasopressors</strong> and <strong>mechanical ventilation</strong>. Outcome: <strong>diastolic blood pressure</strong>. The paper notes that vasopressor use is strongly confounded by blood pressure itself, since the drugs are given to raise low pressure.</p>
+<p><strong>Baselines and metric.</strong> MSMs, RMSNs, CRN and G-Net, all tuned with the same random-search procedure as CT. Metric: root mean squared error (RMSE), normalized for the tumor simulator, mean ± standard deviation over 5 runs with different seeds. For the tumor data, the paper computes RMSE on counterfactual outcomes only after the rolling prediction origin.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>You can’t grade a “what if” answer without knowing the right answer. So the authors test on (1) a fully simulated cancer world, (2) real ICU vitals with made-up treatments and outcomes layered on top, where they know the truth, and (3) real ICU data where they can only check ordinary forecasting accuracy. A knob, <span class="math inline">\(\gamma\)</span>, sets how strongly sickness drives treatment in the simulated world.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="results-fully-synthetic-tumor-growth" class="level2">
+<h2 class="anchored" data-anchor-id="results-fully-synthetic-tumor-growth">20. Results: Fully Synthetic (Tumor Growth)</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="https://arxiv.org/html/2204.07258v2/tg-sim-six-step-ahead-random.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Fig. 2(c): six-step-ahead, random trajectories"><img src="https://arxiv.org/html/2204.07258v2/tg-sim-six-step-ahead-random.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%" alt="Fig. 2(c): six-step-ahead, random trajectories"></a></p>
+</figure>
+</div>
+<figcaption>Fig. 2(c): six-step-ahead, random trajectories</figcaption>
+</figure>
+</div>
+<p>Normalized RMSE at <span class="math inline">\(\tau=6\)</span>, random trajectories (Table 10; lower is better):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\gamma\)</span></th>
+<th style="text-align: center;">0</th>
+<th style="text-align: center;">1</th>
+<th style="text-align: center;">2</th>
+<th style="text-align: center;">3</th>
+<th style="text-align: center;">4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MSMs</td>
+<td style="text-align: center;">0.71</td>
+<td style="text-align: center;">0.78</td>
+<td style="text-align: center;">0.91</td>
+<td style="text-align: center;">0.93</td>
+<td style="text-align: center;">0.99</td>
+</tr>
+<tr class="even">
+<td>RMSNs</td>
+<td style="text-align: center;">0.73</td>
+<td style="text-align: center;">0.87</td>
+<td style="text-align: center;">0.77</td>
+<td style="text-align: center;">0.90</td>
+<td style="text-align: center;">1.01</td>
+</tr>
+<tr class="odd">
+<td>CRN</td>
+<td style="text-align: center;">0.62</td>
+<td style="text-align: center;"><strong>0.62</strong></td>
+<td style="text-align: center;">0.70</td>
+<td style="text-align: center;">0.96</td>
+<td style="text-align: center;">1.10</td>
+</tr>
+<tr class="even">
+<td>G-Net</td>
+<td style="text-align: center;">0.79</td>
+<td style="text-align: center;">0.79</td>
+<td style="text-align: center;">0.82</td>
+<td style="text-align: center;">0.86</td>
+<td style="text-align: center;">1.18</td>
+</tr>
+<tr class="odd">
+<td>CT (<span class="math inline">\(\alpha=0\)</span>)</td>
+<td style="text-align: center;"><strong>0.59</strong></td>
+<td style="text-align: center;">0.63</td>
+<td style="text-align: center;"><strong>0.67</strong></td>
+<td style="text-align: center;">0.80</td>
+<td style="text-align: center;">1.00</td>
+</tr>
+<tr class="even">
+<td>CT</td>
+<td style="text-align: center;"><strong>0.59</strong></td>
+<td style="text-align: center;">0.63</td>
+<td style="text-align: center;"><strong>0.67</strong></td>
+<td style="text-align: center;"><strong>0.77</strong></td>
+<td style="text-align: center;"><strong>0.93</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>The idea.</strong> The paper reports *“a notable performance gain for our CT … especially pronounced for larger confounding* <span class="math inline">\(\gamma\)</span> and larger <span class="math inline">\(\tau\)</span>”. CT (<span class="math inline">\(\alpha=0\)</span>) is CT with the CDC loss switched off and the same hyperparameters; the gap to full CT shows the loss helps mainly in the hardest settings (<span class="math inline">\(\gamma\ge 3\)</span>).</p>
+<p><strong>Nuances visible in the tables.</strong></p>
+<ul>
+<li>At <span class="math inline">\(\gamma=1\)</span>, CRN (0.62) edges out CT (0.63).</li>
+<li>For <strong>one-step</strong> prediction at <span class="math inline">\(\gamma=4\)</span> (Table 3 / Table 4), CT scores 1.32 vs.&nbsp;CRN’s 1.30: no advantage.</li>
+<li>The paper notes that error <em>falls</em> for longer horizons in the random-trajectory setting, because treatments shrink tumors and smaller volumes are easier to predict.</li>
+</ul>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>When treatment depends only weakly on how sick the patient is, all the good methods are about equally accurate. As that dependence gets stronger, and as we predict further ahead, CT pulls ahead, and the anti-confounding loss starts to matter.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="results-semi-synthetic-mimic-iii" class="level2">
+<h2 class="anchored" data-anchor-id="results-semi-synthetic-mimic-iii">21. Results: Semi-Synthetic MIMIC-III</h2>
+<p>RMSE, random trajectories (Table 1, selected horizons; CT’s standard deviations ≤ 0.02):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 21%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th style="text-align: center;"><span class="math inline">\(\tau=1\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(\tau=2\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(\tau=4\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(\tau=6\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(\tau=8\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(\tau=10\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MSMs</td>
+<td style="text-align: center;">0.37</td>
+<td style="text-align: center;">0.57</td>
+<td style="text-align: center;">0.88</td>
+<td style="text-align: center;">1.95</td>
+<td style="text-align: center;">&gt; 10</td>
+<td style="text-align: center;">&gt; 10</td>
+</tr>
+<tr class="even">
+<td>RMSNs</td>
+<td style="text-align: center;">0.24</td>
+<td style="text-align: center;">0.47</td>
+<td style="text-align: center;">0.70</td>
+<td style="text-align: center;">0.84</td>
+<td style="text-align: center;">0.94</td>
+<td style="text-align: center;">1.00</td>
+</tr>
+<tr class="odd">
+<td>CRN</td>
+<td style="text-align: center;">0.30</td>
+<td style="text-align: center;">0.48</td>
+<td style="text-align: center;">0.65</td>
+<td style="text-align: center;">0.71</td>
+<td style="text-align: center;">0.74</td>
+<td style="text-align: center;">0.78</td>
+</tr>
+<tr class="even">
+<td>G-Net</td>
+<td style="text-align: center;">0.34</td>
+<td style="text-align: center;">0.67</td>
+<td style="text-align: center;">0.94</td>
+<td style="text-align: center;">1.10</td>
+<td style="text-align: center;">1.21</td>
+<td style="text-align: center;">1.29</td>
+</tr>
+<tr class="odd">
+<td>EDCT w/ GR</td>
+<td style="text-align: center;">0.29</td>
+<td style="text-align: center;">0.46</td>
+<td style="text-align: center;">0.62</td>
+<td style="text-align: center;">0.70</td>
+<td style="text-align: center;">0.74</td>
+<td style="text-align: center;">0.78</td>
+</tr>
+<tr class="even">
+<td>CT (<span class="math inline">\(\alpha=0\)</span>)</td>
+<td style="text-align: center;"><strong>0.20</strong></td>
+<td style="text-align: center;"><strong>0.38</strong></td>
+<td style="text-align: center;">0.50</td>
+<td style="text-align: center;">0.55</td>
+<td style="text-align: center;">0.58</td>
+<td style="text-align: center;">0.61</td>
+</tr>
+<tr class="odd">
+<td>CT</td>
+<td style="text-align: center;"><strong>0.20</strong></td>
+<td style="text-align: center;"><strong>0.38</strong></td>
+<td style="text-align: center;"><strong>0.49</strong></td>
+<td style="text-align: center;"><strong>0.53</strong></td>
+<td style="text-align: center;"><strong>0.56</strong></td>
+<td style="text-align: center;"><strong>0.59</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>The idea.</strong> CT is best at every horizon; the paper reports an average improvement over baselines of <strong>38.5%</strong>. MSMs blow up at long horizons, which the paper attributes to linear modeling of the IPTW scores.</p>
+<p><strong>EDCT</strong> (Encoder–Decoder Causal Transformer, Appendix I) is a <em>single-subnetwork</em> transformer: all inputs are concatenated into one stream, with an encoder–decoder setup and CRN’s gradient-reversal loss. It performs about the same as CRN. So swapping the LSTM for a transformer is not enough on its own; the paper concludes that <em>“it is crucial to combine both three-subnetwork architecture and our CDC loss”</em>.</p>
+<p><strong>My reading.</strong> Comparing rows, most of the gain over CRN comes with the three-subnetwork architecture: CT (<span class="math inline">\(\alpha=0\)</span>), without any balancing, already reaches 0.61 at <span class="math inline">\(\tau=10\)</span> vs.&nbsp;CRN’s 0.78. CDC adds a smaller margin at long horizons (0.61 → 0.59).</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>On realistic ICU data with known answers, CT’s errors are well below the older methods’, and the gap widens the further ahead you predict. Simply using a transformer the old way doesn’t help much. The three-reader design is what makes the difference, and the anti-confounding loss adds a little more.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="results-real-world-mimic-iii" class="level2">
+<h2 class="anchored" data-anchor-id="results-real-world-mimic-iii">22. Results: Real-World MIMIC-III</h2>
+<p>RMSE for diastolic blood pressure (Table 2, mean ± sd over 5 runs):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th style="text-align: center;"><span class="math inline">\(\tau=1\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(\tau=2\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(\tau=3\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(\tau=4\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(\tau=5\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MSMs</td>
+<td style="text-align: center;">6.37 ± 0.26</td>
+<td style="text-align: center;">9.06 ± 0.41</td>
+<td style="text-align: center;">11.89 ± 1.28</td>
+<td style="text-align: center;">13.12 ± 1.25</td>
+<td style="text-align: center;">14.44 ± 1.12</td>
+</tr>
+<tr class="even">
+<td>RMSNs</td>
+<td style="text-align: center;">5.20 ± 0.15</td>
+<td style="text-align: center;">9.79 ± 0.31</td>
+<td style="text-align: center;">10.52 ± 0.39</td>
+<td style="text-align: center;">11.09 ± 0.49</td>
+<td style="text-align: center;">11.64 ± 0.62</td>
+</tr>
+<tr class="odd">
+<td>CRN</td>
+<td style="text-align: center;">4.84 ± 0.08</td>
+<td style="text-align: center;">9.15 ± 0.16</td>
+<td style="text-align: center;">9.81 ± 0.17</td>
+<td style="text-align: center;">10.15 ± 0.19</td>
+<td style="text-align: center;">10.40 ± 0.21</td>
+</tr>
+<tr class="even">
+<td>G-Net</td>
+<td style="text-align: center;">5.13 ± 0.05</td>
+<td style="text-align: center;">11.88 ± 0.20</td>
+<td style="text-align: center;">12.91 ± 0.26</td>
+<td style="text-align: center;">13.57 ± 0.30</td>
+<td style="text-align: center;">14.08 ± 0.31</td>
+</tr>
+<tr class="odd">
+<td>CT</td>
+<td style="text-align: center;"><strong>4.59 ± 0.09</strong></td>
+<td style="text-align: center;"><strong>8.99 ± 0.21</strong></td>
+<td style="text-align: center;"><strong>9.59 ± 0.22</strong></td>
+<td style="text-align: center;"><strong>9.91 ± 0.26</strong></td>
+<td style="text-align: center;"><strong>10.14 ± 0.29</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>The idea.</strong> CT is best at every horizon. Its margin over CRN, computed from the table, ranges from about 5% at <span class="math inline">\(\tau=1\)</span> to about 2–2.5% at longer horizons.</p>
+<p><strong>The crucial caveat.</strong> As the paper says, <em>“we no longer have access to the true counterfactuals”</em>, so these numbers measure <strong>factual</strong> prediction: how well each model forecasts what actually happened under the treatments actually given. That shows CT is a good forecaster. It cannot show that its answers to <em>different</em> treatment plans are correct. A model could forecast factual trajectories well while still being confounded.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>On real ICU patients, CT predicts blood pressure a bit better than the best older method. But here we can only grade it on what really happened, not on “what if we’d done something else”, which is the question we actually care about. That part still rests on the simulations.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="ablation-study" class="level2">
+<h2 class="anchored" data-anchor-id="ablation-study">23. Ablation Study</h2>
+<p>An <strong>ablation</strong> removes or swaps one component at a time to see how much it contributes. Change in normalized RMSE vs.&nbsp;full CT (tumor simulator, random trajectories; Table 3). Positive = worse.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Group</th>
+<th>Variant</th>
+<th style="text-align: center;"><span class="math inline">\(\tau=1,\gamma=1\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(\tau=1,\gamma=4\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(\tau=6,\gamma=1\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(\tau=6,\gamma=4\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td></td>
+<td><strong>CT (absolute RMSE)</strong></td>
+<td style="text-align: center;">0.80</td>
+<td style="text-align: center;">1.32</td>
+<td style="text-align: center;">0.63</td>
+<td style="text-align: center;">0.93</td>
+</tr>
+<tr class="even">
+<td>a</td>
+<td>non-trainable relative PE</td>
+<td style="text-align: center;">±0.00</td>
+<td style="text-align: center;">−0.02</td>
+<td style="text-align: center;">+0.01</td>
+<td style="text-align: center;">−0.03</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>absolute PE</td>
+<td style="text-align: center;">+0.04</td>
+<td style="text-align: center;">+0.16</td>
+<td style="text-align: center;">+0.15</td>
+<td style="text-align: center;"><strong>+1.00</strong></td>
+</tr>
+<tr class="even">
+<td></td>
+<td>w/o attentional dropout</td>
+<td style="text-align: center;">±0.00</td>
+<td style="text-align: center;">+0.07</td>
+<td style="text-align: center;">+0.00</td>
+<td style="text-align: center;">+0.09</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>w/o cross-attention</td>
+<td style="text-align: center;">+0.03</td>
+<td style="text-align: center;">+0.16</td>
+<td style="text-align: center;">+0.06</td>
+<td style="text-align: center;">+0.10</td>
+</tr>
+<tr class="even">
+<td>b</td>
+<td>w/o EMA (<span class="math inline">\(\beta=0\)</span>)</td>
+<td style="text-align: center;">+0.03</td>
+<td style="text-align: center;"><strong>+0.38</strong></td>
+<td style="text-align: center;">+0.03</td>
+<td style="text-align: center;"><strong>+0.33</strong></td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>w/o balancing (<span class="math inline">\(\alpha=0\)</span>)</td>
+<td style="text-align: center;">−0.01</td>
+<td style="text-align: center;">−0.02</td>
+<td style="text-align: center;">±0.00</td>
+<td style="text-align: center;">+0.07</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>gradient reversal instead of CDC</td>
+<td style="text-align: center;">+0.02</td>
+<td style="text-align: center;">+0.17</td>
+<td style="text-align: center;">+0.08</td>
+<td style="text-align: center;"><strong>+0.33</strong></td>
+</tr>
+<tr class="odd">
+<td>c</td>
+<td>EDCT (single subnetwork) w/ GR</td>
+<td style="text-align: center;">+0.16</td>
+<td style="text-align: center;">+0.08</td>
+<td style="text-align: center;">+0.05</td>
+<td style="text-align: center;">+0.23</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>EDCT (single subnetwork) w/ CDC</td>
+<td style="text-align: center;">−0.03</td>
+<td style="text-align: center;">+0.10</td>
+<td style="text-align: center;">−0.03</td>
+<td style="text-align: center;">+0.23</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The idea.</strong> Group <strong>a</strong> varies parts inside the subnetworks, <strong>b</strong> varies the loss, and <strong>c</strong> collapses the three subnetworks into one. The paper’s conclusion: the combination of the three-subnetwork architecture and the CDC loss is crucial, especially at <span class="math inline">\(\tau=6\)</span>. Two points stand out:</p>
+<ul>
+<li><strong>Relative positional encoding</strong> and <strong>EMA</strong> are the most important components.</li>
+<li>Plugging <strong>gradient reversal</strong> into CT (+0.33 at the hardest setting) is <em>worse</em> than using <strong>no balancing at all</strong> (+0.07). The paper also notes EDCT with GR is unstable.</li>
+</ul>
+<p><strong>My reading.</strong> Balancing itself has a modest effect: at three of the four settings, removing it changes the error by at most 0.02. Most of CT’s advantage comes from sequence-modeling capacity and training stability. The balancing loss matters mainly at high confounding and long horizons.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>They took the model apart piece by piece. The pieces that matter most are knowing “how long ago” things happened and the smoothing trick for the tug of war. Doing the anti-confounding step the <em>old</em> way actively hurts, worse than not doing it at all, which is a strong argument for the new loss.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="the-cdc-loss-transfers-and-ct-is-faster" class="level2">
+<h2 class="anchored" data-anchor-id="the-cdc-loss-transfers-and-ct-is-faster">24. The CDC Loss Transfers, and CT Is Faster</h2>
+<p><strong>CRN with each loss</strong> (tumor simulator, <span class="math inline">\(\gamma=4\)</span>; Table 4):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\tau\)</span></th>
+<th style="text-align: center;">1</th>
+<th style="text-align: center;">2</th>
+<th style="text-align: center;">3</th>
+<th style="text-align: center;">4</th>
+<th style="text-align: center;">5</th>
+<th style="text-align: center;">6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CRN + gradient reversal (original)</td>
+<td style="text-align: center;"><strong>1.30</strong></td>
+<td style="text-align: center;"><strong>1.12</strong></td>
+<td style="text-align: center;">1.23</td>
+<td style="text-align: center;">1.23</td>
+<td style="text-align: center;">1.17</td>
+<td style="text-align: center;">1.10</td>
+</tr>
+<tr class="even">
+<td>CRN + CDC</td>
+<td style="text-align: center;">1.33</td>
+<td style="text-align: center;">1.18</td>
+<td style="text-align: center;"><strong>1.19</strong></td>
+<td style="text-align: center;"><strong>1.12</strong></td>
+<td style="text-align: center;"><strong>1.03</strong></td>
+<td style="text-align: center;"><strong>0.93</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>The idea.</strong> Keeping CRN’s LSTM architecture and changing only the loss improves it for <span class="math inline">\(\tau\ge 3\)</span>. The paper reads this as evidence that CDC is useful beyond CT. <em>Caveat (my reading):</em> standard deviations in this table are large (≈ 0.14–0.36), so the comparison is suggestive rather than decisive.</p>
+<p><strong>Runtime</strong> (Table 12; total minutes including data generation, averaged over <span class="math inline">\(\gamma\)</span>, one TITAN V GPU):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 10%">
+<col style="width: 75%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Stages</th>
+<th style="text-align: center;">Minutes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MSMs</td>
+<td>2 logistic regressions for IPTW + linear regression</td>
+<td style="text-align: center;">3.5</td>
+</tr>
+<tr class="even">
+<td>RMSNs</td>
+<td>2 IPTW networks + encoder + decoder</td>
+<td style="text-align: center;">109.7</td>
+</tr>
+<tr class="odd">
+<td>CRN</td>
+<td>encoder + decoder</td>
+<td style="text-align: center;">75.3</td>
+</tr>
+<tr class="even">
+<td>G-Net</td>
+<td>single network + Monte Carlo sampling at inference</td>
+<td style="text-align: center;">118.0</td>
+</tr>
+<tr class="odd">
+<td>CT</td>
+<td>single multi-input network</td>
+<td style="text-align: center;"><strong>13.5</strong></td>
+</tr>
+</tbody>
+</table>
+<p>CT is the fastest neural model: roughly 5.6× faster than CRN and 8–9× faster than RMSNs and G-Net. The paper attributes this to attention processing sequences in parallel (an LSTM must step through time) and to single-stage training. The paper also reports that CT is more parsimonious (fewer parameters) than the LSTM models on the MIMIC-based data (Table 13).</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The new loss isn’t tied to CT: bolting it onto the older CRN model also improves longer-range predictions. And CT trains in a fraction of the time, because transformers read all time steps at once and CT trains in one go instead of in stages.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="inside-the-model" class="level2">
+<h2 class="anchored" data-anchor-id="inside-the-model">25. Inside the Model</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="https://arxiv.org/html/2204.07258v2/tsne-treatments.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Fig. 5(a): t-SNE of CT’s representations, by current treatment"><img src="https://arxiv.org/html/2204.07258v2/tsne-treatments.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:45.0%" alt="Fig. 5(a): t-SNE of CT’s representations, by current treatment"></a></p>
+</figure>
+</div>
+<figcaption>Fig. 5(a): t-SNE of CT’s representations, by current treatment</figcaption>
+</figure>
+</div>
+<p><strong>Balanced representations (Appendix N).</strong> <strong>t-SNE</strong> <em>(background)</em> is a method for drawing high-dimensional vectors in 2D so that nearby points stay nearby. The figure shows <span class="math inline">\(\mathbf{\Phi}_t\)</span> for 100 tumor-simulator validation patients (<span class="math inline">\(\gamma=4\)</span>), 60 steps each (6,000 points), marked by current treatment. The companion panel (b) colors the same points by next outcome on a log scale. The authors observe:</p>
+<ul>
+<li>In many regions, the treatments are mixed together (balanced), while the outcome color still changes smoothly. The representation is non-predictive of treatment but expressive of outcome, as intended.</li>
+<li>For <strong>large tumors</strong>, balancing becomes hard, <em>“as few patients with this condition receive no treatment”</em>. That is an <strong>overlap</strong> failure (assumption 2 on slide 9) showing up inside the model.</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="https://arxiv.org/html/2204.07258v2/subnet-isolation.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Fig. 6: subnetwork importance"><img src="https://arxiv.org/html/2204.07258v2/subnet-isolation.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Fig. 6: subnetwork importance"></a></p>
+</figure>
+</div>
+<figcaption>Fig. 6: subnetwork importance</figcaption>
+</figure>
+</div>
+<p><strong>Which stream matters? (Appendix O).</strong> A subnetwork’s <strong>importance score</strong> is the increase in test RMSE when its cross-attention is removed. The subnetwork still contributes to the final average but no longer exchanges information with the others. On the semi-synthetic benchmark:</p>
+<ul>
+<li>The <strong>covariate</strong> subnetwork has the largest importance.</li>
+<li>The <strong>treatment</strong> subnetwork’s importance is near zero for small <span class="math inline">\(\tau\)</span> and grows with <span class="math inline">\(\tau\)</span>. The authors read this as evidence of <strong>long-range treatment effects</strong>: treatment history matters more the further ahead you predict.</li>
+</ul>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>When you plot the patient summaries, treated and untreated patients are mostly mixed together, which is what we want. They separate for the sickest patients, because almost none of them go untreated, so there’s nobody to compare against. Separately, cutting the communication lines between readers shows that vitals matter most, and treatment history matters more the further ahead you forecast.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="strengths-and-limitations" class="level2">
+<h2 class="anchored" data-anchor-id="strengths-and-limitations">26. Strengths and Limitations</h2>
+<p><em>The paper’s conclusion doesn’t list limitations; this slide is my reading.</em></p>
+<p><strong>Strengths.</strong></p>
+<ul>
+<li><strong>Architecture that matches the problem:</strong> separate streams for covariates, treatments and outcomes respect their different causal roles, and causal masking enforces time order.</li>
+<li><strong>A simple loss with a guarantee:</strong> CDC is one cross-entropy term, comes with a balancing theorem, and also improves CRN.</li>
+<li><strong>Careful ablations</strong> that separate the effect of the architecture from the effect of the loss.</li>
+<li><strong>Practicality:</strong> one model for one- and multi-step prediction, trained in a single stage, ~6–9× faster than the LSTM baselines (computed from Table 12).</li>
+<li><strong>Reproducibility:</strong> public code with the tuned hyperparameters in YAML.</li>
+</ul>
+<p><strong>Limitations.</strong></p>
+<ul>
+<li><strong>Sequential ignorability</strong> is assumed. In ICU data, bedside judgement, notes and unrecorded labs plausibly drive treatment, and the assumption can’t be tested.</li>
+<li><strong>Counterfactual accuracy</strong> is demonstrated only on (semi-)synthetic data. The real-world evaluation is factual (slide 22).</li>
+<li><strong>Balancing contributes little</strong> except under strong confounding (slide 23). Much of the gain looks like better sequence modeling.</li>
+<li><strong>No uncertainty quantification:</strong> CT returns a point estimate per plan, with no interval for an individual patient’s counterfactual trajectory. That matters for clinical use.</li>
+<li><strong>“Long-range” is modest:</strong> sequences are at most 60–100 steps.</li>
+<li><strong>Discrete treatments only:</strong> no doses or continuous interventions.</li>
+</ul>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>It’s a well-built, fast, well-tested model with a neat new training trick. But its “what if” answers are only proven correct in simulations, it trusts that the record contains everything doctors based their decisions on, and it gives no sense of how confident it is for a given patient.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="why-this-matters-for-clinical-data" class="level2">
+<h2 class="anchored" data-anchor-id="why-this-matters-for-clinical-data">27. Why This Matters for Clinical Data</h2>
+<p><strong>EHRs are exactly this setting.</strong> Treatments are chosen <em>because of</em> the patient’s recent vitals and labs. Epidemiologists call this <strong>confounding by indication</strong> <em>(background)</em>. Treatment effects persist and feed back into future covariates, and clinical decisions are sequential, so the real question is about <strong>plans</strong> <span class="math inline">\(\overline{\mathbf{a}}_{t:t+\tau-1}\)</span>, not single doses.</p>
+<p><strong>Questions for our own pipelines.</strong></p>
+<ul>
+<li><strong>Do we have the confounders?</strong> Sequential ignorability fails silently if key drivers of treatment live in free-text notes or are never recorded.</li>
+<li><strong>Is there overlap?</strong> Very sick patients are almost always treated. CT’s own t-SNE (slide 25) shows balancing breaking down exactly there.</li>
+<li><strong>How would we validate?</strong> On real data, factual RMSE doesn’t validate counterfactual claims. Options <em>(background)</em> include checking against RCT results where they exist, natural experiments, or semi-synthetic benchmarks built on our own data, as the paper does with MIMIC-III.</li>
+</ul>
+<p><strong>Discussion question.</strong> Would a CT-style model trained on multi-site data (e.g., PCORnet or OMOP-based networks) give <em>stable counterfactuals</em> across sites, or only better forecasts? This links back to the CRL talk: if the model captured real mechanisms, the sparse mechanism shift idea suggests it should transfer across sites with only small changes.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Our EHR data have exactly the problem this paper tackles. Before trusting a “what if” model, ask three things. Is everything the doctor based the decision on in the data? Are there comparable patients who didn’t get the treatment? And how will we check the answers, given we never see the road not taken?</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="key-takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="key-takeaways">28. Key Takeaways</h2>
+<ol type="1">
+<li><strong>The problem.</strong> Estimating outcomes under hypothetical treatment <em>plans</em> from EHRs requires handling <strong>time-varying confounding</strong>: today’s covariates are both effects of past treatment and causes of future treatment.</li>
+<li><strong>The architecture.</strong> CT models covariates, treatments and outcomes in <strong>three cross-attending transformer streams</strong> with relative positional encoding, trained end to end in one stage.</li>
+<li><strong>The loss.</strong> The <strong>CDC loss</strong> pushes the treatment classifier toward a uniform prediction. At its optimum it yields balanced representations, and in practice it is more stable than gradient reversal.</li>
+<li><strong>The evidence.</strong> CT beats LSTM baselines, most clearly at long horizons and high confounding. Evidence for <em>counterfactual</em> correctness is still synthetic, and everything rests on no unobserved confounding.</li>
+</ol>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In plain words
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Hospital records are biased because sicker patients get more treatment. This paper reads patient histories with a transformer and trains it to hide which treatment was given, so its “what if” answers are fairer. It works well in simulations and forecasts real ICU data well, but we can’t yet confirm its “what ifs” on real patients.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="glossary" class="level2">
+<h2 class="anchored" data-anchor-id="glossary">Glossary</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 22%">
+<col style="width: 43%">
+<col style="width: 34%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Technical meaning</th>
+<th>In plain words</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Potential outcome</strong> <span class="math inline">\(\mathbf{Y}[\mathbf{a}]\)</span></td>
+<td>The outcome that would occur under treatment <span class="math inline">\(\mathbf{a}\)</span></td>
+<td>“What would happen if we did <span class="math inline">\(\mathbf{a}\)</span>”</td>
+</tr>
+<tr class="even">
+<td><strong>Counterfactual outcome</strong> (as used here)</td>
+<td><span class="math inline">\(\mathbb{E}(\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}]\mid\overline{\mathbf{H}}_t)\)</span> for a plan <span class="math inline">\(\overline{\mathbf{a}}\)</span> that may differ from the one given</td>
+<td>The expected result of an alternative treatment plan</td>
+</tr>
+<tr class="odd">
+<td><strong>Time-varying confounding</strong></td>
+<td>Covariates that are affected by past treatment and affect future treatment and outcomes</td>
+<td>Today’s vitals are both a result of yesterday’s drugs and the reason for today’s</td>
+</tr>
+<tr class="even">
+<td><strong>Confounding by indication</strong></td>
+<td>Treatment is given because of factors that also affect the outcome</td>
+<td>Sicker people get the drug, so the drug looks harmful</td>
+</tr>
+<tr class="odd">
+<td><strong>Projection horizon</strong> <span class="math inline">\(\tau\)</span></td>
+<td>Number of steps ahead being predicted</td>
+<td>How far into the future we look</td>
+</tr>
+<tr class="even">
+<td><strong>Consistency</strong></td>
+<td>Observed outcome = potential outcome under the treatment received</td>
+<td>What we saw is what that treatment does</td>
+</tr>
+<tr class="odd">
+<td><strong>Sequential overlap / positivity</strong></td>
+<td>Every treatment has non-zero probability for every observed history</td>
+<td>For every kind of patient, some were treated and some weren’t</td>
+</tr>
+<tr class="even">
+<td><strong>Sequential ignorability</strong></td>
+<td>Treatment ⫫ potential outcome given the history</td>
+<td>No hidden reasons behind treatment choices</td>
+</tr>
+<tr class="odd">
+<td><strong>IPTW</strong></td>
+<td>Weight each sample by the inverse probability of its received treatment</td>
+<td>Count rarely treated look-alikes more, to even out the groups</td>
+</tr>
+<tr class="even">
+<td><strong>G-computation</strong></td>
+<td>Integrate predicted outcomes over simulated future covariates</td>
+<td>Simulate the future step by step under the plan</td>
+</tr>
+<tr class="odd">
+<td><strong>MSM</strong></td>
+<td>Marginal structural model; IPTW-weighted regression</td>
+<td>The classic epidemiology approach</td>
+</tr>
+<tr class="even">
+<td><strong>RMSN / CRN / G-Net</strong></td>
+<td>LSTM-based baselines using IPTW / adversarial balancing / G-computation</td>
+<td>The three deep-learning predecessors</td>
+</tr>
+<tr class="odd">
+<td><strong>Balanced representation</strong></td>
+<td>A representation whose distribution is the same across treatment groups</td>
+<td>A summary that doesn’t give away who got treated</td>
+</tr>
+<tr class="even">
+<td><strong>Adversarial training</strong></td>
+<td>Two networks trained with opposing objectives</td>
+<td>A tug of war between a guesser and a hider</td>
+</tr>
+<tr class="odd">
+<td><strong>Gradient reversal (GR)</strong></td>
+<td>Flip the sign of the adversary’s gradient for the representation</td>
+<td>“Make the guesser wrong”</td>
+</tr>
+<tr class="even">
+<td><strong>Domain confusion / CDC</strong></td>
+<td>Train the representation so the classifier predicts the uniform distribution</td>
+<td>“Make the guesser shrug”</td>
+</tr>
+<tr class="odd">
+<td><strong>KL divergence</strong></td>
+<td>A measure of difference between two distributions; zero iff identical</td>
+<td>How different two crowds look</td>
+</tr>
+<tr class="even">
+<td><strong>EMA of weights</strong></td>
+<td>Keep a running average <span class="math inline">\(\theta_{\text{EMA}}=\beta\theta_{\text{EMA}}+(1-\beta)\theta\)</span></td>
+<td>Smooth out the wobbles in training</td>
+</tr>
+<tr class="odd">
+<td><strong>Attention</strong></td>
+<td>Weighted average of values, weights from query–key similarity</td>
+<td>A smart lookup of relevant earlier moments</td>
+</tr>
+<tr class="even">
+<td><strong>Self- / cross-attention</strong></td>
+<td>Attend within one sequence / across sequences</td>
+<td>Reread your own notes / read someone else’s</td>
+</tr>
+<tr class="odd">
+<td><strong>Causal masking</strong></td>
+<td>Block attention to future positions</td>
+<td>No peeking ahead</td>
+</tr>
+<tr class="even">
+<td><strong>Relative positional encoding</strong></td>
+<td>Encode distance <span class="math inline">\(j-i\)</span> between positions, clipped at <span class="math inline">\(l_{\max}\)</span></td>
+<td>“3 hours ago” instead of “at hour 17”</td>
+</tr>
+<tr class="odd">
+<td><strong>DropAttention</strong></td>
+<td>Randomly zero attention weights in training</td>
+<td>Occasionally ignore a link, to avoid over-relying on it</td>
+</tr>
+<tr class="even">
+<td><strong>Teacher forcing</strong></td>
+<td>Feed true previous outputs during training</td>
+<td>Practice with the answer key for the last step</td>
+</tr>
+<tr class="odd">
+<td><strong>Autoregressive prediction</strong></td>
+<td>Feed the model’s own predictions back as inputs</td>
+<td>Use your own last guess to make the next one</td>
+</tr>
+<tr class="even">
+<td><strong>LayerNorm / residual</strong></td>
+<td>Normalize each vector; add a layer’s input to its output</td>
+<td>Keep the numbers in range; don’t lose the original signal</td>
+</tr>
+<tr class="odd">
+<td><strong>Ablation</strong></td>
+<td>Remove one component and measure the change</td>
+<td>Take the engine apart to see which parts matter</td>
+</tr>
+<tr class="even">
+<td><strong>t-SNE</strong></td>
+<td>2D embedding that preserves local neighborhoods</td>
+<td>A map where similar patients sit close together</td>
+</tr>
+<tr class="odd">
+<td><strong>RMSE</strong></td>
+<td><span class="math inline">\(\sqrt{\text{mean squared error}}\)</span></td>
+<td>Typical size of the prediction error</td>
+</tr>
+<tr class="even">
+<td><strong>EDCT</strong></td>
+<td>Single-subnetwork encoder–decoder transformer variant</td>
+<td>A plain transformer, used to test the three-reader design</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="where-the-slides-simplify-or-go-beyond-the-paper" class="level2">
+<h2 class="anchored" data-anchor-id="where-the-slides-simplify-or-go-beyond-the-paper">Where the slides simplify or go beyond the paper</h2>
+<p>All numbers on the slides were checked against the paper’s tables. The items below are where the slides add interpretation or condense the paper.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 27%">
+<col style="width: 48%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Slide</th>
+<th>Slide says</th>
+<th>Paper says / source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CRL ladder (4)</td>
+<td>CT row: “yes on treatments”, “partial” counterfactuals</td>
+<td>Neither paper makes this claim; it is my placement on the CRL paper’s Table I</td>
+</tr>
+<tr class="even">
+<td>Problem Formulation (8)</td>
+<td>Example outcome: blood pressure</td>
+<td>The §3 example is COVID-19 ICU (blood pressure and heart rate as covariates, ventilation as treatment, respiratory frequency as outcome). Blood pressure is the outcome in the real-world experiment</td>
+</tr>
+<tr class="odd">
+<td>Time-Varying Confounding (7)</td>
+<td>Diagram</td>
+<td>Simplified from Fig. 3, which also has unobserved noise <span class="math inline">\(\mathbf{U}_t\)</span> and omits static covariates</td>
+</tr>
+<tr class="even">
+<td>CDC Loss (16)</td>
+<td>Bar-chart schematic</td>
+<td>Illustration of the paper’s argument, not a figure from the paper</td>
+</tr>
+<tr class="odd">
+<td>Training (17)</td>
+<td>“Alternating min-min game”</td>
+<td>The paper calls it an adversarial objective implemented by iterative parameter updates (Appendix E)</td>
+</tr>
+<tr class="even">
+<td>Theory (18)</td>
+<td>“What it doesn’t say”</td>
+<td>My reading. The paper’s reversed-KL description is from its footnote and Appendix F</td>
+</tr>
+<tr class="odd">
+<td>Semi-synthetic (21)</td>
+<td>“Most of the gain comes from the three-subnetwork architecture”</td>
+<td>My reading of Table 1 (CT <span class="math inline">\(\alpha=0\)</span> vs.&nbsp;CRN). The paper says the <em>combination</em> of architecture and CDC is crucial</td>
+</tr>
+<tr class="even">
+<td>Real-world (22)</td>
+<td>“Margin over CRN about 2–5%”</td>
+<td>Computed from Table 2; not stated in the paper</td>
+</tr>
+<tr class="odd">
+<td>CDC Transfers (24)</td>
+<td>“~6–9× faster”; std-dev caveat</td>
+<td>Computed from Tables 12 and 4. Runtime includes data generation</td>
+</tr>
+<tr class="even">
+<td>Strengths &amp; Limitations (26)</td>
+<td>All bullets</td>
+<td>My reading; the paper’s conclusion lists no limitations</td>
+</tr>
+<tr class="odd">
+<td>Clinical Data (27)</td>
+<td>PCORnet / OMOP question</td>
+<td>Journal club discussion, not from the paper</td>
+</tr>
+</tbody>
+</table>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/pc-piyush\.github\.io\/presentations");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p><span class="faux-block"> Made with <a href="https://quarto.org/">Quarto</a>.</span> <span class="faux-block"> Piyush Chaudhari 2026</span></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/piyush-chaudhari/">
+      <i class="bi bi-linkedin" role="img">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="https://boxd.it/1uvEr">
+<p><i class="fa-brands fa-square-letterboxd" aria-label="square-letterboxd"></i></p>
+</a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>
