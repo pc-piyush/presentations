@@ -237,12 +237,12 @@ Piyush Chaudhari
 <p>The key difference: CT <strong>does not learn causal variables</strong>. <span class="math inline">\(\mathbf{X}\)</span>, <span class="math inline">\(\mathbf{A}\)</span>, <span class="math inline">\(\mathbf{Y}\)</span> and the causal graph are given; representation learning is used only to <em>adjust for confounding</em>. It is causal inference <em>with</em> deep representations, not causal representation learning</p>
 </div>
 </section>
-<section id="where-ct-sits-on-the-crl-ladder" class="slide level2">
+<section id="where-ct-sits-on-the-crl-ladder" class="slide level2 smaller">
 <h2>Where CT Sits on the CRL Ladder</h2>
 <p>The hierarchy from the CRL paper (Table I), with today’s model added</p>
-<table class="caption-top">
+<table class="caption-top" style="width:100%;">
 <colgroup>
-<col style="width: 20%">
+<col style="width: 16%">
 <col style="width: 16%">
 <col style="width: 16%">
 <col style="width: 16%">
@@ -363,7 +363,7 @@ Piyush Chaudhari
 <p>State of the art in 2022 (RMSNs, CRN, G-Net) handles confounding, but every one of them is built on shallow LSTM encoder–decoders</p>
 </div>
 </section>
-<section id="time-varying-confounding" class="slide level2">
+<section id="time-varying-confounding" class="slide level2 smaller">
 <h2>Time-Varying Confounding</h2>
 <div class="diagram">
 <svg viewbox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg" font-family="Public Sans, Helvetica, Arial, sans-serif">
@@ -509,10 +509,10 @@ Piyush Chaudhari
 <h2>Where CT Sits</h2>
 <table class="caption-top">
 <colgroup>
-<col style="width: 22%">
-<col style="width: 22%">
-<col style="width: 31%">
-<col style="width: 22%">
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 29%">
+<col style="width: 23%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -655,7 +655,7 @@ Piyush Chaudhari
 </div>
 </div>
 </section>
-<section id="balanced-representation-and-two-heads" class="slide level2">
+<section id="balanced-representation-and-two-heads" class="slide level2 smaller">
 <h2>Balanced Representation and Two Heads</h2>
 <p>The last block’s three streams are <strong>average-pooled</strong> into one representation per time step:</p>
 <div class="eq">
@@ -820,7 +820,7 @@ Piyush Chaudhari
 </div>
 </div>
 </section>
-<section id="results-fully-synthetic-tumor-growth" class="slide level2">
+<section id="results-fully-synthetic-tumor-growth" class="slide level2 smaller">
 <h2>Results: Fully Synthetic (Tumor Growth)</h2>
 <div class="two-col">
 <div>
@@ -1098,18 +1098,18 @@ Piyush Chaudhari
 </div>
 </div>
 </section>
-<section id="ablation-study" class="slide level2">
+<section id="ablation-study" class="slide level2 smaller">
 <h2>Ablation Study</h2>
 <p>Δ normalized RMSE vs.&nbsp;full CT (tumor simulator; Table 3): <span class="bad">+</span> worse, <span class="good">−</span> better</p>
 <div class="tight">
 <table class="caption-top">
 <colgroup>
-<col style="width: 14%">
-<col style="width: 25%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
+<col style="width: 16%">
+<col style="width: 17%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -1430,6 +1430,1140 @@ Piyush Chaudhari
 <div class="callout-pink">
 <p><strong>4.</strong> CT beats LSTM baselines, most clearly at long horizons and high confounding. The evidence for <em>counterfactual</em> correctness is still synthetic, and everything rests on no unobserved confounding</p>
 </div>
+</section>
+<section>
+<section id="appendix" class="title-slide slide level1 center" data-background-color="#08080F">
+<h1>Appendix</h1>
+
+</section>
+<section id="appendix-overview" class="slide level2 smaller">
+<h2>Appendix Overview</h2>
+<p>Backup slides following the paper’s appendices (A–O)</p>
+<div class="tight">
+<table class="caption-top">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 24%">
+<col style="width: 43%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Appendix</th>
+<th>What it adds</th>
+<th style="text-align: center;">Slide</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>A</strong></td>
+<td>Assumptions for causal identification</td>
+<td>The paper’s causal diagram (Fig. 3) and the G-computation formula</td>
+<td style="text-align: center;">31</td>
+</tr>
+<tr class="even">
+<td><strong>B</strong></td>
+<td>Methods for counterfactuals over time</td>
+<td>Full method landscape (Table 5) and why some methods were excluded</td>
+<td style="text-align: center;">32</td>
+</tr>
+<tr class="odd">
+<td><strong>C</strong></td>
+<td>Details of the transformer block</td>
+<td>All self-, cross-attention and pooling equations (Eqs. 25–39)</td>
+<td style="text-align: center;">33</td>
+</tr>
+<tr class="even">
+<td><strong>D</strong></td>
+<td>Absolute positional encoding</td>
+<td>Sinusoidal PE (Eqs. 40–42) vs.&nbsp;CT’s relative PE</td>
+<td style="text-align: center;">34</td>
+</tr>
+<tr class="odd">
+<td><strong>E</strong></td>
+<td>Adversarial training</td>
+<td>Algorithm 1: the iterative update loop with EMA</td>
+<td style="text-align: center;">35</td>
+</tr>
+<tr class="even">
+<td><strong>F</strong></td>
+<td>Proof of the theorem</td>
+<td>Lemma F.1 and the reversed-KL derivation (Eqs. 43–53)</td>
+<td style="text-align: center;">36</td>
+</tr>
+<tr class="odd">
+<td><strong>G</strong></td>
+<td>Baseline methods</td>
+<td>Stabilized IPTW weights, CRN’s loss, G-Net’s Monte Carlo step</td>
+<td style="text-align: center;">37</td>
+</tr>
+<tr class="even">
+<td><strong>H</strong></td>
+<td>Hyperparameter tuning</td>
+<td>Search ranges and the <span class="math inline">\(\alpha\)</span> / <span class="math inline">\(\lambda\)</span> warm-up schedule</td>
+<td style="text-align: center;">38</td>
+</tr>
+<tr class="odd">
+<td><strong>I</strong></td>
+<td>Encoder–decoder CT (EDCT)</td>
+<td>The single-subnetwork ablation model (Fig. 4)</td>
+<td style="text-align: center;">39</td>
+</tr>
+<tr class="even">
+<td><strong>J</strong></td>
+<td>Fully synthetic experiments</td>
+<td>Simulator equations, all of Fig. 2, Tables 9–11</td>
+<td style="text-align: center;">40–43</td>
+</tr>
+<tr class="odd">
+<td><strong>K</strong></td>
+<td>Semi-synthetic experiments</td>
+<td>The MIMIC-III-based simulator (Eqs. 70–74)</td>
+<td style="text-align: center;">44</td>
+</tr>
+<tr class="even">
+<td><strong>L</strong></td>
+<td>Real-world experiments</td>
+<td>Rolling-origin evaluation protocol</td>
+<td style="text-align: center;">45</td>
+</tr>
+<tr class="odd">
+<td><strong>M</strong></td>
+<td>Runtime and model size</td>
+<td>Parameter counts (Table 13)</td>
+<td style="text-align: center;">46</td>
+</tr>
+<tr class="even">
+<td><strong>N</strong></td>
+<td>Learned representations</td>
+<td>Both t-SNE panels (Fig. 5)</td>
+<td style="text-align: center;">47</td>
+</tr>
+<tr class="odd">
+<td><strong>O</strong></td>
+<td>Subnetwork importance</td>
+<td>Covered in the main talk (slide 25)</td>
+<td style="text-align: center;">25</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="a-causal-diagram-and-g-computation" class="slide level2">
+<h2>A · Causal Diagram and G-Computation</h2>
+<div class="two-col">
+<div>
+<div class="paperfig">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a href="https://arxiv.org/html/2204.07258v2/causal_diagram.svg" class="lightbox" data-gallery="appendix"><img data-src="https://arxiv.org/html/2204.07258v2/causal_diagram.svg" class="quarto-figure quarto-figure-center" style="width:100.0%"></a></p>
+</figure>
+</div>
+</div>
+<div class="figsrc">
+<p>Fig. 3: data-generating mechanism. <span class="math inline">\(\mathbf{U}_t\)</span> is unobserved noise that affects covariates and outcomes but <strong>not</strong> treatments. Static covariates omitted</p>
+</div>
+</div>
+<div class="compact">
+<p><strong>Why</strong> <span class="math inline">\(\mathbf{U}_t\)</span> matters: noise may hit covariates and outcomes, but never the treatment decision. That is what makes <strong>sequential ignorability</strong> plausible in this diagram</p>
+<p><strong>Corollary A.4 (G-computation).</strong> Under consistency, overlap and ignorability, the target equals an observable quantity:</p>
+</div>
+</div>
+<div class="eq" style="font-size:0.78em">
+<p><span class="math display">\[\begin{aligned}\mathbb{E}\big(\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}_{t:t+\tau-1}]\mid\overline{\mathbf{H}}_t\big)=\int &amp;\;\mathbb{E}\big(\mathbf{Y}_{t+\tau}\mid\overline{\mathbf{H}}_t,\overline{\mathbf{x}}_{t+1:t+\tau-1},\overline{\mathbf{y}}_{t+1:t+\tau-1},\overline{\mathbf{a}}_{t:t+\tau-1}\big)\\ &amp;\times\prod_{j=t+1}^{t+\tau-1}\mathbb{P}\big(\mathbf{x}_j,\mathbf{y}_j\mid\overline{\mathbf{H}}_t,\overline{\mathbf{x}}_{t+1:j-1},\overline{\mathbf{y}}_{t+1:j-1},\overline{\mathbf{a}}_{t:j-1}\big)\,d\overline{\mathbf{x}}_{t+1:t+\tau-1}\,d\overline{\mathbf{y}}_{t+1:t+\tau-1}\end{aligned}\]</span></p>
+</div>
+<div style="font-size:0.68em">
+<div class="callout callout-none no-icon callout-style-simple">
+<div class="callout-body">
+<div class="callout-content">
+<p>Simulate the intermediate covariates and outcomes step by step <strong>under the plan</strong>, then average the final outcome over them. G-Net does this literally with Monte Carlo sampling; CT avoids it with balanced representations</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="b-the-wider-method-landscape-table-5" class="slide level2">
+<h2>B · The Wider Method Landscape (Table 5)</h2>
+<div class="tight">
+<table class="caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Assumptions</th>
+<th>Model (backbone)</th>
+<th style="text-align: center;">Time</th>
+<th style="text-align: center;">Treatments</th>
+<th>Framework</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>HITR (Xu et al., 2016)</td>
+<td>DGM <span class="bad">✗</span></td>
+<td>NP (GP)</td>
+<td style="text-align: center;">Disc &amp; Cont</td>
+<td style="text-align: center;">Seq, Cat</td>
+<td>G-computation</td>
+</tr>
+<tr class="even">
+<td>CGP (Schulam &amp; Saria, 2017)</td>
+<td>C, SO, SI, CSI <span class="bad">✗</span></td>
+<td>NP (GP)</td>
+<td style="text-align: center;">Cont</td>
+<td style="text-align: center;">Seq, Cat</td>
+<td>G-computation</td>
+</tr>
+<tr class="odd">
+<td>MOGP (Soleimani et al., 2017)</td>
+<td>DGM <span class="bad">✗</span></td>
+<td>SP (GP)</td>
+<td style="text-align: center;">Disc &amp; Cont</td>
+<td style="text-align: center;">Seq, Cont</td>
+<td>G-computation</td>
+</tr>
+<tr class="even">
+<td>SyncTwin (Qian et al., 2021)</td>
+<td>DGM <span class="bad">✗</span></td>
+<td>SP (GRU-D, LSTM)</td>
+<td style="text-align: center;">Disc</td>
+<td style="text-align: center;">Single-time, Bin</td>
+<td>Synthetic control</td>
+</tr>
+<tr class="odd">
+<td>DCRN (Berrevoets et al., 2021)</td>
+<td>C, SO, Cov <span class="bad">✗</span></td>
+<td>P (3 LSTMs)</td>
+<td style="text-align: center;">Disc</td>
+<td style="text-align: center;">Seq, Bin</td>
+<td>Disentangled repr.</td>
+</tr>
+<tr class="even">
+<td><strong>MSMs</strong></td>
+<td>C, SO, SI <span class="good">✓</span></td>
+<td>P (logistic &amp; linear)</td>
+<td style="text-align: center;">Disc</td>
+<td style="text-align: center;">Seq, Cat</td>
+<td>IPTW-weighted loss</td>
+</tr>
+<tr class="odd">
+<td><strong>RMSNs</strong></td>
+<td>C, SO, SI <span class="good">✓</span></td>
+<td>P (LSTM)</td>
+<td style="text-align: center;">Disc</td>
+<td style="text-align: center;">Seq, Cat</td>
+<td>IPTW-weighted loss</td>
+</tr>
+<tr class="even">
+<td><strong>CRN</strong></td>
+<td>C, SO, SI <span class="good">✓</span></td>
+<td>P (LSTM)</td>
+<td style="text-align: center;">Disc</td>
+<td style="text-align: center;">Seq, Cat</td>
+<td>BR (gradient reversal)</td>
+</tr>
+<tr class="odd">
+<td><strong>G-Net</strong></td>
+<td>C, SO, SI <span class="good">✓</span></td>
+<td>P (LSTM)</td>
+<td style="text-align: center;">Disc</td>
+<td style="text-align: center;">Seq, Cat</td>
+<td>G-computation</td>
+</tr>
+<tr class="even">
+<td><span class="ours"><strong>Causal Transformer</strong></span></td>
+<td>C, SO, SI</td>
+<td>P (3 transformers)</td>
+<td style="text-align: center;">Disc</td>
+<td style="text-align: center;">Seq, Cat</td>
+<td>BR (CDC)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="two-col" style="font-size:0.6em">
+<div>
+<p>C = consistency, SO = sequential overlap, SI = sequential ignorability, Cov = ignorability given <em>current</em> covariates only, CSI = continuous-time SI, DGM = assumes a data-generating model; P / SP / NP = (semi-/non-)parametric; BR = balanced representations</p>
+</div>
+<div>
+<p><strong>Why excluded:</strong> GP methods can’t use static covariates or multiple outcomes and don’t scale; SyncTwin handles one binary treatment at one time; DCRN needs a <em>stronger</em> ignorability. <strong>RL</strong> methods assume Markov states, but here the history grows with time</p>
+</div>
+</div>
+</section>
+<section id="c-inside-one-multi-input-block-eqs.-2539" class="slide level2">
+<h2>C · Inside One Multi-Input Block (Eqs. 25–39)</h2>
+<div class="two-col">
+<div class="compact">
+<p>Shown for the <strong>treatment</strong> stream; covariates and outcomes are symmetric</p>
+<p><strong>1. Self-attention</strong> (Eq. 25) <span class="math display">\[\tilde{\mathrm{A}}=\operatorname{LN}\big(\operatorname{MHA}(Q(\mathrm{A}),K(\mathrm{A}),V(\mathrm{A}))+\mathrm{A}\big)\]</span></p>
+<p><strong>2. Cross-attention to the other two</strong> (Eqs. 28–29) <span class="math display">\[\tilde{\mathrm{A}}_{\mathrm{X}}=\operatorname{LN}\big(\operatorname{MHA}(Q(\tilde{\mathrm{A}}),K(\mathrm{X}),V(\mathrm{X}))+\tilde{\mathrm{A}}\big)\]</span> and likewise <span class="math inline">\(\tilde{\mathrm{A}}_{\mathrm{Y}}\)</span> with keys/values from <span class="math inline">\(\mathrm{Y}\)</span></p>
+<p><strong>3. Pool with static covariates</strong> (Eq. 34) <span class="math display">\[\tilde{\tilde{\mathrm{A}}}=\tilde{\mathrm{A}}_{\mathrm{X}}+\tilde{\mathrm{A}}_{\mathrm{Y}}+\mathbf{1}\tilde{\mathbf{V}}^{\top}\]</span></p>
+<p><strong>4. Feed-forward</strong> (Eq. 37) <span class="math display">\[\mathrm{A}^{b}=\operatorname{LN}\big(\operatorname{FF}(\tilde{\tilde{\mathrm{A}}})+\tilde{\tilde{\mathrm{A}}}\big)\]</span></p>
+</div>
+<div>
+<div class="diagram">
+<svg viewbox="0 0 560 365" xmlns="http://www.w3.org/2000/svg" font-family="Public Sans, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="blk-arr" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="6" markerheight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4B4963"></path></marker>
+  </defs>
+  <!-- column A -->
+  <rect x="40" y="8" width="120" height="30" rx="6" fill="#4F46E5"></rect><text x="100" y="29" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">A (treatments)</text>
+  <rect x="30" y="70" width="140" height="30" rx="6" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2"></rect><text x="100" y="90" text-anchor="middle" font-size="14">self-attn + LN</text>
+  <rect x="30" y="130" width="64" height="40" rx="6" fill="#C4B5FD"></rect><text x="62" y="155" text-anchor="middle" font-size="13">cross X</text>
+  <rect x="106" y="130" width="64" height="40" rx="6" fill="#FBBF24"></rect><text x="138" y="155" text-anchor="middle" font-size="13">cross Y</text>
+  <rect x="30" y="200" width="140" height="30" rx="6" fill="#FFFFFF" stroke="#8a8798"></rect><text x="100" y="220" text-anchor="middle" font-size="14">sum + Ṽ</text>
+  <rect x="30" y="260" width="140" height="30" rx="6" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2"></rect><text x="100" y="280" text-anchor="middle" font-size="14">FF + LN</text>
+  <rect x="40" y="322" width="120" height="30" rx="6" fill="#4F46E5"></rect><text x="100" y="343" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">A<tspan font-size="11" dy="-6">b</tspan></text>
+  <!-- column X -->
+  <rect x="220" y="8" width="120" height="30" rx="6" fill="#C4B5FD"></rect><text x="280" y="29" text-anchor="middle" font-size="15" font-weight="700">X (covariates)</text>
+  <rect x="210" y="70" width="140" height="30" rx="6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"></rect><text x="280" y="90" text-anchor="middle" font-size="14">self-attn + LN</text>
+  <rect x="210" y="130" width="64" height="40" rx="6" fill="#4F46E5"></rect><text x="242" y="155" text-anchor="middle" font-size="13" fill="#FFFFFF">cross A</text>
+  <rect x="286" y="130" width="64" height="40" rx="6" fill="#FBBF24"></rect><text x="318" y="155" text-anchor="middle" font-size="13">cross Y</text>
+  <rect x="210" y="200" width="140" height="30" rx="6" fill="#FFFFFF" stroke="#8a8798"></rect><text x="280" y="220" text-anchor="middle" font-size="14">sum + Ṽ</text>
+  <rect x="210" y="260" width="140" height="30" rx="6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"></rect><text x="280" y="280" text-anchor="middle" font-size="14">FF + LN</text>
+  <rect x="220" y="322" width="120" height="30" rx="6" fill="#C4B5FD"></rect><text x="280" y="343" text-anchor="middle" font-size="15" font-weight="700">X<tspan font-size="11" dy="-6">b</tspan></text>
+  <!-- column Y -->
+  <rect x="400" y="8" width="120" height="30" rx="6" fill="#FBBF24"></rect><text x="460" y="29" text-anchor="middle" font-size="15" font-weight="700">Y (outcomes)</text>
+  <rect x="390" y="70" width="140" height="30" rx="6" fill="#FFFFFF" stroke="#B7791F" stroke-width="2"></rect><text x="460" y="90" text-anchor="middle" font-size="14">self-attn + LN</text>
+  <rect x="390" y="130" width="64" height="40" rx="6" fill="#C4B5FD"></rect><text x="422" y="155" text-anchor="middle" font-size="13">cross X</text>
+  <rect x="466" y="130" width="64" height="40" rx="6" fill="#4F46E5"></rect><text x="498" y="155" text-anchor="middle" font-size="13" fill="#FFFFFF">cross A</text>
+  <rect x="390" y="200" width="140" height="30" rx="6" fill="#FFFFFF" stroke="#8a8798"></rect><text x="460" y="220" text-anchor="middle" font-size="14">sum + Ṽ</text>
+  <rect x="390" y="260" width="140" height="30" rx="6" fill="#FFFFFF" stroke="#B7791F" stroke-width="2"></rect><text x="460" y="280" text-anchor="middle" font-size="14">FF + LN</text>
+  <rect x="400" y="322" width="120" height="30" rx="6" fill="#FBBF24"></rect><text x="460" y="343" text-anchor="middle" font-size="15" font-weight="700">Y<tspan font-size="11" dy="-6">b</tspan></text>
+  <!-- arrows (same pattern per column) -->
+  <g stroke="#4B4963" stroke-width="1.8" fill="none" marker-end="url(#blk-arr)">
+    <line x1="100" y1="38" x2="100" y2="68"></line><line x1="100" y1="100" x2="62" y2="128"></line><line x1="100" y1="100" x2="138" y2="128"></line><line x1="62" y1="170" x2="98" y2="198"></line><line x1="138" y1="170" x2="102" y2="198"></line><line x1="100" y1="230" x2="100" y2="258"></line><line x1="100" y1="290" x2="100" y2="320"></line>
+    <line x1="280" y1="38" x2="280" y2="68"></line><line x1="280" y1="100" x2="242" y2="128"></line><line x1="280" y1="100" x2="318" y2="128"></line><line x1="242" y1="170" x2="278" y2="198"></line><line x1="318" y1="170" x2="282" y2="198"></line><line x1="280" y1="230" x2="280" y2="258"></line><line x1="280" y1="290" x2="280" y2="320"></line>
+    <line x1="460" y1="38" x2="460" y2="68"></line><line x1="460" y1="100" x2="422" y2="128"></line><line x1="460" y1="100" x2="498" y2="128"></line><line x1="422" y1="170" x2="458" y2="198"></line><line x1="498" y1="170" x2="462" y2="198"></line><line x1="460" y1="230" x2="460" y2="258"></line><line x1="460" y1="290" x2="460" y2="320"></line>
+  </g>
+</svg>
+</div>
+<div class="figsrc">One block, drawn from Eqs. 25–39. A cross box's colour shows which stream supplies its keys and values</div>
+<div class="callout-pink">
+<p>The treatment tensors are <strong>left-shifted</strong>: at step <span class="math inline">\(t\)</span> the block sees <span class="math inline">\(\mathbf{A}_{t-1}\)</span>, never the treatment it must stay blind to</p>
+</div>
+</div>
+</div>
+</section>
+<section id="d-absolute-vs.-relative-positional-encoding" class="slide level2">
+<h2>D · Absolute vs.&nbsp;Relative Positional Encoding</h2>
+<div class="two-col" style="font-size:0.76em">
+<div>
+<p><strong>Original transformer</strong> (Vaswani et al., 2017): add a fixed vector per absolute step, once, before block 1 (Eq. 40)</p>
+<p><span class="math display">\[\hat{\mathbf{h}}_t^0=\mathbf{h}_t^0+\operatorname{PE}(t)\]</span></p>
+<p>with sinusoids of different frequencies (Eqs. 41–42)</p>
+<p><span class="math display">\[\big(\operatorname{PE}(t)\big)_{2j}=\sin\frac{t}{10000^{2j/d_h}},\qquad \big(\operatorname{PE}(t)\big)_{2j+1}=\cos\frac{t}{10000^{2j/d_h}}\]</span></p>
+<p>Neighbouring steps get similar codes, and a time shift is a linear transformation of the code</p>
+</div>
+<div>
+<p><strong>Why CT doesn’t use it</strong></p>
+<ul>
+<li>A <em>trainable</em> absolute PE needs <span class="math inline">\(T\times d_h\)</span> parameters, with <span class="math inline">\(T\)</span> the longest training sequence, so it <strong>can’t generalize to longer sequences</strong></li>
+<li>CT’s clipped relative PE needs <span class="math inline">\((l_{\max}+1)\times d_{qkv}\)</span> and treats everything beyond <span class="math inline">\(l_{\max}\)</span> as “distant past”</li>
+<li>The <strong>non-trainable relative PE</strong> in the ablation reuses these same sin/cos formulas for the offsets</li>
+</ul>
+<div class="tight">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Ablation at <span class="math inline">\(\tau=6,\gamma=4\)</span></th>
+<th style="text-align: center;">Δ RMSE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>non-trainable relative PE</td>
+<td style="text-align: center;"><span class="good">−0.03</span></td>
+</tr>
+<tr class="even">
+<td>absolute PE</td>
+<td style="text-align: center;"><span class="bad">+1.00</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<section id="e-the-training-loop-algorithm-1" class="slide level2">
+<h2>E · The Training Loop (Algorithm 1)</h2>
+<div class="two-col">
+<div class="card">
+<p><strong>For</strong> <span class="math inline">\(i=1,\dots,n_{\text{iter}}\)</span>:</p>
+<ol type="1">
+<li><strong>Outcome head:</strong> <span class="math inline">\(\theta_Y\leftarrow\theta_Y-\eta\,\nabla_{\theta_Y}L_{G_Y}(\theta_Y,\theta_R)\)</span></li>
+<li><strong>Representation:</strong> <span class="math inline">\(\theta_R\leftarrow\theta_R-\eta\,\nabla_{\theta_R}\big[L_{G_Y}(\theta_Y,\theta_R)+\alpha\,L_{\text{conf}}(\theta_{A,\text{EMA}},\theta_R)\big]\)</span></li>
+<li><strong>Smooth:</strong> <span class="math inline">\(\theta_{Y,\text{EMA}}\leftarrow\beta\,\theta_{Y,\text{EMA}}+(1-\beta)\,\theta_Y\)</span>, and the same for <span class="math inline">\(\theta_{R,\text{EMA}}\)</span></li>
+<li><strong>Classifier:</strong> <span class="math inline">\(\theta_A\leftarrow\theta_A-\eta\,\nabla_{\theta_A}L_{G_A}(\theta_A,\theta_{R,\text{EMA}})\)</span></li>
+<li><strong>Smooth:</strong> <span class="math inline">\(\theta_{A,\text{EMA}}\leftarrow\beta\,\theta_{A,\text{EMA}}+(1-\beta)\,\theta_A\)</span></li>
+</ol>
+</div>
+<div class="compact">
+<p><strong>What to notice</strong></p>
+<ul>
+<li>One gradient step per player per iteration: an <em>alternating</em> game, not a joint minimum</li>
+<li>Each player trains against the other’s <strong>smoothed</strong> (EMA) parameters, which damps oscillation</li>
+<li>Steps 1–2 use the same batch; the classifier then catches up on the updated, smoothed representation</li>
+</ul>
+<p><strong>Warm-up of</strong> <span class="math inline">\(\alpha\)</span> (Appendix H, Eq. 58; the same schedule is used for CRN’s <span class="math inline">\(\lambda\)</span>):</p>
+<p><span class="math display">\[\alpha_e=\alpha\cdot\Big(\frac{2}{1+\exp(-10\,e/n_e)}-1\Big)\]</span></p>
+<p><span class="math inline">\(\alpha_e\)</span> rises from 0 toward <span class="math inline">\(\alpha=0.01\)</span> over epochs <span class="math inline">\(e=1,\dots,n_e\)</span>, so the model first learns to predict, then to balance</p>
+</div>
+</div>
+</section>
+<section id="f-proof-sketch-of-theorem-4.1-appendix-f" class="slide level2">
+<h2>F · Proof Sketch of Theorem 4.1 (Appendix F)</h2>
+<div class="two-col compact">
+<div>
+<p>Write <span class="math inline">\(\pi_j=\mathbb{P}(\mathbf{A}_t=a_j)\)</span> (the paper calls this <span class="math inline">\(\alpha_j\)</span>, not the CDC weight) and <span class="math inline">\(x'=\Phi(\overline{\mathbf{H}}_t)\)</span></p>
+<p><strong>Step 1, Lemma F.1.</strong> For a fixed representation, the best classifier is Bayes’ rule:</p>
+<p><span class="math display">\[G_A^{\ast j}(x')=\frac{\pi_j\,P^{\Phi}_j(x')}{\sum_{i}\pi_i\,P^{\Phi}_i(x')}\]</span></p>
+<p>(maximize the weighted log-likelihood pointwise with a Lagrange multiplier, as in CRN’s Lemma 1)</p>
+<p><strong>Step 2.</strong> Plug it into the representation’s objective; using <span class="math inline">\(P^{\Phi}=\sum_i\pi_iP^{\Phi}_i\)</span>:</p>
+<p><span class="math display">\[\sum_j\mathbb{E}_{x'\sim P^{\Phi}}\big[\log G_A^{\ast j}(x')\big]=-\sum_j\mathrm{KL}\Big(\textstyle\sum_i\pi_iP^{\Phi}_i\;\Big\|\;P^{\Phi}_j\Big)+\underbrace{\textstyle\sum_j\log\pi_j}_{C}\]</span></p>
+</div>
+<div>
+<p><strong>Step 3.</strong> So the representation solves</p>
+<p><span class="math display">\[\min_{\Phi}\;\sum_{j=1}^{d_a}\mathrm{KL}\Big(\textstyle\sum_i\pi_iP^{\Phi}_i\;\Big\|\;P^{\Phi}_j\Big)\]</span></p>
+<p>a <strong>reversed</strong> KL: the mixture is the <em>first</em> argument</p>
+<p><strong>Step 4.</strong> KL <span class="math inline">\(\ge 0\)</span>, with equality only for identical distributions. Every term is 0 exactly when each <span class="math inline">\(P^{\Phi}_j\)</span> equals the mixture, i.e.&nbsp;when <span class="math inline">\(P^{\Phi}_1=\dots=P^{\Phi}_{d_a}\)</span> (balanced). Any unbalanced <span class="math inline">\(\Phi\)</span> leaves some term positive, a contradiction</p>
+<div class="callout callout-none no-icon callout-style-simple">
+<div class="callout-body">
+<div class="callout-content">
+<p>Compare CRN’s gradient reversal, which <strong>maximizes</strong> the classifier’s loss and so has no built-in stopping point at “can’t tell”</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="g-how-the-baselines-work-appendix-g" class="slide level2">
+<h2>G · How the Baselines Work (Appendix G)</h2>
+<div class="two-col compact">
+<div>
+<p><strong>MSMs.</strong> Stabilized IPTW weights (Eq. 54):</p>
+<p><span class="math display">\[SW(t,\tau)=\frac{\prod_{n=t}^{t+\tau}f(\mathbf{A}_n\mid\overline{\mathbf{A}}_{n-1})}{\prod_{n=t}^{t+\tau}f(\mathbf{A}_n\mid\overline{\mathbf{H}}_n)}\]</span></p>
+<p>Both factors are logistic regressions on treatment counts, the last two covariates and outcomes, and static features. Weights are normalized and truncated at the 1st/99th percentiles; a separate linear outcome model per <span class="math inline">\(\tau\)</span></p>
+<p><strong>RMSNs.</strong> The same weights from two LSTM <strong>propensity networks</strong> (numerator: treatments only; denominator: full history). Encoder trained with <span class="math inline">\(SW(\cdot,1)\)</span>-weighted MSE, decoder with <span class="math inline">\(SW(\cdot,\tau_{\max})\)</span></p>
+</div>
+<div>
+<p><strong>CRN.</strong> Single-layer LSTM encoder and decoder with the same <span class="math inline">\(G_Y\)</span> / <span class="math inline">\(G_A\)</span> heads as CT, trained with (Eq. 57)</p>
+<p><span class="math display">\[L=\big\|\mathbf{Y}_{t+1}-G_Y(\mathbf{\Phi}_t,\mathbf{A}_t)\big\|^2-\lambda\sum_{j}\mathbf{1}_{[\mathbf{A}_t=a_j]}\log G_A(\mathbf{\Phi}_t)\]</span></p>
+<p>through a gradient-reversal layer: <span class="math inline">\(G_A\)</span> minimizes the cross-entropy, <span class="math inline">\(\mathbf{\Phi}_t\)</span> maximizes it; <span class="math inline">\(\lambda=1\)</span></p>
+<p><strong>G-Net.</strong> One LSTM predicts outcomes <strong>and</strong> next covariates; future covariates are sampled by adding residuals drawn from a 10% holdout set; the prediction is the mean of <span class="math inline">\(M=50\)</span> Monte Carlo rollouts (G-computation)</p>
+</div>
+</div>
+<div class="callout callout-none no-icon callout-style-simple">
+<div class="callout-body">
+<div class="callout-content">
+<p>All baselines use PyTorch Lightning, Adam, teacher forcing and the same random search as CT, so differences come from the method, not the tuning budget</p>
+</div>
+</div>
+</div>
+</section>
+<section id="h-hyperparameter-tuning-tables-67" class="slide level2">
+<h2>H · Hyperparameter Tuning (Tables 6–7)</h2>
+<div class="two-col">
+<div class="tight">
+<p><strong>CT search ranges</strong> (random search, 50 draws, chosen by <strong>factual</strong> validation RMSE; C = input size <span class="math inline">\(\max\{d_a,d_y,d_x,d_v\}\)</span>)</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Hyperparameter</th>
+<th style="text-align: center;">Tumor sim.</th>
+<th style="text-align: center;">Semi-synth.</th>
+<th style="text-align: center;">Real</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Blocks <span class="math inline">\(B\)</span></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1, 2</td>
+<td style="text-align: center;">1, 2</td>
+</tr>
+<tr class="even">
+<td>Learning rate <span class="math inline">\(\eta\)</span></td>
+<td style="text-align: center;">10⁻²–10⁻⁴</td>
+<td style="text-align: center;">10⁻²–10⁻⁴</td>
+<td style="text-align: center;">10⁻²–10⁻⁴</td>
+</tr>
+<tr class="odd">
+<td>Minibatch</td>
+<td style="text-align: center;">64–256</td>
+<td style="text-align: center;">32, 64</td>
+<td style="text-align: center;">32, 64</td>
+</tr>
+<tr class="even">
+<td>Heads <span class="math inline">\(n_h\)</span></td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">2, 3</td>
+<td style="text-align: center;">2, 3</td>
+</tr>
+<tr class="odd">
+<td>Units <span class="math inline">\(d_h\)</span></td>
+<td style="text-align: center;">1–4C</td>
+<td style="text-align: center;">0.5–2C</td>
+<td style="text-align: center;">0.5–2C</td>
+</tr>
+<tr class="even">
+<td>Repr. size <span class="math inline">\(d_r\)</span></td>
+<td style="text-align: center;">0.5–4C</td>
+<td style="text-align: center;">0.5–2C</td>
+<td style="text-align: center;">0.5–2C</td>
+</tr>
+<tr class="odd">
+<td>FC units <span class="math inline">\(n_{\text{FC}}\)</span></td>
+<td style="text-align: center;">0.5–4<span class="math inline">\(d_r\)</span></td>
+<td style="text-align: center;">0.5–2<span class="math inline">\(d_r\)</span></td>
+<td style="text-align: center;">0.5–2<span class="math inline">\(d_r\)</span></td>
+</tr>
+<tr class="even">
+<td>Dropout <span class="math inline">\(p\)</span></td>
+<td style="text-align: center;">0.1–0.5</td>
+<td style="text-align: center;">0.1–0.5</td>
+<td style="text-align: center;">0.1–0.5</td>
+</tr>
+<tr class="odd">
+<td>Max PE distance <span class="math inline">\(l_{\max}\)</span></td>
+<td style="text-align: center;">15</td>
+<td style="text-align: center;">20</td>
+<td style="text-align: center;">30</td>
+</tr>
+<tr class="even">
+<td>Epochs <span class="math inline">\(n_e\)</span></td>
+<td style="text-align: center;">150</td>
+<td style="text-align: center;">400</td>
+<td style="text-align: center;">300</td>
+</tr>
+</tbody>
+</table>
+<p>Fixed: <span class="math inline">\(\alpha=0.01\)</span>, <span class="math inline">\(\beta=0.99\)</span>, trainable relative PE</p>
+</div>
+<div class="compact">
+<p><strong>Fairness choices</strong></p>
+<ul>
+<li>Baselines get the same search, with ranges scaled to similar parameter counts</li>
+<li>CT gets ~<strong>60% more epochs</strong>, because EMA slows convergence (CT still wins without EMA)</li>
+<li>CT gets <strong>smaller minibatches</strong>: self-attention and the masked-copy augmentation use more memory</li>
+<li><span class="math inline">\(d_h\)</span> is rounded up to a multiple of <span class="math inline">\(n_h\)</span>, since the output projection is dropped</li>
+</ul>
+<div class="callout-pink">
+<p>Model selection uses <strong>factual</strong> error only, the same for all models, because counterfactuals are unobservable in a real validation set</p>
+</div>
+</div>
+</div>
+</section>
+<section id="i-edct-the-single-subnetwork-ablation" class="slide level2">
+<h2>I · EDCT: The Single-Subnetwork Ablation</h2>
+<div class="two-col">
+<div>
+<div class="paperfig">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a href="https://arxiv.org/html/2204.07258v2/causal-transformer.svg" class="lightbox" data-gallery="appendix"><img data-src="https://arxiv.org/html/2204.07258v2/causal-transformer.svg" class="quarto-figure quarto-figure-center" style="width:100.0%"></a></p>
+</figure>
+</div>
+</div>
+<div class="figsrc">
+<p>Fig. 4: encoder–decoder CT. Encoder: one-step prediction <span class="math inline">\(\hat{\mathbf{Y}}_{t+1}[\mathbf{a}_t]\)</span>; decoder: <span class="math inline">\(\tau\ge2\)</span> using the pretrained balanced history</p>
+</div>
+</div>
+<div class="compact">
+<p><strong>One stream instead of three</strong> (Eqs. 59–60):</p>
+<p><span class="math display">\[\mathbf{h}_t^0=\operatorname{Linear}\big(\operatorname{Concat}(\mathbf{A}_{t-1},\mathbf{Y}_t,\mathbf{X}_t,\mathbf{V})\big)\]</span></p>
+<p>decoder input: <span class="math inline">\(\operatorname{Linear}(\operatorname{Concat}(\mathbf{a}_{t-1},\hat{\mathbf{Y}}_t,\mathbf{V}))\)</span></p>
+<ul>
+<li><strong>Encoder</strong> blocks: self-attention + FF (Eqs. 63–64), producing balanced <span class="math inline">\(\overline{\mathbf{\Phi}}_t\)</span></li>
+<li><strong>Decoder</strong> blocks add cross-attention with keys/values from <span class="math inline">\(\overline{\mathbf{\Phi}}_t\)</span> (Eq. 66); <span class="math inline">\(d_h=d_r\)</span></li>
+<li>Two-stage training, like CRN; relative PEs not shared between encoder and decoder</li>
+</ul>
+<p><strong>Result:</strong> with GR it only matches CRN and is unstable; even with CDC it loses to CT at <span class="math inline">\(\tau=6,\gamma=4\)</span> (+0.23). The three-stream design matters</p>
+</div>
+</div>
+</section>
+<section id="j-the-tumor-growth-simulator-appendix-j" class="slide level2">
+<h2>J · The Tumor Growth Simulator (Appendix J)</h2>
+<div class="two-col compact">
+<div>
+<p><strong>Outcome: tumor volume</strong> (Eq. 68)</p>
+<p><span class="math display">\[\mathbf{Y}_{t+1}=\Big(1+\underbrace{\rho\log\tfrac{K}{\mathbf{Y}_t}}_{\text{growth}}-\underbrace{\beta_cC_t}_{\text{chemo}}-\underbrace{(\alpha_rd_t+\beta_rd_t^2)}_{\text{radio}}+\varepsilon_t\Big)\mathbf{Y}_t\]</span></p>
+<p><span class="math inline">\(\varepsilon_t\sim N(0,0.01^2)\)</span>; patient responses <span class="math inline">\(\beta_c,\alpha_r,\beta_r\)</span> from a 3-component mixture, whose index is the static covariate (<span class="math inline">\(d_v=1\)</span>)</p>
+<p><strong>Confounded assignment</strong> (Eq. 69), same rule for both treatments:</p>
+<p><span class="math display">\[\mathbf{A}^c_t,\mathbf{A}^r_t\sim\operatorname{Bernoulli}\Big(\sigma\big(\tfrac{\gamma}{D_{\max}}(\overline{D}_{15}(\overline{\mathbf{Y}}_{t-1})-D_{\max}/2)\big)\Big)\]</span></p>
+<p><span class="math inline">\(\overline{D}_{15}\)</span> = mean tumor diameter over the last 15 days. <span class="math inline">\(\gamma=0\)</span> is a randomized trial; larger <span class="math inline">\(\gamma\)</span>, stronger confounding</p>
+</div>
+<div>
+<p><strong>Treatments</strong> are coded as one 4-level category (none, chemo, radio, both); RMSNs get two binary inputs</p>
+<p><strong>Test-time counterfactuals</strong></p>
+<ul>
+<li>One step: all 4 treatment options simulated</li>
+<li>Multi-step: <span class="math inline">\(2(\tau_{\max}-1)\)</span> trajectories per patient and time, as <strong>single sliding treatment</strong> (one treatment moved across the window, as in CRN) or <strong>random trajectories</strong></li>
+</ul>
+<p><strong>Metric:</strong> RMSE normalized by <span class="math inline">\(V_{\max}=1150\text{ cm}^3\)</span>, computed <strong>only on counterfactuals after the rolling origin</strong>. Lim et al.&nbsp;and Bica et al.&nbsp;also scored factual history, so their numbers are not directly comparable</p>
+<p>Tuned separately for every <span class="math inline">\(\gamma\)</span> on 1,000 factual validation series; 5 seeds</p>
+</div>
+</div>
+</section>
+<section id="j-fig.-2-all-three-settings" class="slide level2">
+<h2>J · Fig. 2: All Three Settings</h2>
+<div class="three-col">
+<div>
+<div class="paperfig">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a href="https://arxiv.org/html/2204.07258v2/tg-sim-one-step-ahead.svg" class="lightbox" data-gallery="appendix"><img data-src="https://arxiv.org/html/2204.07258v2/tg-sim-one-step-ahead.svg" class="quarto-figure quarto-figure-center" style="width:100.0%"></a></p>
+</figure>
+</div>
+</div>
+<div class="figsrc">
+<ol type="a">
+<li>One-step-ahead</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="paperfig">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a href="https://arxiv.org/html/2204.07258v2/tg-sim-six-step-ahead-timing-of-treatment.svg" class="lightbox" data-gallery="appendix"><img data-src="https://arxiv.org/html/2204.07258v2/tg-sim-six-step-ahead-timing-of-treatment.svg" class="quarto-figure quarto-figure-center" style="width:100.0%"></a></p>
+</figure>
+</div>
+</div>
+<div class="figsrc">
+<ol start="2" type="a">
+<li><span class="math inline">\(\tau=6\)</span>, single sliding treatment</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="paperfig">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a href="https://arxiv.org/html/2204.07258v2/tg-sim-six-step-ahead-random.svg" class="lightbox" data-gallery="appendix"><img data-src="https://arxiv.org/html/2204.07258v2/tg-sim-six-step-ahead-random.svg" class="quarto-figure quarto-figure-center" style="width:100.0%"></a></p>
+</figure>
+</div>
+</div>
+<div class="figsrc">
+<ol start="3" type="a">
+<li><span class="math inline">\(\tau=6\)</span>, random trajectories</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="two-col">
+<div class="callout callout-none no-icon callout-style-simple">
+<div class="callout-body">
+<div class="callout-content">
+<p>x-axis: confounding <span class="math inline">\(\gamma\)</span>; y-axis: normalized RMSE (lower is better); mean over 5 seeds. Click a panel to enlarge it and see the legend</p>
+</div>
+</div>
+</div>
+<div class="callout-pink">
+<p>In (a), CT, CT (<span class="math inline">\(\alpha=0\)</span>) and CRN are nearly tied. The gap opens in (b) and (c), especially for <span class="math inline">\(\gamma\ge3\)</span>: CT’s advantage is a <strong>multi-step</strong> advantage</p>
+</div>
+</div>
+</section>
+<section id="j-one-step-and-single-sliding-results-tables-9-11" class="slide level2">
+<h2>J · One-Step and Single-Sliding Results (Tables 9, 11)</h2>
+<div class="two-col">
+<div class="tight">
+<p><strong>One-step-ahead</strong> (Table 9), normalized RMSE by <span class="math inline">\(\gamma\)</span></p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 15%">
+<col style="width: 15%">
+<col style="width: 15%">
+<col style="width: 15%">
+<col style="width: 15%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th style="text-align: center;">0</th>
+<th style="text-align: center;">1</th>
+<th style="text-align: center;">2</th>
+<th style="text-align: center;">3</th>
+<th style="text-align: center;">4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MSMs</td>
+<td style="text-align: center;">1.107</td>
+<td style="text-align: center;">1.222</td>
+<td style="text-align: center;">1.410</td>
+<td style="text-align: center;">1.680</td>
+<td style="text-align: center;">2.023</td>
+</tr>
+<tr class="even">
+<td>RMSNs</td>
+<td style="text-align: center;">1.037</td>
+<td style="text-align: center;">1.104</td>
+<td style="text-align: center;">1.124</td>
+<td style="text-align: center;">1.268</td>
+<td style="text-align: center;">1.399</td>
+</tr>
+<tr class="odd">
+<td>CRN</td>
+<td style="text-align: center;">0.782</td>
+<td style="text-align: center;">0.817</td>
+<td style="text-align: center;">0.887</td>
+<td style="text-align: center;">1.063</td>
+<td style="text-align: center;">1.301</td>
+</tr>
+<tr class="even">
+<td>G-Net</td>
+<td style="text-align: center;">0.832</td>
+<td style="text-align: center;">0.873</td>
+<td style="text-align: center;">1.000</td>
+<td style="text-align: center;">1.299</td>
+<td style="text-align: center;">1.375</td>
+</tr>
+<tr class="odd">
+<td>CT (<span class="math inline">\(\alpha=0\)</span>)</td>
+<td style="text-align: center;">0.778</td>
+<td style="text-align: center;"><strong>0.790</strong></td>
+<td style="text-align: center;">0.869</td>
+<td style="text-align: center;"><strong>1.024</strong></td>
+<td style="text-align: center;"><strong>1.300</strong></td>
+</tr>
+<tr class="even">
+<td><span class="ours">CT</span></td>
+<td style="text-align: center;"><strong>0.775</strong></td>
+<td style="text-align: center;">0.797</td>
+<td style="text-align: center;"><strong>0.859</strong></td>
+<td style="text-align: center;">1.046</td>
+<td style="text-align: center;">1.316</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="tight">
+<p><strong>Single sliding treatment</strong> (Table 11), <span class="math inline">\(\gamma=4\)</span>, by horizon <span class="math inline">\(\tau\)</span></p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th style="text-align: center;">2</th>
+<th style="text-align: center;">3</th>
+<th style="text-align: center;">4</th>
+<th style="text-align: center;">5</th>
+<th style="text-align: center;">6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MSMs</td>
+<td style="text-align: center;">2.51</td>
+<td style="text-align: center;">2.64</td>
+<td style="text-align: center;">2.62</td>
+<td style="text-align: center;">2.54</td>
+<td style="text-align: center;">2.41</td>
+</tr>
+<tr class="even">
+<td>RMSNs</td>
+<td style="text-align: center;"><strong>0.94</strong></td>
+<td style="text-align: center;"><strong>1.06</strong></td>
+<td style="text-align: center;"><strong>1.21</strong></td>
+<td style="text-align: center;">1.39</td>
+<td style="text-align: center;">1.58</td>
+</tr>
+<tr class="odd">
+<td>CRN</td>
+<td style="text-align: center;">1.11</td>
+<td style="text-align: center;">1.34</td>
+<td style="text-align: center;">1.55</td>
+<td style="text-align: center;">1.72</td>
+<td style="text-align: center;">1.83</td>
+</tr>
+<tr class="even">
+<td>G-Net</td>
+<td style="text-align: center;">1.18</td>
+<td style="text-align: center;">1.47</td>
+<td style="text-align: center;">1.64</td>
+<td style="text-align: center;">1.76</td>
+<td style="text-align: center;">1.86</td>
+</tr>
+<tr class="odd">
+<td>CT (<span class="math inline">\(\alpha=0\)</span>)</td>
+<td style="text-align: center;">1.00</td>
+<td style="text-align: center;">1.13</td>
+<td style="text-align: center;"><strong>1.21</strong></td>
+<td style="text-align: center;">1.28</td>
+<td style="text-align: center;">1.32</td>
+</tr>
+<tr class="even">
+<td><span class="ours">CT</span></td>
+<td style="text-align: center;">1.01</td>
+<td style="text-align: center;">1.12</td>
+<td style="text-align: center;"><strong>1.21</strong></td>
+<td style="text-align: center;"><strong>1.26</strong></td>
+<td style="text-align: center;"><strong>1.29</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="callout-pink">
+<p>Two things the main tables hide: at one step the CDC loss gives <strong>no gain</strong> (CT (<span class="math inline">\(\alpha=0\)</span>) is best at <span class="math inline">\(\gamma=1,3,4\)</span>), and in the single-sliding setting at <span class="math inline">\(\gamma=4\)</span>, <strong>RMSNs beat CT for</strong> <span class="math inline">\(\tau\le3\)</span>. CT wins at the longest horizons, where CRN degrades sharply</p>
+</div>
+</section>
+<section id="j-random-trajectories-at-every-horizon-table-10" class="slide level2">
+<h2>J · Random Trajectories at Every Horizon (Table 10)</h2>
+<div class="two-col">
+<div class="tight">
+<p><strong>No confounding</strong>, <span class="math inline">\(\gamma=0\)</span></p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\tau\)</span></th>
+<th style="text-align: center;">2</th>
+<th style="text-align: center;">3</th>
+<th style="text-align: center;">4</th>
+<th style="text-align: center;">5</th>
+<th style="text-align: center;">6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MSMs</td>
+<td style="text-align: center;">1.04</td>
+<td style="text-align: center;">1.00</td>
+<td style="text-align: center;">0.90</td>
+<td style="text-align: center;">0.80</td>
+<td style="text-align: center;">0.71</td>
+</tr>
+<tr class="even">
+<td>RMSNs</td>
+<td style="text-align: center;">1.01</td>
+<td style="text-align: center;">0.96</td>
+<td style="text-align: center;">0.89</td>
+<td style="text-align: center;">0.81</td>
+<td style="text-align: center;">0.73</td>
+</tr>
+<tr class="odd">
+<td>CRN</td>
+<td style="text-align: center;">0.77</td>
+<td style="text-align: center;">0.78</td>
+<td style="text-align: center;">0.74</td>
+<td style="text-align: center;">0.68</td>
+<td style="text-align: center;">0.62</td>
+</tr>
+<tr class="even">
+<td>G-Net</td>
+<td style="text-align: center;">0.94</td>
+<td style="text-align: center;">1.01</td>
+<td style="text-align: center;">0.97</td>
+<td style="text-align: center;">0.88</td>
+<td style="text-align: center;">0.79</td>
+</tr>
+<tr class="odd">
+<td>CT (<span class="math inline">\(\alpha=0\)</span>)</td>
+<td style="text-align: center;">0.76</td>
+<td style="text-align: center;">0.76</td>
+<td style="text-align: center;">0.72</td>
+<td style="text-align: center;"><strong>0.66</strong></td>
+<td style="text-align: center;"><strong>0.59</strong></td>
+</tr>
+<tr class="even">
+<td><span class="ours">CT</span></td>
+<td style="text-align: center;"><strong>0.75</strong></td>
+<td style="text-align: center;"><strong>0.75</strong></td>
+<td style="text-align: center;"><strong>0.71</strong></td>
+<td style="text-align: center;"><strong>0.66</strong></td>
+<td style="text-align: center;"><strong>0.59</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="tight">
+<p><strong>Strong confounding</strong>, <span class="math inline">\(\gamma=4\)</span></p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\tau\)</span></th>
+<th style="text-align: center;">2</th>
+<th style="text-align: center;">3</th>
+<th style="text-align: center;">4</th>
+<th style="text-align: center;">5</th>
+<th style="text-align: center;">6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MSMs</td>
+<td style="text-align: center;">1.85</td>
+<td style="text-align: center;">1.51</td>
+<td style="text-align: center;">1.25</td>
+<td style="text-align: center;">1.08</td>
+<td style="text-align: center;">0.99</td>
+</tr>
+<tr class="even">
+<td>RMSNs</td>
+<td style="text-align: center;">1.09</td>
+<td style="text-align: center;">1.17</td>
+<td style="text-align: center;">1.15</td>
+<td style="text-align: center;">1.09</td>
+<td style="text-align: center;">1.01</td>
+</tr>
+<tr class="odd">
+<td>CRN</td>
+<td style="text-align: center;">1.12</td>
+<td style="text-align: center;">1.23</td>
+<td style="text-align: center;">1.23</td>
+<td style="text-align: center;">1.17</td>
+<td style="text-align: center;">1.10</td>
+</tr>
+<tr class="even">
+<td>G-Net</td>
+<td style="text-align: center;">1.20</td>
+<td style="text-align: center;">1.35</td>
+<td style="text-align: center;">1.33</td>
+<td style="text-align: center;">1.26</td>
+<td style="text-align: center;">1.18</td>
+</tr>
+<tr class="odd">
+<td>CT (<span class="math inline">\(\alpha=0\)</span>)</td>
+<td style="text-align: center;">1.09</td>
+<td style="text-align: center;">1.16</td>
+<td style="text-align: center;">1.14</td>
+<td style="text-align: center;">1.08</td>
+<td style="text-align: center;">1.00</td>
+</tr>
+<tr class="even">
+<td><span class="ours">CT</span></td>
+<td style="text-align: center;"><strong>1.06</strong></td>
+<td style="text-align: center;"><strong>1.12</strong></td>
+<td style="text-align: center;"><strong>1.07</strong></td>
+<td style="text-align: center;"><strong>1.01</strong></td>
+<td style="text-align: center;"><strong>0.93</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="two-col">
+<div class="callout callout-none no-icon callout-style-simple">
+<div class="callout-body">
+<div class="callout-content">
+<p>Without confounding, CDC changes nothing (CT ≈ CT (<span class="math inline">\(\alpha=0\)</span>)): balancing has nothing to fix. Under strong confounding it helps at <strong>every</strong> horizon</p>
+</div>
+</div>
+</div>
+<div class="callout-pink">
+<p>Errors <em>fall</em> with <span class="math inline">\(\tau\)</span> here: treatment shrinks tumors, and small volumes are easier to predict. Standard deviations at <span class="math inline">\(\gamma=4\)</span> are large (≈ 0.25–0.4)</p>
+</div>
+</div>
+</section>
+<section id="k-the-semi-synthetic-simulator-appendix-k" class="slide level2">
+<h2>K · The Semi-Synthetic Simulator (Appendix K)</h2>
+<div class="two-col" style="font-size:0.72em">
+<div>
+<p><strong>1. Untreated outcomes</strong> for 1,000 MIMIC-III patients (Eq. 70)</p>
+<p><span class="math display">\[\mathbf{Z}^j_t=\underbrace{\alpha^j_S\,\text{B-spline}(t)+\alpha^j_g\,g^j(t)}_{\text{endogenous}}+\underbrace{\alpha^j_f\,f^j_Z(\mathbf{X}_t)}_{\text{exogenous}}+\varepsilon_t\]</span></p>
+<p>B-spline: one of three trends (rapid decline, mild decline, stable); <span class="math inline">\(g^j\)</span>: per-patient Gaussian process (Matérn); <span class="math inline">\(f^j_Z\)</span>: random function of a few real vitals (random Fourier features); <span class="math inline">\(\varepsilon_t\sim N(0,0.005^2)\)</span></p>
+<p><strong>2. Confounded treatments</strong> (Eqs. 71–72)</p>
+<p><span class="math display">\[p_{\mathbf{A}^l_t}=\sigma\big(\gamma^l_A\,\overline{A}_{T_l}(\overline{\mathbf{Y}}_{t-1})+\gamma^l_X\,f^l_Y(\mathbf{X}_t)+b_l\big),\quad \mathbf{A}^l_t\sim\operatorname{Bernoulli}(p_{\mathbf{A}^l_t})\]</span></p>
+<p>driven by recent outcomes and current vitals</p>
+</div>
+<div>
+<p><strong>3. Lasting treatment effects</strong> (Eqs. 73–74, as printed)</p>
+<p><span class="math display">\[E^j(t)=\sum_{i=t-w^l}^{t}\frac{\min_{l}\mathbf{1}_{[\mathbf{A}^l_i=1]}\,p_{\mathbf{A}^l_i}\,\beta_{lj}}{(w^l-i)^2}\]</span></p>
+<p><span class="math display">\[\mathbf{Y}^j_t=\mathbf{Z}^j_t+E^j(t)\]</span></p>
+<p>Effects last a window <span class="math inline">\(w^l\)</span>, decay with the inverse square of time, are scaled by the treatment probability, and combine by taking the minimum. <span class="math inline">\(\beta_{lj}\)</span> is either a constant or 0, so the dependencies are <strong>sparse</strong></p>
+<p><strong>Evaluation:</strong> <span class="math inline">\(d_a=3\)</span>, <span class="math inline">\(d_y=2\)</span>; one step: all <span class="math inline">\(2^3=8\)</span> counterfactuals; multi-step (<span class="math inline">\(\tau_{\max}=10\)</span>): 10 random plans per patient and time step. Tuned on 200 validation patients; RMSE on standardized outcomes; 5 seeds with the GP draws held fixed</p>
+</div>
+</div>
+</section>
+<section id="l-real-world-protocol-appendix-l" class="slide level2">
+<h2>L · Real-World Protocol (Appendix L)</h2>
+<div class="two-col">
+<div class="compact">
+<p><strong>Data.</strong> MIMIC-Extract, hourly; forward/backward filling of gaps; continuous features standardized. <span class="math inline">\(d_x=25\)</span> vitals, <span class="math inline">\(d_v=44\)</span> static features after one-hot encoding, <span class="math inline">\(d_a=2\)</span> (vasopressors, mechanical ventilation), <span class="math inline">\(d_y=1\)</span> (diastolic blood pressure). The paper notes both treatments can push blood pressure <strong>up or down</strong></p>
+<p><strong>Cohort.</strong> 5,000 patients with ICU stays ≥ 30 h, cut at 60 h; 70/15/15 split; tuned on the 750 validation patients; 5 random sub-samples</p>
+</div>
+<div class="compact">
+<p><strong>Rolling-origin evaluation</strong> (<span class="math inline">\(\tau_{\max}=5\)</span>)</p>
+<ul>
+<li>One step: every test trajectory</li>
+<li><span class="math inline">\(\tau\ge2\)</span>: take every sub-trajectory of length ≥ <span class="math inline">\(\tau_{\max}+1\)</span>, move the prediction origin along it, hide the vitals after the origin, and predict with masking so the model can’t look ahead</li>
+<li>Only the <span class="math inline">\(\tau\)</span>-step-ahead error is reported, unscaled back to blood-pressure units</li>
+</ul>
+<div class="callout-pink">
+<p>Every patient’s <em>actual</em> treatments are fed in, so this is still a test of <strong>factual</strong> forecasting</p>
+</div>
+</div>
+</div>
+</section>
+<section id="m-model-size-table-13" class="slide level2">
+<h2>M · Model Size (Table 13)</h2>
+<div class="tight">
+<p>Trainable parameters after tuning (summed over sub-models for MSMs, RMSNs, CRN)</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th style="text-align: center;">TG <span class="math inline">\(\gamma=0\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(\gamma=1\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(\gamma=2\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(\gamma=3\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(\gamma=4\)</span></th>
+<th style="text-align: center;">Semi-synthetic</th>
+<th style="text-align: center;">Real world</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MSMs</td>
+<td style="text-align: center;">&lt; 100</td>
+<td style="text-align: center;">&lt; 100</td>
+<td style="text-align: center;">&lt; 100</td>
+<td style="text-align: center;">&lt; 100</td>
+<td style="text-align: center;">&lt; 100</td>
+<td style="text-align: center;">3K</td>
+<td style="text-align: center;">1K</td>
+</tr>
+<tr class="even">
+<td>RMSNs</td>
+<td style="text-align: center;">20K</td>
+<td style="text-align: center;">4K</td>
+<td style="text-align: center;">23K</td>
+<td style="text-align: center;">21K</td>
+<td style="text-align: center;">22K</td>
+<td style="text-align: center;">477K</td>
+<td style="text-align: center;">947K</td>
+</tr>
+<tr class="odd">
+<td>CRN</td>
+<td style="text-align: center;">4K</td>
+<td style="text-align: center;">6K</td>
+<td style="text-align: center;">8K</td>
+<td style="text-align: center;">7K</td>
+<td style="text-align: center;">8K</td>
+<td style="text-align: center;">165K</td>
+<td style="text-align: center;">219K</td>
+</tr>
+<tr class="even">
+<td>G-Net</td>
+<td style="text-align: center;">3K</td>
+<td style="text-align: center;">2K</td>
+<td style="text-align: center;">3K</td>
+<td style="text-align: center;">4K</td>
+<td style="text-align: center;">3K</td>
+<td style="text-align: center;">151K</td>
+<td style="text-align: center;">310K</td>
+</tr>
+<tr class="odd">
+<td><span class="ours">CT</span></td>
+<td style="text-align: center;">11K</td>
+<td style="text-align: center;">11K</td>
+<td style="text-align: center;">10K</td>
+<td style="text-align: center;">10K</td>
+<td style="text-align: center;">10K</td>
+<td style="text-align: center;"><strong>45K</strong></td>
+<td style="text-align: center;"><strong>69K</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="two-col">
+<div class="callout callout-none no-icon callout-style-simple">
+<div class="callout-body">
+<div class="callout-content">
+<p>On the small tumor simulator CT is mid-sized (10–11K). On the MIMIC-III data it is the <strong>smallest neural model</strong> by a factor of 3–14, so its gains there don’t come from extra capacity</p>
+</div>
+</div>
+</div>
+<div class="callout-pink">
+<p>Sizes come from separate tuning per model, so they reflect what each search preferred, not a controlled comparison at equal size</p>
+</div>
+</div>
+</section>
+<section id="n-learned-representations-fig.-5" class="slide level2">
+<h2>N · Learned Representations (Fig. 5)</h2>
+<div class="two-col">
+<div>
+<div class="paperfig">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a href="https://arxiv.org/html/2204.07258v2/tsne-treatments.svg" class="lightbox" data-gallery="appendix"><img data-src="https://arxiv.org/html/2204.07258v2/tsne-treatments.svg" class="quarto-figure quarto-figure-center" style="width:62.0%"></a></p>
+</figure>
+</div>
+</div>
+<div class="figsrc">
+<ol type="a">
+<li><span class="math inline">\(\mathbf{\Phi}_t\)</span> marked by <strong>current treatment</strong></li>
+</ol>
+</div>
+</div>
+<div>
+<div class="paperfig">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a href="https://arxiv.org/html/2204.07258v2/tsne-outcome.png" class="lightbox" data-gallery="appendix"><img data-src="https://arxiv.org/html/2204.07258v2/tsne-outcome.png" class="quarto-figure quarto-figure-center" style="width:62.0%"></a></p>
+</figure>
+</div>
+</div>
+<div class="figsrc">
+<ol start="2" type="a">
+<li>the same points coloured by <strong>next outcome</strong> (log scale)</li>
+</ol>
+</div>
+</div>
+</div>
+<div style="font-size:0.68em">
+<div class="callout callout-none no-icon callout-style-simple">
+<div class="callout-body">
+<div class="callout-content">
+<p>100 tumor-simulator validation patients (<span class="math inline">\(\gamma=4\)</span>) × 60 steps = 6,000 points. <strong>Goal:</strong> treatments mixed in (a), outcome varying smoothly in (b). Where the outcome is large (yellow in b), treatments separate in (a): almost no large-tumor patient goes untreated, so there is <strong>no overlap</strong> to balance with</p>
+</div>
+</div>
+</div>
+</div>
 <!-- ------------------------------------------------------------------------
 
 ## Further Reading
@@ -1447,7 +2581,7 @@ Robins & Hernán (2009). *Estimation of the Causal Effects of Time-Varying Expos
 Tzeng et al. (2015). *Simultaneous Deep Transfer Across Domains and Tasks.* ICCV -->
 
 
-</section>
+</section></section>
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <p><img src="../../photos/Piyush.png" class="slide-logo"></p>
