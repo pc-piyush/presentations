@@ -51,17 +51,16 @@ format:
 ::: card
 **Variables aren't given**
 
-- Causal inference assumes well-defined variables; real inputs are pixels, waveforms, EHR codes. 
+- Causal inference assumes well-defined variables; real inputs are pixels, waveforms, EHR codes.
 
 - **CRL** = learning representations that behave like causal variables
 :::
 ::::::
 
 ::: callout
-
 - The CRL paper's ladder (Table I): statistical models are easy to learn but can't answer "what if"
 
-- SCMs answer interventions and counterfactuals but are hard to learn 
+- SCMs answer interventions and counterfactuals but are hard to learn
 
 **The goal: get the top rows' capabilities with the bottom row's learnability**
 :::
@@ -86,12 +85,12 @@ The key difference: CT **does not learn causal variables**. $\mathbf{X}$, $\math
 
 ------------------------------------------------------------------------
 
-## Where CT Sits on the CRL Ladder
+## Where CT Sits on the CRL Ladder {.smaller}
 
 The hierarchy from the CRL paper (Table I), with today's model added
 
 | Model | Predict i.i.d. | Predict under intervention | Counterfactuals | Physical insight | Learn from data |
-|---------------|:----------:|:----------:|:----------:|:----------:|:----------:|
+|------------|:----------:|:----------:|:----------:|:----------:|:----------:|
 | **Mechanistic / physical** | [yes]{.good} | [yes]{.good} | [yes]{.good} | [yes]{.good} | [?]{.unk} |
 | **Structural causal model** | [yes]{.good} | [yes]{.good} | [yes]{.good} | [?]{.unk} | [?]{.unk} |
 | **Causal graphical model** | [yes]{.good} | [yes]{.good} | [no]{.bad} | [?]{.unk} | [?]{.unk} |
@@ -160,7 +159,7 @@ State of the art in 2022 (RMSNs, CRN, G-Net) handles confounding, but every one 
 
 ------------------------------------------------------------------------
 
-## Time-Varying Confounding
+## Time-Varying Confounding {.smaller}
 
 ```{=html}
 <div class="diagram">
@@ -290,7 +289,7 @@ $\mathbf{A}_t \perp\!\!\!\perp \mathbf{Y}_{t+1}[\mathbf{a}_t] \mid \overline{\ma
 ## Where CT Sits
 
 | Method | Backbone | Handles time-varying confounding via | Training |
-|-----------------|-----------------|-----------------------|-----------------|
+|-----------------|-----------------|---------------------|-----------------|
 | **MSMs** (Robins et al., 2000) | linear / logistic | inverse probability of treatment weighting (IPTW) | 2 logistic regressions + linear regression |
 | **RMSNs** (Lim et al., 2018) | LSTM encoder–decoder | IPTW from two propensity networks | multi-stage |
 | **CRN** (Bica et al., 2020) | LSTM encoder–decoder | adversarial balancing via **gradient reversal** | 2-stage |
@@ -412,7 +411,7 @@ In the ablation, swapping in absolute PE is the **single most damaging change** 
 
 ------------------------------------------------------------------------
 
-## Balanced Representation and Two Heads
+## Balanced Representation and Two Heads {.smaller}
 
 The last block's three streams are **average-pooled** into one representation per time step:
 
@@ -616,7 +615,7 @@ Only **factual** outcomes evaluable
 
 ------------------------------------------------------------------------
 
-## Results: Fully Synthetic (Tumor Growth)
+## Results: Fully Synthetic (Tumor Growth) {.smaller}
 
 ::::::: two-col
 ::::: {}
@@ -703,13 +702,13 @@ True counterfactuals are unknown here, so this measures **factual** prediction. 
 
 ------------------------------------------------------------------------
 
-## Ablation Study
+## Ablation Study {.smaller}
 
 Δ normalized RMSE vs. full CT (tumor simulator; Table 3): [+]{.bad} worse, [−]{.good} better
 
 ::: tight
 |   | Variant | $\tau=1,\gamma=1$ | $\tau=1,\gamma=4$ | $\tau=6,\gamma=1$ | $\tau=6,\gamma=4$ |
-|-----------|-------------------|:---------:|:---------:|:---------:|:---------:|
+|------------|-------------|:----------:|:----------:|:----------:|:----------:|
 |  | [CT (proposed), absolute RMSE]{.ours} | 0.80 | 1.32 | 0.63 | 0.93 |
 | **a** | non-trainable relative PE | ±0.00 | [−0.02]{.good} | [+0.01]{.bad} | [−0.03]{.good} |
 |  | absolute PE | [+0.04]{.bad} | [+0.16]{.bad} | [+0.15]{.bad} | [+1.00]{.bad} |
@@ -873,6 +872,622 @@ Would a CT-style model trained on multi-site data (e.g., PCORnet / OMOP) give st
 
 ::: callout-pink
 **4.** CT beats LSTM baselines, most clearly at long horizons and high confounding. The evidence for *counterfactual* correctness is still synthetic, and everything rests on no unobserved confounding
+:::
+
+# Appendix {background-color="#08080F"}
+
+------------------------------------------------------------------------
+
+## Appendix Overview {.smaller}
+
+Backup slides following the paper's appendices (A–O)
+
+::: tight
+|   | Appendix | What it adds | Slide |
+|------------|------------------|--------------------------------|:----------:|
+| **A** | Assumptions for causal identification | The paper's causal diagram (Fig. 3) and the G-computation formula | 31 |
+| **B** | Methods for counterfactuals over time | Full method landscape (Table 5) and why some methods were excluded | 32 |
+| **C** | Details of the transformer block | All self-, cross-attention and pooling equations (Eqs. 25–39) | 33 |
+| **D** | Absolute positional encoding | Sinusoidal PE (Eqs. 40–42) vs. CT's relative PE | 34 |
+| **E** | Adversarial training | Algorithm 1: the iterative update loop with EMA | 35 |
+| **F** | Proof of the theorem | Lemma F.1 and the reversed-KL derivation (Eqs. 43–53) | 36 |
+| **G** | Baseline methods | Stabilized IPTW weights, CRN's loss, G-Net's Monte Carlo step | 37 |
+| **H** | Hyperparameter tuning | Search ranges and the $\alpha$ / $\lambda$ warm-up schedule | 38 |
+| **I** | Encoder–decoder CT (EDCT) | The single-subnetwork ablation model (Fig. 4) | 39 |
+| **J** | Fully synthetic experiments | Simulator equations, all of Fig. 2, Tables 9–11 | 40–43 |
+| **K** | Semi-synthetic experiments | The MIMIC-III-based simulator (Eqs. 70–74) | 44 |
+| **L** | Real-world experiments | Rolling-origin evaluation protocol | 45 |
+| **M** | Runtime and model size | Parameter counts (Table 13) | 46 |
+| **N** | Learned representations | Both t-SNE panels (Fig. 5) | 47 |
+| **O** | Subnetwork importance | Covered in the main talk (slide 25) | 25 |
+:::
+
+------------------------------------------------------------------------
+
+## A · Causal Diagram and G-Computation
+
+::::::: two-col
+::::: {}
+::: paperfig
+![](https://arxiv.org/html/2204.07258v2/causal_diagram.svg){.lightbox group="appendix" fig-align="center" width="100%"}
+:::
+
+::: figsrc
+Fig. 3: data-generating mechanism. $\mathbf{U}_t$ is unobserved noise that affects covariates and outcomes but **not** treatments. Static covariates omitted
+:::
+:::::
+
+::: compact
+**Why** $\mathbf{U}_t$ matters: noise may hit covariates and outcomes, but never the treatment decision. That is what makes **sequential ignorability** plausible in this diagram
+
+**Corollary A.4 (G-computation).** Under consistency, overlap and ignorability, the target equals an observable quantity:
+:::
+:::::::
+
+::: {.eq style="font-size:0.78em"}
+$$\begin{aligned}\mathbb{E}\big(\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}_{t:t+\tau-1}]\mid\overline{\mathbf{H}}_t\big)=\int &\;\mathbb{E}\big(\mathbf{Y}_{t+\tau}\mid\overline{\mathbf{H}}_t,\overline{\mathbf{x}}_{t+1:t+\tau-1},\overline{\mathbf{y}}_{t+1:t+\tau-1},\overline{\mathbf{a}}_{t:t+\tau-1}\big)\\ &\times\prod_{j=t+1}^{t+\tau-1}\mathbb{P}\big(\mathbf{x}_j,\mathbf{y}_j\mid\overline{\mathbf{H}}_t,\overline{\mathbf{x}}_{t+1:j-1},\overline{\mathbf{y}}_{t+1:j-1},\overline{\mathbf{a}}_{t:j-1}\big)\,d\overline{\mathbf{x}}_{t+1:t+\tau-1}\,d\overline{\mathbf{y}}_{t+1:t+\tau-1}\end{aligned}$$
+:::
+
+::: {.callout style="font-size:0.68em"}
+Simulate the intermediate covariates and outcomes step by step **under the plan**, then average the final outcome over them. G-Net does this literally with Monte Carlo sampling; CT avoids it with balanced representations
+:::
+
+------------------------------------------------------------------------
+
+## B · The Wider Method Landscape (Table 5)
+
+::: tight
+| Method | Assumptions | Model (backbone) | Time | Treatments | Framework |
+|------------|------------|------------|:----------:|:----------:|------------|
+| HITR (Xu et al., 2016) | DGM [✗]{.bad} | NP (GP) | Disc & Cont | Seq, Cat | G-computation |
+| CGP (Schulam & Saria, 2017) | C, SO, SI, CSI [✗]{.bad} | NP (GP) | Cont | Seq, Cat | G-computation |
+| MOGP (Soleimani et al., 2017) | DGM [✗]{.bad} | SP (GP) | Disc & Cont | Seq, Cont | G-computation |
+| SyncTwin (Qian et al., 2021) | DGM [✗]{.bad} | SP (GRU-D, LSTM) | Disc | Single-time, Bin | Synthetic control |
+| DCRN (Berrevoets et al., 2021) | C, SO, Cov [✗]{.bad} | P (3 LSTMs) | Disc | Seq, Bin | Disentangled repr. |
+| **MSMs** | C, SO, SI [✓]{.good} | P (logistic & linear) | Disc | Seq, Cat | IPTW-weighted loss |
+| **RMSNs** | C, SO, SI [✓]{.good} | P (LSTM) | Disc | Seq, Cat | IPTW-weighted loss |
+| **CRN** | C, SO, SI [✓]{.good} | P (LSTM) | Disc | Seq, Cat | BR (gradient reversal) |
+| **G-Net** | C, SO, SI [✓]{.good} | P (LSTM) | Disc | Seq, Cat | G-computation |
+| [**Causal Transformer**]{.ours} | C, SO, SI | P (3 transformers) | Disc | Seq, Cat | BR (CDC) |
+:::
+
+::::: {.two-col style="font-size:0.6em"}
+::: {}
+C = consistency, SO = sequential overlap, SI = sequential ignorability, Cov = ignorability given *current* covariates only, CSI = continuous-time SI, DGM = assumes a data-generating model; P / SP / NP = (semi-/non-)parametric; BR = balanced representations
+:::
+
+::: {}
+**Why excluded:** GP methods can't use static covariates or multiple outcomes and don't scale; SyncTwin handles one binary treatment at one time; DCRN needs a *stronger* ignorability. **RL** methods assume Markov states, but here the history grows with time
+:::
+:::::
+
+------------------------------------------------------------------------
+
+## C · Inside One Multi-Input Block (Eqs. 25–39)
+
+:::::: two-col
+::: compact
+Shown for the **treatment** stream; covariates and outcomes are symmetric
+
+**1. Self-attention** (Eq. 25) $$\tilde{\mathrm{A}}=\operatorname{LN}\big(\operatorname{MHA}(Q(\mathrm{A}),K(\mathrm{A}),V(\mathrm{A}))+\mathrm{A}\big)$$
+
+**2. Cross-attention to the other two** (Eqs. 28–29) $$\tilde{\mathrm{A}}_{\mathrm{X}}=\operatorname{LN}\big(\operatorname{MHA}(Q(\tilde{\mathrm{A}}),K(\mathrm{X}),V(\mathrm{X}))+\tilde{\mathrm{A}}\big)$$ and likewise $\tilde{\mathrm{A}}_{\mathrm{Y}}$ with keys/values from $\mathrm{Y}$
+
+**3. Pool with static covariates** (Eq. 34) $$\tilde{\tilde{\mathrm{A}}}=\tilde{\mathrm{A}}_{\mathrm{X}}+\tilde{\mathrm{A}}_{\mathrm{Y}}+\mathbf{1}\tilde{\mathbf{V}}^{\top}$$
+
+**4. Feed-forward** (Eq. 37) $$\mathrm{A}^{b}=\operatorname{LN}\big(\operatorname{FF}(\tilde{\tilde{\mathrm{A}}})+\tilde{\tilde{\mathrm{A}}}\big)$$
+:::
+
+:::: {}
+```{=html}
+<div class="diagram">
+<svg viewBox="0 0 560 365" xmlns="http://www.w3.org/2000/svg" font-family="Public Sans, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="blk-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4B4963"/></marker>
+  </defs>
+  <!-- column A -->
+  <rect x="40" y="8" width="120" height="30" rx="6" fill="#4F46E5"/><text x="100" y="29" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">A (treatments)</text>
+  <rect x="30" y="70" width="140" height="30" rx="6" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2"/><text x="100" y="90" text-anchor="middle" font-size="14">self-attn + LN</text>
+  <rect x="30" y="130" width="64" height="40" rx="6" fill="#C4B5FD"/><text x="62" y="155" text-anchor="middle" font-size="13">cross X</text>
+  <rect x="106" y="130" width="64" height="40" rx="6" fill="#FBBF24"/><text x="138" y="155" text-anchor="middle" font-size="13">cross Y</text>
+  <rect x="30" y="200" width="140" height="30" rx="6" fill="#FFFFFF" stroke="#8a8798"/><text x="100" y="220" text-anchor="middle" font-size="14">sum + Ṽ</text>
+  <rect x="30" y="260" width="140" height="30" rx="6" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2"/><text x="100" y="280" text-anchor="middle" font-size="14">FF + LN</text>
+  <rect x="40" y="322" width="120" height="30" rx="6" fill="#4F46E5"/><text x="100" y="343" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">A<tspan font-size="11" dy="-6">b</tspan></text>
+  <!-- column X -->
+  <rect x="220" y="8" width="120" height="30" rx="6" fill="#C4B5FD"/><text x="280" y="29" text-anchor="middle" font-size="15" font-weight="700">X (covariates)</text>
+  <rect x="210" y="70" width="140" height="30" rx="6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/><text x="280" y="90" text-anchor="middle" font-size="14">self-attn + LN</text>
+  <rect x="210" y="130" width="64" height="40" rx="6" fill="#4F46E5"/><text x="242" y="155" text-anchor="middle" font-size="13" fill="#FFFFFF">cross A</text>
+  <rect x="286" y="130" width="64" height="40" rx="6" fill="#FBBF24"/><text x="318" y="155" text-anchor="middle" font-size="13">cross Y</text>
+  <rect x="210" y="200" width="140" height="30" rx="6" fill="#FFFFFF" stroke="#8a8798"/><text x="280" y="220" text-anchor="middle" font-size="14">sum + Ṽ</text>
+  <rect x="210" y="260" width="140" height="30" rx="6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/><text x="280" y="280" text-anchor="middle" font-size="14">FF + LN</text>
+  <rect x="220" y="322" width="120" height="30" rx="6" fill="#C4B5FD"/><text x="280" y="343" text-anchor="middle" font-size="15" font-weight="700">X<tspan font-size="11" dy="-6">b</tspan></text>
+  <!-- column Y -->
+  <rect x="400" y="8" width="120" height="30" rx="6" fill="#FBBF24"/><text x="460" y="29" text-anchor="middle" font-size="15" font-weight="700">Y (outcomes)</text>
+  <rect x="390" y="70" width="140" height="30" rx="6" fill="#FFFFFF" stroke="#B7791F" stroke-width="2"/><text x="460" y="90" text-anchor="middle" font-size="14">self-attn + LN</text>
+  <rect x="390" y="130" width="64" height="40" rx="6" fill="#C4B5FD"/><text x="422" y="155" text-anchor="middle" font-size="13">cross X</text>
+  <rect x="466" y="130" width="64" height="40" rx="6" fill="#4F46E5"/><text x="498" y="155" text-anchor="middle" font-size="13" fill="#FFFFFF">cross A</text>
+  <rect x="390" y="200" width="140" height="30" rx="6" fill="#FFFFFF" stroke="#8a8798"/><text x="460" y="220" text-anchor="middle" font-size="14">sum + Ṽ</text>
+  <rect x="390" y="260" width="140" height="30" rx="6" fill="#FFFFFF" stroke="#B7791F" stroke-width="2"/><text x="460" y="280" text-anchor="middle" font-size="14">FF + LN</text>
+  <rect x="400" y="322" width="120" height="30" rx="6" fill="#FBBF24"/><text x="460" y="343" text-anchor="middle" font-size="15" font-weight="700">Y<tspan font-size="11" dy="-6">b</tspan></text>
+  <!-- arrows (same pattern per column) -->
+  <g stroke="#4B4963" stroke-width="1.8" fill="none" marker-end="url(#blk-arr)">
+    <line x1="100" y1="38" x2="100" y2="68"/><line x1="100" y1="100" x2="62" y2="128"/><line x1="100" y1="100" x2="138" y2="128"/><line x1="62" y1="170" x2="98" y2="198"/><line x1="138" y1="170" x2="102" y2="198"/><line x1="100" y1="230" x2="100" y2="258"/><line x1="100" y1="290" x2="100" y2="320"/>
+    <line x1="280" y1="38" x2="280" y2="68"/><line x1="280" y1="100" x2="242" y2="128"/><line x1="280" y1="100" x2="318" y2="128"/><line x1="242" y1="170" x2="278" y2="198"/><line x1="318" y1="170" x2="282" y2="198"/><line x1="280" y1="230" x2="280" y2="258"/><line x1="280" y1="290" x2="280" y2="320"/>
+    <line x1="460" y1="38" x2="460" y2="68"/><line x1="460" y1="100" x2="422" y2="128"/><line x1="460" y1="100" x2="498" y2="128"/><line x1="422" y1="170" x2="458" y2="198"/><line x1="498" y1="170" x2="462" y2="198"/><line x1="460" y1="230" x2="460" y2="258"/><line x1="460" y1="290" x2="460" y2="320"/>
+  </g>
+</svg>
+</div>
+<div class="figsrc">One block, drawn from Eqs. 25–39. A cross box's colour shows which stream supplies its keys and values</div>
+```
+
+::: callout-pink
+The treatment tensors are **left-shifted**: at step $t$ the block sees $\mathbf{A}_{t-1}$, never the treatment it must stay blind to
+:::
+::::
+::::::
+
+------------------------------------------------------------------------
+
+## D · Absolute vs. Relative Positional Encoding
+
+:::::: {.two-col style="font-size:0.76em"}
+::: {}
+**Original transformer** (Vaswani et al., 2017): add a fixed vector per absolute step, once, before block 1 (Eq. 40)
+
+$$\hat{\mathbf{h}}_t^0=\mathbf{h}_t^0+\operatorname{PE}(t)$$
+
+with sinusoids of different frequencies (Eqs. 41–42)
+
+$$\big(\operatorname{PE}(t)\big)_{2j}=\sin\frac{t}{10000^{2j/d_h}},\qquad \big(\operatorname{PE}(t)\big)_{2j+1}=\cos\frac{t}{10000^{2j/d_h}}$$
+
+Neighbouring steps get similar codes, and a time shift is a linear transformation of the code
+:::
+
+:::: {}
+**Why CT doesn't use it**
+
+- A *trainable* absolute PE needs $T\times d_h$ parameters, with $T$ the longest training sequence, so it **can't generalize to longer sequences**
+- CT's clipped relative PE needs $(l_{\max}+1)\times d_{qkv}$ and treats everything beyond $l_{\max}$ as "distant past"
+- The **non-trainable relative PE** in the ablation reuses these same sin/cos formulas for the offsets
+
+::: tight
+| Ablation at $\tau=6,\gamma=4$ |     Δ RMSE     |
+|-------------------------------|:--------------:|
+| non-trainable relative PE     | [−0.03]{.good} |
+| absolute PE                   | [+1.00]{.bad}  |
+:::
+::::
+::::::
+
+------------------------------------------------------------------------
+
+## E · The Training Loop (Algorithm 1)
+
+::::: two-col
+::: card
+**For** $i=1,\dots,n_{\text{iter}}$:
+
+1.  **Outcome head:** $\theta_Y\leftarrow\theta_Y-\eta\,\nabla_{\theta_Y}L_{G_Y}(\theta_Y,\theta_R)$
+2.  **Representation:** $\theta_R\leftarrow\theta_R-\eta\,\nabla_{\theta_R}\big[L_{G_Y}(\theta_Y,\theta_R)+\alpha\,L_{\text{conf}}(\theta_{A,\text{EMA}},\theta_R)\big]$
+3.  **Smooth:** $\theta_{Y,\text{EMA}}\leftarrow\beta\,\theta_{Y,\text{EMA}}+(1-\beta)\,\theta_Y$, and the same for $\theta_{R,\text{EMA}}$
+4.  **Classifier:** $\theta_A\leftarrow\theta_A-\eta\,\nabla_{\theta_A}L_{G_A}(\theta_A,\theta_{R,\text{EMA}})$
+5.  **Smooth:** $\theta_{A,\text{EMA}}\leftarrow\beta\,\theta_{A,\text{EMA}}+(1-\beta)\,\theta_A$
+:::
+
+::: compact
+**What to notice**
+
+- One gradient step per player per iteration: an *alternating* game, not a joint minimum
+- Each player trains against the other's **smoothed** (EMA) parameters, which damps oscillation
+- Steps 1–2 use the same batch; the classifier then catches up on the updated, smoothed representation
+
+**Warm-up of** $\alpha$ (Appendix H, Eq. 58; the same schedule is used for CRN's $\lambda$):
+
+$$\alpha_e=\alpha\cdot\Big(\frac{2}{1+\exp(-10\,e/n_e)}-1\Big)$$
+
+$\alpha_e$ rises from 0 toward $\alpha=0.01$ over epochs $e=1,\dots,n_e$, so the model first learns to predict, then to balance
+:::
+:::::
+
+------------------------------------------------------------------------
+
+## F · Proof Sketch of Theorem 4.1 (Appendix F)
+
+:::::: {.two-col .compact}
+::: {}
+Write $\pi_j=\mathbb{P}(\mathbf{A}_t=a_j)$ (the paper calls this $\alpha_j$, not the CDC weight) and $x'=\Phi(\overline{\mathbf{H}}_t)$
+
+**Step 1, Lemma F.1.** For a fixed representation, the best classifier is Bayes' rule:
+
+$$G_A^{\ast j}(x')=\frac{\pi_j\,P^{\Phi}_j(x')}{\sum_{i}\pi_i\,P^{\Phi}_i(x')}$$
+
+(maximize the weighted log-likelihood pointwise with a Lagrange multiplier, as in CRN's Lemma 1)
+
+**Step 2.** Plug it into the representation's objective; using $P^{\Phi}=\sum_i\pi_iP^{\Phi}_i$:
+
+$$\sum_j\mathbb{E}_{x'\sim P^{\Phi}}\big[\log G_A^{\ast j}(x')\big]=-\sum_j\mathrm{KL}\Big(\textstyle\sum_i\pi_iP^{\Phi}_i\;\Big\|\;P^{\Phi}_j\Big)+\underbrace{\textstyle\sum_j\log\pi_j}_{C}$$
+:::
+
+:::: {}
+**Step 3.** So the representation solves
+
+$$\min_{\Phi}\;\sum_{j=1}^{d_a}\mathrm{KL}\Big(\textstyle\sum_i\pi_iP^{\Phi}_i\;\Big\|\;P^{\Phi}_j\Big)$$
+
+a **reversed** KL: the mixture is the *first* argument
+
+**Step 4.** KL $\ge 0$, with equality only for identical distributions. Every term is 0 exactly when each $P^{\Phi}_j$ equals the mixture, i.e. when $P^{\Phi}_1=\dots=P^{\Phi}_{d_a}$ (balanced). Any unbalanced $\Phi$ leaves some term positive, a contradiction
+
+::: callout
+Compare CRN's gradient reversal, which **maximizes** the classifier's loss and so has no built-in stopping point at "can't tell"
+:::
+::::
+::::::
+
+------------------------------------------------------------------------
+
+## G · How the Baselines Work (Appendix G)
+
+::::: {.two-col .compact}
+::: {}
+**MSMs.** Stabilized IPTW weights (Eq. 54):
+
+$$SW(t,\tau)=\frac{\prod_{n=t}^{t+\tau}f(\mathbf{A}_n\mid\overline{\mathbf{A}}_{n-1})}{\prod_{n=t}^{t+\tau}f(\mathbf{A}_n\mid\overline{\mathbf{H}}_n)}$$
+
+Both factors are logistic regressions on treatment counts, the last two covariates and outcomes, and static features. Weights are normalized and truncated at the 1st/99th percentiles; a separate linear outcome model per $\tau$
+
+**RMSNs.** The same weights from two LSTM **propensity networks** (numerator: treatments only; denominator: full history). Encoder trained with $SW(\cdot,1)$-weighted MSE, decoder with $SW(\cdot,\tau_{\max})$
+:::
+
+::: {}
+**CRN.** Single-layer LSTM encoder and decoder with the same $G_Y$ / $G_A$ heads as CT, trained with (Eq. 57)
+
+$$L=\big\|\mathbf{Y}_{t+1}-G_Y(\mathbf{\Phi}_t,\mathbf{A}_t)\big\|^2-\lambda\sum_{j}\mathbf{1}_{[\mathbf{A}_t=a_j]}\log G_A(\mathbf{\Phi}_t)$$
+
+through a gradient-reversal layer: $G_A$ minimizes the cross-entropy, $\mathbf{\Phi}_t$ maximizes it; $\lambda=1$
+
+**G-Net.** One LSTM predicts outcomes **and** next covariates; future covariates are sampled by adding residuals drawn from a 10% holdout set; the prediction is the mean of $M=50$ Monte Carlo rollouts (G-computation)
+:::
+:::::
+
+::: callout
+All baselines use PyTorch Lightning, Adam, teacher forcing and the same random search as CT, so differences come from the method, not the tuning budget
+:::
+
+------------------------------------------------------------------------
+
+## H · Hyperparameter Tuning (Tables 6–7)
+
+:::::: two-col
+::: tight
+**CT search ranges** (random search, 50 draws, chosen by **factual** validation RMSE; C = input size $\max\{d_a,d_y,d_x,d_v\}$)
+
+| Hyperparameter             | Tumor sim. | Semi-synth. |    Real    |
+|----------------------------|:----------:|:-----------:|:----------:|
+| Blocks $B$                 |     1      |    1, 2     |    1, 2    |
+| Learning rate $\eta$       | 10⁻²–10⁻⁴  |  10⁻²–10⁻⁴  | 10⁻²–10⁻⁴  |
+| Minibatch                  |   64–256   |   32, 64    |   32, 64   |
+| Heads $n_h$                |     2      |    2, 3     |    2, 3    |
+| Units $d_h$                |    1–4C    |   0.5–2C    |   0.5–2C   |
+| Repr. size $d_r$           |   0.5–4C   |   0.5–2C    |   0.5–2C   |
+| FC units $n_{\text{FC}}$   | 0.5–4$d_r$ | 0.5–2$d_r$  | 0.5–2$d_r$ |
+| Dropout $p$                |  0.1–0.5   |   0.1–0.5   |  0.1–0.5   |
+| Max PE distance $l_{\max}$ |     15     |     20      |     30     |
+| Epochs $n_e$               |    150     |     400     |    300     |
+
+Fixed: $\alpha=0.01$, $\beta=0.99$, trainable relative PE
+:::
+
+:::: compact
+**Fairness choices**
+
+- Baselines get the same search, with ranges scaled to similar parameter counts
+- CT gets \~**60% more epochs**, because EMA slows convergence (CT still wins without EMA)
+- CT gets **smaller minibatches**: self-attention and the masked-copy augmentation use more memory
+- $d_h$ is rounded up to a multiple of $n_h$, since the output projection is dropped
+
+::: callout-pink
+Model selection uses **factual** error only, the same for all models, because counterfactuals are unobservable in a real validation set
+:::
+::::
+::::::
+
+------------------------------------------------------------------------
+
+## I · EDCT: The Single-Subnetwork Ablation
+
+::::::: two-col
+::::: {}
+::: paperfig
+![](https://arxiv.org/html/2204.07258v2/causal-transformer.svg){.lightbox group="appendix" fig-align="center" width="100%"}
+:::
+
+::: figsrc
+Fig. 4: encoder–decoder CT. Encoder: one-step prediction $\hat{\mathbf{Y}}_{t+1}[\mathbf{a}_t]$; decoder: $\tau\ge2$ using the pretrained balanced history
+:::
+:::::
+
+::: compact
+**One stream instead of three** (Eqs. 59–60):
+
+$$\mathbf{h}_t^0=\operatorname{Linear}\big(\operatorname{Concat}(\mathbf{A}_{t-1},\mathbf{Y}_t,\mathbf{X}_t,\mathbf{V})\big)$$
+
+decoder input: $\operatorname{Linear}(\operatorname{Concat}(\mathbf{a}_{t-1},\hat{\mathbf{Y}}_t,\mathbf{V}))$
+
+- **Encoder** blocks: self-attention + FF (Eqs. 63–64), producing balanced $\overline{\mathbf{\Phi}}_t$
+- **Decoder** blocks add cross-attention with keys/values from $\overline{\mathbf{\Phi}}_t$ (Eq. 66); $d_h=d_r$
+- Two-stage training, like CRN; relative PEs not shared between encoder and decoder
+
+**Result:** with GR it only matches CRN and is unstable; even with CDC it loses to CT at $\tau=6,\gamma=4$ (+0.23). The three-stream design matters
+:::
+:::::::
+
+------------------------------------------------------------------------
+
+## J · The Tumor Growth Simulator (Appendix J)
+
+::::: {.two-col .compact}
+::: {}
+**Outcome: tumor volume** (Eq. 68)
+
+$$\mathbf{Y}_{t+1}=\Big(1+\underbrace{\rho\log\tfrac{K}{\mathbf{Y}_t}}_{\text{growth}}-\underbrace{\beta_cC_t}_{\text{chemo}}-\underbrace{(\alpha_rd_t+\beta_rd_t^2)}_{\text{radio}}+\varepsilon_t\Big)\mathbf{Y}_t$$
+
+$\varepsilon_t\sim N(0,0.01^2)$; patient responses $\beta_c,\alpha_r,\beta_r$ from a 3-component mixture, whose index is the static covariate ($d_v=1$)
+
+**Confounded assignment** (Eq. 69), same rule for both treatments:
+
+$$\mathbf{A}^c_t,\mathbf{A}^r_t\sim\operatorname{Bernoulli}\Big(\sigma\big(\tfrac{\gamma}{D_{\max}}(\overline{D}_{15}(\overline{\mathbf{Y}}_{t-1})-D_{\max}/2)\big)\Big)$$
+
+$\overline{D}_{15}$ = mean tumor diameter over the last 15 days. $\gamma=0$ is a randomized trial; larger $\gamma$, stronger confounding
+:::
+
+::: {}
+**Treatments** are coded as one 4-level category (none, chemo, radio, both); RMSNs get two binary inputs
+
+**Test-time counterfactuals**
+
+- One step: all 4 treatment options simulated
+- Multi-step: $2(\tau_{\max}-1)$ trajectories per patient and time, as **single sliding treatment** (one treatment moved across the window, as in CRN) or **random trajectories**
+
+**Metric:** RMSE normalized by $V_{\max}=1150\text{ cm}^3$, computed **only on counterfactuals after the rolling origin**. Lim et al. and Bica et al. also scored factual history, so their numbers are not directly comparable
+
+Tuned separately for every $\gamma$ on 1,000 factual validation series; 5 seeds
+:::
+:::::
+
+------------------------------------------------------------------------
+
+## J · Fig. 2: All Three Settings
+
+:::::::::::: three-col
+::::: {}
+::: paperfig
+![](https://arxiv.org/html/2204.07258v2/tg-sim-one-step-ahead.svg){.lightbox group="appendix" fig-align="center" width="100%"}
+:::
+
+::: figsrc
+(a) One-step-ahead
+:::
+:::::
+
+::::: {}
+::: paperfig
+![](https://arxiv.org/html/2204.07258v2/tg-sim-six-step-ahead-timing-of-treatment.svg){.lightbox group="appendix" fig-align="center" width="100%"}
+:::
+
+::: figsrc
+(b) $\tau=6$, single sliding treatment
+:::
+:::::
+
+::::: {}
+::: paperfig
+![](https://arxiv.org/html/2204.07258v2/tg-sim-six-step-ahead-random.svg){.lightbox group="appendix" fig-align="center" width="100%"}
+:::
+
+::: figsrc
+(c) $\tau=6$, random trajectories
+:::
+:::::
+::::::::::::
+
+::::: two-col
+::: callout
+x-axis: confounding $\gamma$; y-axis: normalized RMSE (lower is better); mean over 5 seeds. Click a panel to enlarge it and see the legend
+:::
+
+::: callout-pink
+In (a), CT, CT ($\alpha=0$) and CRN are nearly tied. The gap opens in (b) and (c), especially for $\gamma\ge3$: CT's advantage is a **multi-step** advantage
+:::
+:::::
+
+------------------------------------------------------------------------
+
+## J · One-Step and Single-Sliding Results (Tables 9, 11)
+
+::::: two-col
+::: tight
+**One-step-ahead** (Table 9), normalized RMSE by $\gamma$
+
+|                 |     0     |     1     |     2     |     3     |     4     |
+|-----------------|:---------:|:---------:|:---------:|:---------:|:---------:|
+| MSMs            |   1.107   |   1.222   |   1.410   |   1.680   |   2.023   |
+| RMSNs           |   1.037   |   1.104   |   1.124   |   1.268   |   1.399   |
+| CRN             |   0.782   |   0.817   |   0.887   |   1.063   |   1.301   |
+| G-Net           |   0.832   |   0.873   |   1.000   |   1.299   |   1.375   |
+| CT ($\alpha=0$) |   0.778   | **0.790** |   0.869   | **1.024** | **1.300** |
+| [CT]{.ours}     | **0.775** |   0.797   | **0.859** |   1.046   |   1.316   |
+:::
+
+::: tight
+**Single sliding treatment** (Table 11), $\gamma=4$, by horizon $\tau$
+
+|                 |    2     |    3     |    4     |    5     |    6     |
+|-----------------|:--------:|:--------:|:--------:|:--------:|:--------:|
+| MSMs            |   2.51   |   2.64   |   2.62   |   2.54   |   2.41   |
+| RMSNs           | **0.94** | **1.06** | **1.21** |   1.39   |   1.58   |
+| CRN             |   1.11   |   1.34   |   1.55   |   1.72   |   1.83   |
+| G-Net           |   1.18   |   1.47   |   1.64   |   1.76   |   1.86   |
+| CT ($\alpha=0$) |   1.00   |   1.13   | **1.21** |   1.28   |   1.32   |
+| [CT]{.ours}     |   1.01   |   1.12   | **1.21** | **1.26** | **1.29** |
+:::
+:::::
+
+::: callout-pink
+Two things the main tables hide: at one step the CDC loss gives **no gain** (CT ($\alpha=0$) is best at $\gamma=1,3,4$), and in the single-sliding setting at $\gamma=4$, **RMSNs beat CT for** $\tau\le3$. CT wins at the longest horizons, where CRN degrades sharply
+:::
+
+------------------------------------------------------------------------
+
+## J · Random Trajectories at Every Horizon (Table 10)
+
+::::: two-col
+::: tight
+**No confounding**, $\gamma=0$
+
+| $\tau$          |    2     |    3     |    4     |    5     |    6     |
+|-----------------|:--------:|:--------:|:--------:|:--------:|:--------:|
+| MSMs            |   1.04   |   1.00   |   0.90   |   0.80   |   0.71   |
+| RMSNs           |   1.01   |   0.96   |   0.89   |   0.81   |   0.73   |
+| CRN             |   0.77   |   0.78   |   0.74   |   0.68   |   0.62   |
+| G-Net           |   0.94   |   1.01   |   0.97   |   0.88   |   0.79   |
+| CT ($\alpha=0$) |   0.76   |   0.76   |   0.72   | **0.66** | **0.59** |
+| [CT]{.ours}     | **0.75** | **0.75** | **0.71** | **0.66** | **0.59** |
+:::
+
+::: tight
+**Strong confounding**, $\gamma=4$
+
+| $\tau$          |    2     |    3     |    4     |    5     |    6     |
+|-----------------|:--------:|:--------:|:--------:|:--------:|:--------:|
+| MSMs            |   1.85   |   1.51   |   1.25   |   1.08   |   0.99   |
+| RMSNs           |   1.09   |   1.17   |   1.15   |   1.09   |   1.01   |
+| CRN             |   1.12   |   1.23   |   1.23   |   1.17   |   1.10   |
+| G-Net           |   1.20   |   1.35   |   1.33   |   1.26   |   1.18   |
+| CT ($\alpha=0$) |   1.09   |   1.16   |   1.14   |   1.08   |   1.00   |
+| [CT]{.ours}     | **1.06** | **1.12** | **1.07** | **1.01** | **0.93** |
+:::
+:::::
+
+::::: two-col
+::: callout
+Without confounding, CDC changes nothing (CT ≈ CT ($\alpha=0$)): balancing has nothing to fix. Under strong confounding it helps at **every** horizon
+:::
+
+::: callout-pink
+Errors *fall* with $\tau$ here: treatment shrinks tumors, and small volumes are easier to predict. Standard deviations at $\gamma=4$ are large (≈ 0.25–0.4)
+:::
+:::::
+
+------------------------------------------------------------------------
+
+## K · The Semi-Synthetic Simulator (Appendix K)
+
+::::: {.two-col style="font-size:0.72em"}
+::: {}
+**1. Untreated outcomes** for 1,000 MIMIC-III patients (Eq. 70)
+
+$$\mathbf{Z}^j_t=\underbrace{\alpha^j_S\,\text{B-spline}(t)+\alpha^j_g\,g^j(t)}_{\text{endogenous}}+\underbrace{\alpha^j_f\,f^j_Z(\mathbf{X}_t)}_{\text{exogenous}}+\varepsilon_t$$
+
+B-spline: one of three trends (rapid decline, mild decline, stable); $g^j$: per-patient Gaussian process (Matérn); $f^j_Z$: random function of a few real vitals (random Fourier features); $\varepsilon_t\sim N(0,0.005^2)$
+
+**2. Confounded treatments** (Eqs. 71–72)
+
+$$p_{\mathbf{A}^l_t}=\sigma\big(\gamma^l_A\,\overline{A}_{T_l}(\overline{\mathbf{Y}}_{t-1})+\gamma^l_X\,f^l_Y(\mathbf{X}_t)+b_l\big),\quad \mathbf{A}^l_t\sim\operatorname{Bernoulli}(p_{\mathbf{A}^l_t})$$
+
+driven by recent outcomes and current vitals
+:::
+
+::: {}
+**3. Lasting treatment effects** (Eqs. 73–74, as printed)
+
+$$E^j(t)=\sum_{i=t-w^l}^{t}\frac{\min_{l}\mathbf{1}_{[\mathbf{A}^l_i=1]}\,p_{\mathbf{A}^l_i}\,\beta_{lj}}{(w^l-i)^2}$$
+
+$$\mathbf{Y}^j_t=\mathbf{Z}^j_t+E^j(t)$$
+
+Effects last a window $w^l$, decay with the inverse square of time, are scaled by the treatment probability, and combine by taking the minimum. $\beta_{lj}$ is either a constant or 0, so the dependencies are **sparse**
+
+**Evaluation:** $d_a=3$, $d_y=2$; one step: all $2^3=8$ counterfactuals; multi-step ($\tau_{\max}=10$): 10 random plans per patient and time step. Tuned on 200 validation patients; RMSE on standardized outcomes; 5 seeds with the GP draws held fixed
+:::
+:::::
+
+------------------------------------------------------------------------
+
+## L · Real-World Protocol (Appendix L)
+
+:::::: two-col
+::: compact
+**Data.** MIMIC-Extract, hourly; forward/backward filling of gaps; continuous features standardized. $d_x=25$ vitals, $d_v=44$ static features after one-hot encoding, $d_a=2$ (vasopressors, mechanical ventilation), $d_y=1$ (diastolic blood pressure). The paper notes both treatments can push blood pressure **up or down**
+
+**Cohort.** 5,000 patients with ICU stays ≥ 30 h, cut at 60 h; 70/15/15 split; tuned on the 750 validation patients; 5 random sub-samples
+:::
+
+:::: compact
+**Rolling-origin evaluation** ($\tau_{\max}=5$)
+
+- One step: every test trajectory
+- $\tau\ge2$: take every sub-trajectory of length ≥ $\tau_{\max}+1$, move the prediction origin along it, hide the vitals after the origin, and predict with masking so the model can't look ahead
+- Only the $\tau$-step-ahead error is reported, unscaled back to blood-pressure units
+
+::: callout-pink
+Every patient's *actual* treatments are fed in, so this is still a test of **factual** forecasting
+:::
+::::
+::::::
+
+------------------------------------------------------------------------
+
+## M · Model Size (Table 13)
+
+::: tight
+Trainable parameters after tuning (summed over sub-models for MSMs, RMSNs, CRN)
+
+|   | TG $\gamma=0$ | $\gamma=1$ | $\gamma=2$ | $\gamma=3$ | $\gamma=4$ | Semi-synthetic | Real world |
+|---------|:-------:|:-------:|:-------:|:-------:|:-------:|:-------:|:-------:|
+| MSMs | \< 100 | \< 100 | \< 100 | \< 100 | \< 100 | 3K | 1K |
+| RMSNs | 20K | 4K | 23K | 21K | 22K | 477K | 947K |
+| CRN | 4K | 6K | 8K | 7K | 8K | 165K | 219K |
+| G-Net | 3K | 2K | 3K | 4K | 3K | 151K | 310K |
+| [CT]{.ours} | 11K | 11K | 10K | 10K | 10K | **45K** | **69K** |
+:::
+
+::::: two-col
+::: callout
+On the small tumor simulator CT is mid-sized (10–11K). On the MIMIC-III data it is the **smallest neural model** by a factor of 3–14, so its gains there don't come from extra capacity
+:::
+
+::: callout-pink
+Sizes come from separate tuning per model, so they reflect what each search preferred, not a controlled comparison at equal size
+:::
+:::::
+
+------------------------------------------------------------------------
+
+## N · Learned Representations (Fig. 5)
+
+::::::::: two-col
+::::: {}
+::: paperfig
+![](https://arxiv.org/html/2204.07258v2/tsne-treatments.svg){.lightbox group="appendix" fig-align="center" width="62%"}
+:::
+
+::: figsrc
+(a) $\mathbf{\Phi}_t$ marked by **current treatment**
+:::
+:::::
+
+::::: {}
+::: paperfig
+![](https://arxiv.org/html/2204.07258v2/tsne-outcome.png){.lightbox group="appendix" fig-align="center" width="62%"}
+:::
+
+::: figsrc
+(b) the same points coloured by **next outcome** (log scale)
+:::
+:::::
+:::::::::
+
+::: {.callout style="font-size:0.68em"}
+100 tumor-simulator validation patients ($\gamma=4$) × 60 steps = 6,000 points. **Goal:** treatments mixed in (a), outcome varying smoothly in (b). Where the outcome is large (yellow in b), treatments separate in (a): almost no large-tumor patient goes untreated, so there is **no overlap** to balance with
 :::
 
 ```{=html}
