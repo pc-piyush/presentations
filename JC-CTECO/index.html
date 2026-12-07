@@ -195,6 +195,25 @@ Piyush Chaudhari
 </div>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li><strong>Seeing vs.&nbsp;doing, formally.</strong> <span class="math inline">\(P(Y\mid X=x)\)</span> averages <span class="math inline">\(Y\)</span> over units where <span class="math inline">\(X\)</span> <em>happened</em> to equal <span class="math inline">\(x\)</span>. <span class="math inline">\(P(Y\mid do(X=x))\)</span> replaces <span class="math inline">\(X\)</span>’s own mechanism with the constant <span class="math inline">\(x\)</span>, deleting every arrow into <span class="math inline">\(X\)</span></li>
+<li>They differ whenever there is a back-door path <span class="math inline">\(X\leftarrow Z\to Y\)</span>. With <span class="math inline">\(Z\)</span> observed: <span class="math inline">\(P(Y\mid do(x))=\sum_z P(Y\mid x,z)\,P(z)\)</span>. Note <span class="math inline">\(P(z)\)</span>, not <span class="math inline">\(P(z\mid x)\)</span>: that swap is the whole difference between conditioning and intervening</li>
+<li><strong>ICM:</strong> the joint factorizes causally as <span class="math inline">\(P(X_1,\dots,X_n)=\prod_i P(X_i\mid\mathbf{PA}_i)\)</span>, and changing one factor tells you nothing about the others</li>
+<li><strong>SMS:</strong> a distribution shift changes only a few of those factors. In the causal factorization the shift is <em>sparse</em>; in an arbitrary entangled factorization (e.g.&nbsp;<span class="math inline">\(P(\text{cause}\mid\text{effect})\)</span>) the same shift spreads over many terms</li>
+<li><strong>Ladder:</strong> rung 1 = associations <span class="math inline">\(P(Y\mid X)\)</span>, rung 2 = interventions <span class="math inline">\(P(Y\mid do(X))\)</span>, rung 3 = unit-level counterfactuals. Keep this in mind for slide 4</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="from-crl-to-the-causal-transformer" class="slide level2">
 <h2>From CRL to the Causal Transformer</h2>
@@ -236,6 +255,25 @@ Piyush Chaudhari
 <div class="callout-pink">
 <p>The key difference: CT <strong>does not learn causal variables</strong>. <span class="math inline">\(\mathbf{X}\)</span>, <span class="math inline">\(\mathbf{A}\)</span>, <span class="math inline">\(\mathbf{Y}\)</span> and the causal graph are given; representation learning is used only to <em>adjust for confounding</em>. It is causal inference <em>with</em> deep representations, not causal representation learning</p>
 </div>
+<aside class="notes">
+<ul>
+<li><strong>Notation bridge.</strong> Potential outcome <span class="math inline">\(\mathbf{Y}[\mathbf{a}]\)</span> = the outcome under treatment <span class="math inline">\(\mathbf{a}\)</span>. Under the assumptions on slide 9, <span class="math inline">\(\mathbb{E}(\mathbf{Y}[\mathbf{a}]\mid\overline{\mathbf{H}})=\mathbb{E}(\mathbf{Y}\mid do(\mathbf{A}=\mathbf{a}),\overline{\mathbf{H}})\)</span>: same object, Rubin vs.&nbsp;Pearl notation</li>
+<li>The plan <span class="math inline">\(\overline{\mathbf{a}}_{t:t+\tau-1}\)</span> is a <strong>static (open-loop) regime</strong>: the whole sequence is fixed at time <span class="math inline">\(t\)</span>, not a policy that reacts to future covariates</li>
+<li><strong>Invariance ↔︎ balance.</strong> “Balanced” means <span class="math inline">\(P(\mathbf{\Phi}_t\mid\mathbf{A}_t=a_j)\)</span> is the same for every <span class="math inline">\(j\)</span>, i.e.&nbsp;<span class="math inline">\(\mathbf{\Phi}_t\perp\!\!\!\perp\mathbf{A}_t\)</span>. Domain adaptation asks for the same thing with “treatment arm” replaced by “source vs.&nbsp;target domain”</li>
+<li><strong>Ignorability in graph terms:</strong> no arrow from an unobserved variable into <span class="math inline">\(\mathbf{A}_t\)</span> that also reaches <span class="math inline">\(\mathbf{Y}\)</span></li>
+<li>Pink box: CT takes <span class="math inline">\(\mathbf{X},\mathbf{A},\mathbf{Y}\)</span> and the graph as given. Representation learning is a tool for estimation, not for discovering variables</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="where-ct-sits-on-the-crl-ladder" class="slide level2 smaller">
 <h2>Where CT Sits on the CRL Ladder</h2>
@@ -317,6 +355,25 @@ Piyush Chaudhari
 </ul>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li>The CT row is <strong>my placement</strong>, not a claim from either paper</li>
+<li><strong>Rung 3 (counterfactual)</strong> conditions on the unit’s <em>post-treatment</em> evidence: e.g.&nbsp;<span class="math inline">\(\mathbb{E}(\mathbf{Y}[\mathbf{a}']\mid\mathbf{A}=\mathbf{a},\mathbf{Y}=\mathbf{y},\overline{\mathbf{H}})\)</span>. Computing it needs an SCM: abduction (posterior over the noise <span class="math inline">\(\mathbf{U}\)</span> given what happened), action (set <span class="math inline">\(\mathbf{a}'\)</span>), prediction</li>
+<li><strong>CT’s target</strong> <span class="math inline">\(\mathbb{E}(\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}]\mid\overline{\mathbf{H}}_t)\)</span> conditions only on pre-decision history, so it is rung 2: an interventional expectation, averaged over all patients with that history</li>
+<li>Subtlety if asked: under sequential ignorability, additionally conditioning on the factual <span class="math inline">\(\mathbf{A}_t\)</span> alone does <em>not</em> change the expectation (since <span class="math inline">\(\mathbf{A}_t\perp\!\!\!\perp\mathbf{Y}[\mathbf{a}]\mid\overline{\mathbf{H}}_t\)</span>). What makes something genuinely rung 3 is conditioning on the observed outcome under the factual treatment</li>
+<li>“Predict under intervention” only for <span class="math inline">\(do(\mathbf{A})\)</span>; there is no way to intervene on <span class="math inline">\(\mathbf{X}\)</span> or <span class="math inline">\(\mathbf{Y}\)</span></li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="paper-at-a-glance" class="slide level2">
 <h2>Paper at a Glance</h2>
@@ -337,6 +394,24 @@ Piyush Chaudhari
 <li><p>A multi-input transformer architecture with separate subnetworks for <strong>covariates, treatments and outcomes</strong>, trained end-to-end in a single stage</p></li>
 <li><p>The <strong>CDC loss</strong>: learn representations predictive of the next outcome but <em>non-predictive</em> of the current treatment, with a theorem showing this yields balanced representations</p></li>
 </ol>
+<aside class="notes">
+<ul>
+<li><strong>Why LSTMs struggle with long range.</strong> <span class="math inline">\(h_t=f(h_{t-1},x_t)\)</span>, so the gradient from step <span class="math inline">\(t\)</span> back to step <span class="math inline">\(s\)</span> is a product of <span class="math inline">\(t-s\)</span> Jacobians <span class="math inline">\(\prod\partial h_k/\partial h_{k-1}\)</span>, which tends to vanish or explode. The path length between two positions is <span class="math inline">\(O(t-s)\)</span></li>
+<li><strong>Attention</strong> connects any two positions with path length <span class="math inline">\(O(1)\)</span> per layer. Cost is <span class="math inline">\(O(T^2)\)</span> per layer, which is fine here since <span class="math inline">\(T\le 100\)</span></li>
+<li>Contribution 2 in symbols: learn <span class="math inline">\(\mathbf{\Phi}_t\)</span> such that <span class="math inline">\(G_Y(\mathbf{\Phi}_t,\mathbf{A}_t)\approx\mathbf{Y}_{t+1}\)</span> while <span class="math inline">\(\mathbf{\Phi}_t\perp\!\!\!\perp\mathbf{A}_t\)</span></li>
+<li>“Single stage, end-to-end”: one network and one training run covers both <span class="math inline">\(\tau=1\)</span> and <span class="math inline">\(\tau&gt;1\)</span>, vs.&nbsp;CRN/RMSN’s separate encoder and decoder trainings</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="motivation" class="slide level2">
 <h2>Motivation</h2>
@@ -362,6 +437,24 @@ Piyush Chaudhari
 <div class="callout-pink">
 <p>State of the art in 2022 (RMSNs, CRN, G-Net) handles confounding, but every one of them is built on shallow LSTM encoder–decoders</p>
 </div>
+<aside class="notes">
+<ul>
+<li><strong>Where naive regression goes wrong, precisely.</strong> For one step, ignorability + consistency give <span class="math inline">\(\mathbb{E}(\mathbf{Y}_{t+1}[\mathbf{a}]\mid\overline{\mathbf{H}}_t)=\mathbb{E}(\mathbf{Y}_{t+1}\mid\overline{\mathbf{H}}_t,\mathbf{A}_t=\mathbf{a})\)</span>, so a flexible regression is <em>identified</em>. The practical problem is <strong>covariate shift</strong>: the model is fit mostly on histories where <span class="math inline">\(\mathbf{a}\)</span> was actually given, and must extrapolate to histories where it rarely was</li>
+<li><strong>For multiple steps</strong> it is a bias, not just variance: <span class="math inline">\(\mathbb{E}(\mathbf{Y}_{t+\tau}\mid\overline{\mathbf{H}}_t,\overline{\mathbf{A}}_{t:t+\tau-1}=\overline{\mathbf{a}})\neq\mathbb{E}(\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}]\mid\overline{\mathbf{H}}_t)\)</span>, because the future treatments in the data were chosen based on intermediate covariates you are not conditioning on (next slide)</li>
+<li>Example: vasopressors are given <em>because</em> BP is low, so <span class="math inline">\(\mathbb{E}(\text{BP}\mid\text{vaso}=1)\)</span> is low even if the drug raises BP</li>
+<li>RCTs give <span class="math inline">\(\mathbb{E}(\mathbf{Y}[\mathbf{a}])\)</span> (population average, fixed regimen); here we want the history-conditional version for an arbitrary plan</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="time-varying-confounding" class="slide level2 smaller">
 <h2>Time-Varying Confounding</h2>
@@ -425,6 +518,27 @@ Piyush Chaudhari
 </div>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li><strong>Target:</strong> <span class="math inline">\(\mathbb{E}(Y_{t+2}[a_t,a_{t+1}])\)</span>. Two paths through <span class="math inline">\(X_{t+1}\)</span>: the causal path <span class="math inline">\(A_t\to X_{t+1}\to Y_{t+2}\)</span> (part of <span class="math inline">\(A_t\)</span>’s effect) and the back-door path <span class="math inline">\(A_{t+1}\leftarrow X_{t+1}\to Y_{t+2}\)</span></li>
+<li><strong>Condition on</strong> <span class="math inline">\(X_{t+1}\)</span> (regress <span class="math inline">\(Y_{t+2}\)</span> on <span class="math inline">\(X_t,A_t,X_{t+1},A_{t+1}\)</span>): blocks the back door but also the causal path, so you lose part of <span class="math inline">\(A_t\)</span>’s effect. Worse, if unobserved noise <span class="math inline">\(U\)</span> affects both <span class="math inline">\(X_{t+1}\)</span> and <span class="math inline">\(Y\)</span>, then <span class="math inline">\(X_{t+1}\)</span> is a <strong>collider</strong> on <span class="math inline">\(A_t\to X_{t+1}\leftarrow U\to Y\)</span>, and conditioning <em>opens</em> a spurious path</li>
+<li><strong>Don’t condition:</strong> the back door through <span class="math inline">\(X_{t+1}\)</span> stays open, so <span class="math inline">\(A_{t+1}\)</span> is confounded</li>
+<li><strong>G-formula</strong> resolves it by conditioning <em>and then integrating out</em> the mediator under the plan: <span class="math inline">\(\sum_{x}\mathbb{E}(Y_{t+2}\mid x_t,a_t,x,a_{t+1})\,P(X_{t+1}=x\mid x_t,a_t)\)</span></li>
+<li><strong>IPTW</strong> weights each patient by <span class="math inline">\(w=\prod_k 1/P(A_k\mid\overline{H}_k)\)</span>, which creates a pseudo-population where treatment is independent of history</li>
+<li><strong>Balanced representations</strong> aim to make <span class="math inline">\(\mathbf{\Phi}_t\perp\!\!\!\perp\mathbf{A}_t\)</span> at every step</li>
+<li>Diagram simplified from Fig. 3, which also has unobserved <span class="math inline">\(\mathbf{U}_t\)</span> with no arrow into treatment</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="problem-formulation" class="slide level2">
 <h2>Problem Formulation</h2>
@@ -476,6 +590,27 @@ Piyush Chaudhari
 </div>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li>Dimensions: <span class="math inline">\(d_x\)</span> covariates (25 in MIMIC), <span class="math inline">\(d_a\)</span> treatment categories (one-hot), <span class="math inline">\(d_y\)</span> outcomes, <span class="math inline">\(\mathbf{V}\)</span> static. Overline = whole sequence up to that index</li>
+<li>History stops at <span class="math inline">\(\mathbf{A}_{t-1}\)</span>: <span class="math inline">\(\mathbf{A}_t\)</span> is the decision being evaluated, so it is an <em>input</em> to the query, not part of the history</li>
+<li>Lowercase <span class="math inline">\(\overline{\mathbf{a}}_{t:t+\tau-1}=(\mathbf{a}_t,\dots,\mathbf{a}_{t+\tau-1})\)</span> is a chosen constant sequence. <span class="math inline">\(\mathbf{Y}_{t+\tau}[\cdot]\)</span> is the outcome <span class="math inline">\(\tau\)</span> steps after the origin if the plan is followed</li>
+<li>The estimand is a <strong>conditional mean</strong>, so squared loss is the right training loss: the minimizer of <span class="math inline">\(\mathbb{E}\|\mathbf{Y}-g\|^2\)</span> is <span class="math inline">\(\mathbb{E}(\mathbf{Y}\mid\cdot)\)</span></li>
+<li><span class="math inline">\(g(\tau,\overline{\mathbf{a}},\overline{\mathbf{H}}_t)\)</span> is one function for all <span class="math inline">\(\tau\)</span>, implemented <strong>autoregressively</strong>: predict <span class="math inline">\(\hat{\mathbf{Y}}_{t+1}\)</span>, feed it back, predict <span class="math inline">\(\hat{\mathbf{Y}}_{t+2}\)</span>, and so on</li>
+<li>Caveat for the autoregressive rollout: feeding back <span class="math inline">\(\hat{\mathbf{Y}}\)</span> (a conditional mean) rather than sampling is exact only if the dynamics are linear in <span class="math inline">\(\mathbf{Y}\)</span>; otherwise it is an approximation to the G-formula integral</li>
+<li>The paper’s own §3 example is a COVID ICU (outcome: respiratory frequency); BP here matches the real-world experiment</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="identification-assumptions" class="slide level2">
 <h2>Identification Assumptions</h2>
@@ -504,6 +639,25 @@ Piyush Chaudhari
 <li>Assumption 3 is <strong>untestable</strong> and does the heavy lifting on real EHR data</li>
 </ul>
 </div>
+<aside class="notes">
+<ul>
+<li><strong>Identification chain for one step:</strong> <span class="math inline">\(\mathbb{E}(\mathbf{Y}_{t+1}[\mathbf{a}]\mid\overline{\mathbf{H}}_t)\overset{\text{(3)}}{=}\mathbb{E}(\mathbf{Y}_{t+1}[\mathbf{a}]\mid\overline{\mathbf{H}}_t,\mathbf{A}_t=\mathbf{a})\overset{\text{(1)}}{=}\mathbb{E}(\mathbf{Y}_{t+1}\mid\overline{\mathbf{H}}_t,\mathbf{A}_t=\mathbf{a})\)</span>, and (2) guarantees the conditioning event has positive probability so the last term is defined</li>
+<li>For multiple steps you apply this recursively, integrating over intermediate <span class="math inline">\(\mathbf{X},\mathbf{Y}\)</span>; that gives the G-computation formula (backup A)</li>
+<li><strong>Overlap</strong> written as <span class="math inline">\(0&lt;P&lt;1\)</span> for every treatment and every history with positive probability. In practice it fails as near-violations: propensities close to 0 or 1 make IPTW weights explode and leave balancing with nothing to match against</li>
+<li><strong>Ignorability</strong> <span class="math inline">\(\mathbf{A}_t\perp\!\!\!\perp\mathbf{Y}_{t+1}[\mathbf{a}_t]\mid\overline{\mathbf{H}}_t\)</span>: given the record, the treatment choice carries no extra information about potential outcomes</li>
+<li>Testability: overlap can be checked with a fitted propensity model; ignorability involves unobserved potential outcomes, so it is untestable. The standard response is <strong>sensitivity analysis</strong> (how strong would hidden confounding need to be to change the conclusion?). The paper does not do this</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="where-ct-sits" class="slide level2">
 <h2>Where CT Sits</h2>
@@ -562,6 +716,25 @@ Piyush Chaudhari
 </div>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li><strong>MSMs:</strong> stabilized weights <span class="math inline">\(SW=\prod_n f(\mathbf{A}_n\mid\overline{\mathbf{A}}_{n-1})/\prod_n f(\mathbf{A}_n\mid\overline{\mathbf{H}}_n)\)</span>, then a weighted linear outcome model. Variance of the product grows with <span class="math inline">\(\tau\)</span>, which is why they degrade at long horizons</li>
+<li><strong>RMSNs:</strong> the same weights estimated by two LSTM propensity networks; encoder trained with one-step weights, decoder with <span class="math inline">\(\tau_{\max}\)</span>-step weights. Three trainings in sequence = “multi-stage”</li>
+<li><strong>CRN:</strong> loss <span class="math inline">\(\|\mathbf{Y}_{t+1}-G_Y\|^2-\lambda\,\mathrm{CE}(G_A(\mathbf{\Phi}_t),\mathbf{A}_t)\)</span> with a gradient-reversal layer, so <span class="math inline">\(\mathbf{\Phi}\)</span> <em>maximizes</em> the classifier’s cross-entropy</li>
+<li><strong>G-Net:</strong> one LSTM predicts <span class="math inline">\(\mathbb{E}(\mathbf{X}_{t+1},\mathbf{Y}_{t+1}\mid\cdot)\)</span>; samples are made by adding held-out residuals; averages <span class="math inline">\(M=50\)</span> rollouts. That is a Monte Carlo estimate of the G-formula integral</li>
+<li><strong>CT</strong> keeps CRN’s estimator family (balanced representations) and changes two independent things: the backbone and the adversarial loss. The ablation separates them</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="causal-transformer-overview" class="slide level2">
 <h2>Causal Transformer: Overview</h2>
@@ -582,6 +755,25 @@ Piyush Chaudhari
 </div>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li><strong>Shapes.</strong> Each stream is a <span class="math inline">\(T\times d_h\)</span> matrix (one row per time step). <span class="math inline">\(B\)</span> blocks map three such matrices to three such matrices. Pooling gives <span class="math inline">\(\mathbf{\Phi}_t\in\mathbb{R}^{d_r}\)</span> per step</li>
+<li><strong>Heads.</strong> <span class="math inline">\(G_Y:\mathbb{R}^{d_r+d_a}\to\mathbb{R}^{d_y}\)</span> and <span class="math inline">\(G_A:\mathbb{R}^{d_r}\to\Delta^{d_a-1}\)</span> (softmax over treatments). Both are one-hidden-layer networks with <span class="math inline">\(n_{\text{FC}}\)</span> units</li>
+<li><strong>Inference for</strong> <span class="math inline">\(\tau\)</span> <strong>steps.</strong> Origin at <span class="math inline">\(t\)</span>. Step <span class="math inline">\(k\)</span>: the treatment stream gets <span class="math inline">\(\mathbf{a}_{t+k}\)</span>, the outcome stream gets the previous prediction <span class="math inline">\(\hat{\mathbf{Y}}_{t+k}\)</span>, compute <span class="math inline">\(\mathbf{\Phi}_{t+k}\)</span>, then <span class="math inline">\(\hat{\mathbf{Y}}_{t+k+1}=G_Y(\mathbf{\Phi}_{t+k},\mathbf{a}_{t+k})\)</span>. Repeat. The covariate stream receives nothing new after <span class="math inline">\(t\)</span></li>
+<li><span class="math inline">\(G_A\)</span> is used only in training; at inference only <span class="math inline">\(G_Y\)</span> matters</li>
+<li>Figure omits LN and residuals</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="inputs-three-streams" class="slide level2">
 <h2>Inputs: Three Streams</h2>
@@ -606,6 +798,25 @@ Piyush Chaudhari
 <div class="eq">
 <p><span class="math display">\[\begin{gathered}\mathbf{A}_t^0,\mathbf{a}_t^0=\operatorname{Linear}_A(\mathbf{A}_t,\mathbf{a}_t),\qquad \mathbf{X}_t^0=\operatorname{Linear}_X(\mathbf{X}_t),\\ \mathbf{Y}_t^0,\hat{\mathbf{Y}}_t^0=\operatorname{Linear}_Y(\mathbf{Y}_t,\hat{\mathbf{Y}}_t),\qquad \tilde{\mathbf{V}}=\operatorname{Linear}_V(\mathbf{V})\end{gathered}\]</span></p>
 </div>
+<aside class="notes">
+<ul>
+<li><strong>Sequence lengths differ.</strong> Treatment and outcome streams have length <span class="math inline">\(t+\tau-1\)</span>; the covariate stream has length <span class="math inline">\(t\)</span>. Cross-attention handles mismatched lengths naturally (queries and keys can have different counts)</li>
+<li><strong>Embeddings</strong> (Eq. 2): <span class="math inline">\(\operatorname{Linear}_A:\mathbb{R}^{d_a}\to\mathbb{R}^{d_h}\)</span> on one-hot treatments, <span class="math inline">\(\operatorname{Linear}_X:\mathbb{R}^{d_x}\to\mathbb{R}^{d_h}\)</span>, <span class="math inline">\(\operatorname{Linear}_Y:\mathbb{R}^{d_y}\to\mathbb{R}^{d_h}\)</span>, <span class="math inline">\(\operatorname{Linear}_V:\mathbb{R}^{d_v}\to\mathbb{R}^{d_h}\)</span>. Superscript <span class="math inline">\(0\)</span> = input to block 1</li>
+<li>Weights are shared across time, and the same <span class="math inline">\(\operatorname{Linear}_A\)</span> embeds factual <span class="math inline">\(\mathbf{A}\)</span> and planned <span class="math inline">\(\mathbf{a}\)</span>. Likewise <span class="math inline">\(\operatorname{Linear}_Y\)</span> embeds true <span class="math inline">\(\mathbf{Y}\)</span> and predicted <span class="math inline">\(\hat{\mathbf{Y}}\)</span>. So at inference the model can’t tell a real value from a planned or predicted one, which is the point</li>
+<li><strong>Index alignment:</strong> the treatment stream is shifted by one, so position <span class="math inline">\(i\)</span> carries <span class="math inline">\(\mathbf{A}_{i-1}\)</span>. The representation at <span class="math inline">\(i\)</span> never contains the current treatment <span class="math inline">\(\mathbf{A}_i\)</span> it must be balanced against</li>
+<li><span class="math inline">\(\tilde{\mathbf{V}}\)</span> is a single <span class="math inline">\(d_h\)</span> vector per patient, broadcast to every time step inside each block</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="multi-input-transformer-blocks" class="slide level2">
 <h2>Multi-Input Transformer Blocks</h2>
@@ -633,6 +844,28 @@ Piyush Chaudhari
 </div>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li><strong>Shapes.</strong> Input <span class="math inline">\(\mathrm{H}\in\mathbb{R}^{T\times d_h}\)</span>. Per head: <span class="math inline">\(Q=\mathrm{H}W_Q\)</span>, <span class="math inline">\(K=\mathrm{H}W_K\)</span>, <span class="math inline">\(V=\mathrm{H}W_V\)</span> with <span class="math inline">\(W\in\mathbb{R}^{d_h\times d_{qkv}}\)</span> (plus biases). <span class="math inline">\(QK^\top\in\mathbb{R}^{T\times T}\)</span>; row <span class="math inline">\(i\)</span> scores position <span class="math inline">\(i\)</span> against every position <span class="math inline">\(j\)</span></li>
+<li><strong>Softmax</strong> is row-wise, so each row of weights is non-negative and sums to 1; output row <span class="math inline">\(i\)</span> is a convex combination of value rows</li>
+<li><strong>Why</strong> <span class="math inline">\(\sqrt{d_{qkv}}\)</span>: if entries of <span class="math inline">\(q,k\)</span> are roughly independent with unit variance, <span class="math inline">\(q^\top k\)</span> has variance <span class="math inline">\(d_{qkv}\)</span>. Dividing by <span class="math inline">\(\sqrt{d_{qkv}}\)</span> brings it back to <span class="math inline">\(\approx 1\)</span>, so the softmax doesn’t saturate and gradients don’t vanish</li>
+<li><strong>Heads.</strong> <span class="math inline">\(n_h\)</span> heads with <span class="math inline">\(d_{qkv}=d_h/n_h\)</span>; concatenation gives back <span class="math inline">\(T\times d_h\)</span>. Because the output projection <span class="math inline">\(W_O\)</span> is dropped, <span class="math inline">\(d_h\)</span> must be divisible by <span class="math inline">\(n_h\)</span> (hence the rounding in Appendix H)</li>
+<li><strong>Cross-attention.</strong> <span class="math inline">\(Q\)</span> from stream A (<span class="math inline">\(T_A\times d_{qkv}\)</span>), <span class="math inline">\(K,V\)</span> from stream X (<span class="math inline">\(T_X\times d_{qkv}\)</span>); scores are <span class="math inline">\(T_A\times T_X\)</span>, output is <span class="math inline">\(T_A\times d_h\)</span>. Each stream does two cross-attentions, one per other stream, and the outputs are summed (“parallel attention combination”)</li>
+<li><strong>Causal mask:</strong> add <span class="math inline">\(M\)</span> with <span class="math inline">\(M_{ij}=-\infty\)</span> for <span class="math inline">\(j&gt;i\)</span> before the softmax, so <span class="math inline">\(e^{-\infty}=0\)</span> weight</li>
+<li><strong>LayerNorm:</strong> <span class="math inline">\(\operatorname{LN}(\mathbf{h})=\frac{\gamma}{\sigma}\odot(\mathbf{h}-\mu)+\beta\)</span>, with <span class="math inline">\(\mu,\sigma\)</span> over the <span class="math inline">\(d_h\)</span> features of one time step. Residual: <span class="math inline">\(\operatorname{LN}(\text{sublayer}(\mathbf{h})+\mathbf{h})\)</span></li>
+<li>Full equations: backup slide C</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="relative-positional-encoding" class="slide level2">
 <h2>Relative Positional Encoding</h2>
@@ -654,6 +887,27 @@ Piyush Chaudhari
 <p>In the ablation, swapping in absolute PE is the <strong>single most damaging change</strong> (<span class="math inline">\(+1.00\)</span> RMSE at <span class="math inline">\(\tau=6,\gamma=4\)</span>)</p>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li>Attention alone is <strong>permutation-equivariant</strong>: shuffle the rows of <span class="math inline">\(\mathrm{H}\)</span> and the output rows shuffle the same way. Order must be injected</li>
+<li><strong>Formula, piece by piece.</strong> <span class="math inline">\(j-i\le 0\)</span> under causal masking = how many steps back. <span class="math inline">\(\operatorname{clip}(x,l_{\max})=\max\{-l_{\max},\min\{l_{\max},x\}\}\)</span>. <span class="math inline">\(w^K_\ell,w^V_\ell\in\mathbb{R}^{d_{qkv}}\)</span> are learned, one per offset <span class="math inline">\(\ell\)</span></li>
+<li><strong>Score:</strong> <span class="math inline">\(Q_i^\top(K_j+a^K_{ij})=Q_i^\top K_j+Q_i^\top a^K_{ij}\)</span>. The second term is a content-dependent bias for “<span class="math inline">\(j\)</span> is <span class="math inline">\(\ell\)</span> steps before me”. So the model can learn e.g.&nbsp;“attend strongly to the treatment 2 steps back”</li>
+<li><strong>Value:</strong> <span class="math inline">\(V_j+a^V_{ij}\)</span> means the message passed from <span class="math inline">\(j\)</span> also carries “I’m from <span class="math inline">\(\ell\)</span> steps ago”, so position information reaches later layers</li>
+<li><strong>Parameters:</strong> only non-positive offsets are needed with causal masking, so <span class="math inline">\((l_{\max}+1)\)</span> vectors of size <span class="math inline">\(d_{qkv}\)</span> per table, shared across heads, blocks and all three subnetworks. <span class="math inline">\(l_{\max}=15/20/30\)</span></li>
+<li><strong>Generalization:</strong> every offset beyond <span class="math inline">\(l_{\max}\)</span> maps to the same vector, so a test sequence longer than any training sequence only produces offsets the model has already seen</li>
+<li><strong>Ablation:</strong> absolute PE gives <span class="math inline">\(+1.00\)</span> at <span class="math inline">\(\tau=6,\gamma=4\)</span>, i.e.&nbsp;RMSE goes from 0.93 to 1.93, more than doubling</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="balanced-representation-and-two-heads" class="slide level2 smaller">
 <h2>Balanced Representation and Two Heads</h2>
@@ -681,6 +935,26 @@ Piyush Chaudhari
 </div>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li><strong>Pooling (Eq. 10).</strong> For <span class="math inline">\(i\le t\)</span>, average the three stream outputs of the last block <span class="math inline">\(B\)</span>; for <span class="math inline">\(i&gt;t\)</span> there is no covariate stream, so average two. Then <span class="math inline">\(\mathbf{\Phi}_t=\operatorname{ELU}(\operatorname{Linear}(\tilde{\mathbf{\Phi}}_t))\in\mathbb{R}^{d_r}\)</span></li>
+<li><span class="math inline">\(\mathbf{A}^B_{i-1}\)</span>: treatment index lags by one (left shift), so <span class="math inline">\(\mathbf{\Phi}_i\)</span> never contains <span class="math inline">\(\mathbf{A}_i\)</span>. <span class="math inline">\(\operatorname{ELU}(z)=z\)</span> for <span class="math inline">\(z&gt;0\)</span>, <span class="math inline">\(e^z-1\)</span> otherwise</li>
+<li><strong>Why</strong> <span class="math inline">\(G_Y\)</span> <strong>also gets</strong> <span class="math inline">\(\mathbf{A}_t\)</span>: if <span class="math inline">\(\mathbf{\Phi}_t\perp\!\!\!\perp\mathbf{A}_t\)</span> and <span class="math inline">\(G_Y\)</span> only saw <span class="math inline">\(\mathbf{\Phi}_t\)</span>, it could not represent any treatment effect. Treatment enters <span class="math inline">\(G_Y\)</span> through a separate input</li>
+<li><strong>Why balance helps (estimation argument).</strong> <span class="math inline">\(G_Y\)</span> is fit on factual pairs <span class="math inline">\((\mathbf{\Phi}_t,\mathbf{A}_t)\)</span>. For a counterfactual query we evaluate <span class="math inline">\(G_Y(\mathbf{\Phi}_t,\mathbf{a}')\)</span> on patients who got <span class="math inline">\(\mathbf{a}\neq\mathbf{a}'\)</span>. If <span class="math inline">\(P(\mathbf{\Phi}\mid\mathbf{A}=\mathbf{a})=P(\mathbf{\Phi}\mid\mathbf{A}=\mathbf{a}')\)</span>, those inputs come from the same distribution <span class="math inline">\(G_Y\)</span> was trained on for arm <span class="math inline">\(\mathbf{a}'\)</span>: no covariate shift between factual training and counterfactual evaluation</li>
+<li><em>(background)</em> This mirrors Shalit et al.&nbsp;(2017, CFR): counterfactual error ≤ factual error + a distance between the arms’ representation distributions. Balance shrinks the second term</li>
+<li><strong>Cost:</strong> if <span class="math inline">\(\mathbf{\Phi}\)</span> throws away confounder information to become balanced, <span class="math inline">\(G_Y\)</span> can no longer adjust for it, which introduces bias. Hence a small <span class="math inline">\(\alpha\)</span></li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="the-counterfactual-domain-confusion-cdc-loss" class="slide level2">
 <h2>The Counterfactual Domain Confusion (CDC) Loss</h2>
@@ -734,6 +1008,27 @@ Piyush Chaudhari
 <div class="figsrc">Schematic of G_A's treatment probabilities for a patient who received a₁ (illustration, not from the paper)</div>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li><strong>Who gets which gradient.</strong> <span class="math inline">\(L_{G_Y}\to\theta_Y,\theta_R\)</span>. <span class="math inline">\(L_{\text{conf}}\to\theta_R\)</span> only (<span class="math inline">\(\theta_A\)</span> frozen). <span class="math inline">\(L_{G_A}\to\theta_A\)</span> only (<span class="math inline">\(\theta_R\)</span> frozen). So the classifier learns to detect treatment, and the representation learns to make <em>that</em> classifier output uniform</li>
+<li><span class="math inline">\(L_{G_A}=-\log G_A^{\mathbf{A}_t}(\mathbf{\Phi}_t)\)</span>: cross-entropy picks out the log-probability of the true treatment</li>
+<li><strong>CDC decomposes nicely:</strong> <span class="math inline">\(L_{\text{conf}}=-\frac{1}{d_a}\sum_j\log p_j=\log d_a+\mathrm{KL}(U\,\|\,p)\)</span>, with <span class="math inline">\(U\)</span> uniform. Bounded below by <span class="math inline">\(\log d_a\)</span>, with a unique minimizer <span class="math inline">\(p=U\)</span></li>
+<li><strong>Gradient reversal is unbounded:</strong> <span class="math inline">\(\mathbf{\Phi}\)</span> maximizes <span class="math inline">\(-\log p_{\text{true}}\)</span>, which <span class="math inline">\(\to\infty\)</span> as <span class="math inline">\(p_{\text{true}}\to 0\)</span>. The optimum pushes the classifier to be <em>confidently wrong</em>, which still means <span class="math inline">\(\mathbf{\Phi}\)</span> carries treatment information (just flip the label)</li>
+<li><strong>Vanishing gradients, concretely:</strong> the gradient of cross-entropy w.r.t. the logits is <span class="math inline">\(p-e_{\text{true}}\)</span>. When <span class="math inline">\(G_A\)</span> becomes accurate, <span class="math inline">\(p\approx e_{\text{true}}\)</span> and the reversed gradient reaching <span class="math inline">\(\mathbf{\Phi}\)</span> is <span class="math inline">\(\approx 0\)</span>. For CDC the gradient is <span class="math inline">\(p-U\)</span>, which is <em>largest</em> exactly when <span class="math inline">\(G_A\)</span> is confident</li>
+<li>Domain confusion (Tzeng et al., 2015) uses the same uniform-target trick with domain labels instead of treatment labels</li>
+<li>Bar chart: my schematic, not from the paper</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="training-adversarial-objective-ema" class="slide level2">
 <h2>Training: Adversarial Objective + EMA</h2>
@@ -758,6 +1053,27 @@ Piyush Chaudhari
 </ul>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li><strong>Reading the objective.</strong> Line 1: <span class="math inline">\((\theta_Y,\theta_R)\)</span> minimize factual MSE plus <span class="math inline">\(\alpha L_{\text{conf}}\)</span> with the classifier fixed at <span class="math inline">\(\hat\theta_A\)</span>. Line 2: <span class="math inline">\(\theta_A\)</span> minimizes <span class="math inline">\(\alpha L_{G_A}\)</span> with the representation fixed at <span class="math inline">\(\hat\theta_R\)</span>. Each line is a minimization, but they couple through <span class="math inline">\(G_A\)</span>’s accuracy, so the solution concept is an <strong>equilibrium</strong> (each player best-responds to the other)</li>
+<li>In practice: alternating single gradient steps, not inner loops to convergence (Algorithm 1, backup E). The <span class="math inline">\(\alpha\)</span> in line 2 only rescales the classifier’s effective learning rate</li>
+<li><strong>EMA:</strong> <span class="math inline">\(\theta_{\text{EMA}}^{(i)}=\beta\theta_{\text{EMA}}^{(i-1)}+(1-\beta)\theta^{(i)}\)</span>, an exponentially weighted average with effective window <span class="math inline">\(1/(1-\beta)=100\)</span> steps. Each player trains against the opponent’s EMA weights</li>
+<li>Why it helps <em>(background)</em>: in adversarial games, plain gradient descent iterates can orbit the equilibrium (e.g.&nbsp;bilinear games) while their <em>average</em> converges to it. EMA is a cheap running average of the iterates</li>
+<li><span class="math inline">\(\alpha\)</span> <strong>warm-up:</strong> <span class="math inline">\(\alpha_e=\alpha\big(\tfrac{2}{1+e^{-10e/n_e}}-1\big)\)</span>, from 0 to <span class="math inline">\(\approx 0.9\alpha\)</span> at <span class="math inline">\(30\%\)</span> of training. Learn to predict first, then balance</li>
+<li><strong>Masking augmentation:</strong> duplicate each sequence, sample <span class="math inline">\(t_s\)</span>, and set the attention logits to the last <span class="math inline">\(t_s\)</span> covariate positions to <span class="math inline">\(-\infty\)</span>. Training then sees both the full-covariate case (<span class="math inline">\(\tau=1\)</span>) and the no-future-covariate case (<span class="math inline">\(\tau&gt;1\)</span>)</li>
+<li><strong>DropAttention:</strong> zero individual <span class="math inline">\(\alpha_{ij}\)</span> with prob. <span class="math inline">\(p\)</span> (standard dropout rescaling). <strong>Teacher forcing:</strong> true <span class="math inline">\(\mathbf{Y}\)</span> fed in during training, <span class="math inline">\(\hat{\mathbf{Y}}\)</span> at test time, which creates a train/test mismatch (exposure bias) that grows with <span class="math inline">\(\tau\)</span></li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="theory-cdc-yields-balanced-representations" class="slide level2">
 <h2>Theory: CDC Yields Balanced Representations</h2>
@@ -788,6 +1104,27 @@ Piyush Chaudhari
 </ul>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li><strong>Setup.</strong> <span class="math inline">\(\pi_j=P(\mathbf{A}_t=a_j)\)</span>. <span class="math inline">\(P^\Phi_j\)</span> = distribution of <span class="math inline">\(\mathbf{\Phi}_t\)</span> in arm <span class="math inline">\(j\)</span>. Mixture <span class="math inline">\(P^\Phi=\sum_j\pi_jP^\Phi_j\)</span> = distribution over all patients</li>
+<li><strong>Classifier’s problem (Eqs. 22–23):</strong> maximize <span class="math inline">\(\sum_j\pi_j\mathbb{E}_{P^\Phi_j}[\log G_A^j]\)</span> subject to <span class="math inline">\(\sum_jG_A^j=1\)</span>. The solution is Bayes’ rule: <span class="math inline">\(G_A^{*j}(x)=\pi_jP^\Phi_j(x)/P^\Phi(x)\)</span></li>
+<li><strong>Representation’s problem (Eq. 21):</strong> maximize <span class="math inline">\(\sum_j\mathbb{E}_{x\sim P^\Phi}[\log G_A^{*j}(x)]\)</span>, the population version of minimizing <span class="math inline">\(L_{\text{conf}}\)</span></li>
+<li><strong>Plug in:</strong> <span class="math inline">\(\log G_A^{*j}=\log\pi_j+\log P^\Phi_j-\log P^\Phi\)</span>. Taking <span class="math inline">\(\mathbb{E}_{P^\Phi}\)</span>: <span class="math inline">\(\mathbb{E}_{P^\Phi}[\log P^\Phi_j-\log P^\Phi]=-\mathrm{KL}(P^\Phi\|P^\Phi_j)\)</span>. So the objective is <span class="math inline">\(-\sum_j\mathrm{KL}(P^\Phi\|P^\Phi_j)+\text{const}\)</span></li>
+<li><strong>Conclusion:</strong> each KL <span class="math inline">\(\ge0\)</span>, with equality iff <span class="math inline">\(P^\Phi_j=P^\Phi\)</span>. All zero iff all arms are identical. “Reversed” = the mixture is the first argument</li>
+<li><strong>Caveats:</strong> this is about the population optimum with an optimal classifier. No statement about finite samples, about whether alternating SGD reaches it, or about multi-step bias. <em>(background)</em> CRN also has a GAN-style population result that its minimax optimum is balanced, so the practical difference between GR and CDC is optimization behaviour, not the target</li>
+<li><strong>Trade-off:</strong> exact balance + outcome accuracy can conflict when a feature predicts both treatment and outcome; <span class="math inline">\(\alpha=0.01\)</span> sets the exchange rate</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="experimental-setup" class="slide level2">
 <h2>Experimental Setup</h2>
@@ -819,6 +1156,26 @@ Piyush Chaudhari
 <p><strong>Metric:</strong> RMSE (normalized for the tumor simulator), mean ± sd over <strong>5 seeds</strong>, for <span class="math inline">\(\tau\)</span>-step-ahead prediction</p>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li><strong>Why simulators:</strong> RMSE on counterfactuals needs <span class="math inline">\(\mathbf{Y}[\overline{\mathbf{a}}]\)</span> for plans not taken; only a simulator provides it</li>
+<li><strong>Tumor (Eq. 68):</strong> <span class="math inline">\(\mathbf{Y}_{t+1}=(1+\rho\log\frac{K}{\mathbf{Y}_t}-\beta_cC_t-(\alpha_rd_t+\beta_rd_t^2)+\varepsilon_t)\mathbf{Y}_t\)</span>. Gompertz growth toward capacity <span class="math inline">\(K\)</span>; chemo via concentration <span class="math inline">\(C_t\)</span> (decays exponentially, so a lagged effect); radiation linear-quadratic in dose <span class="math inline">\(d_t\)</span> (immediate)</li>
+<li><strong>Confounding knob (Eq. 69):</strong> <span class="math inline">\(P(\text{treat})=\sigma\big(\frac{\gamma}{D_{\max}}(\overline{D}_{15}-D_{\max}/2)\big)\)</span>. <span class="math inline">\(\gamma=0\)</span> gives <span class="math inline">\(\sigma(0)=\frac12\)</span> regardless of size, i.e.&nbsp;randomized; larger <span class="math inline">\(\gamma\)</span> makes the sigmoid steeper in tumor diameter</li>
+<li><strong>Semi-synthetic:</strong> untreated outcome = B-spline trend + GP draw + random function of real vitals; treatment probability is a sigmoid of recent outcomes and vitals (confounding); effects decay over a window. Details on backup K</li>
+<li><strong>Metric:</strong> RMSE; tumor RMSE normalized by <span class="math inline">\(V_{\max}=1150\,\text{cm}^3\)</span>, computed only on counterfactual outcomes after the rolling origin. Mean ± sd over 5 seeds</li>
+<li><strong>Rolling origin:</strong> each test patient contributes a prediction at every possible origin <span class="math inline">\(t\)</span>, so one trajectory yields many queries</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="results-fully-synthetic-tumor-growth" class="slide level2 smaller">
 <h2>Results: Fully Synthetic (Tumor Growth)</h2>
@@ -912,6 +1269,26 @@ Piyush Chaudhari
 <div class="callout-pink">
 <p>Gains grow with <strong>confounding</strong> <span class="math inline">\(\gamma\)</span> and <strong>horizon</strong> <span class="math inline">\(\tau\)</span>; at low <span class="math inline">\(\gamma\)</span> CRN is close (and best at <span class="math inline">\(\gamma=1\)</span>). For <strong>one-step</strong> prediction at <span class="math inline">\(\gamma=4\)</span>, CT (1.32) is not better than CRN (1.30)</p>
 </div>
+<aside class="notes">
+<ul>
+<li>Each cell = normalized RMSE averaged over all test patients, origins and simulated plans, then over 5 seeds</li>
+<li><strong>CT vs.&nbsp;CT</strong> (<span class="math inline">\(\alpha=0\)</span>): identical for <span class="math inline">\(\gamma\le2\)</span>, then 0.80 → 0.77 and 1.00 → 0.93. The CDC term only matters once the arms’ history distributions differ enough to need balancing</li>
+<li><strong>CT vs.&nbsp;CRN:</strong> 0.93 vs 1.10 at <span class="math inline">\(\gamma=4\)</span> is a 15% reduction; at <span class="math inline">\(\gamma=1\)</span> CRN is marginally better (0.62 vs 0.63)</li>
+<li><strong>One step at</strong> <span class="math inline">\(\gamma=4\)</span>: CT 1.32 vs CRN 1.30, no advantage. The gains come from chained, multi-step prediction</li>
+<li>Standard deviations at high <span class="math inline">\(\gamma\)</span> are ~0.25–0.4 (backup J), so many pairwise gaps are within one sd</li>
+<li>Why errors fall with <span class="math inline">\(\tau\)</span> in random trajectories: more treatment over longer plans shrinks tumors, and small volumes give small absolute errors (backup J)</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="results-semi-synthetic-mimic-iii" class="slide level2">
 <h2>Results: Semi-Synthetic MIMIC-III</h2>
@@ -1017,6 +1394,26 @@ Piyush Chaudhari
 <p>A plain transformer with CRN’s loss (EDCT w/ GR) only matches CRN; most of the gain comes from the <strong>three-subnetwork architecture</strong>, with CDC adding a small margin at long horizons</p>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li>RMSE on standardized outcomes (units = outcome standard deviations)</li>
+<li><strong>Relative gains vs.&nbsp;CRN</strong> (computed): <span class="math inline">\(\tau=1\)</span>: <span class="math inline">\((0.30-0.20)/0.30=33\%\)</span>; <span class="math inline">\(\tau=6\)</span>: 25%; <span class="math inline">\(\tau=10\)</span>: 24%. The paper’s 38.5% is averaged over all baselines, which includes the weak MSMs and G-Net</li>
+<li><strong>Decomposition</strong> (my reading): CRN → CT (<span class="math inline">\(\alpha=0\)</span>) at <span class="math inline">\(\tau=10\)</span> is <span class="math inline">\(0.78\to0.61\)</span>; CT (<span class="math inline">\(\alpha=0\)</span>) → CT is <span class="math inline">\(0.61\to0.59\)</span>. So ~90% of the improvement over CRN comes without any balancing loss</li>
+<li><strong>EDCT w/ GR</strong> = one concatenated stream + transformer + CRN’s two-stage training and loss. It matches CRN (0.78 at <span class="math inline">\(\tau=10\)</span>), so transformer-instead-of-LSTM alone doesn’t explain the gain; the three-stream structure does</li>
+<li>MSMs <span class="math inline">\(&gt;10\)</span> at long <span class="math inline">\(\tau\)</span>: products of many inverse probabilities give extreme weights, and a linear outcome model can’t absorb them</li>
+<li>CT’s sds ≤ 0.02, so these gaps are well outside seed noise</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="results-real-world-mimic-iii" class="slide level2">
 <h2>Results: Real-World MIMIC-III</h2>
@@ -1097,6 +1494,25 @@ Piyush Chaudhari
 <p>True counterfactuals are unknown here, so this measures <strong>factual</strong> prediction. It shows CT forecasts well; it can’t show its <em>counterfactual</em> estimates are correct</p>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li>RMSE in mmHg of diastolic BP, mean ± sd over 5 random sub-samples</li>
+<li><strong>Margin vs.&nbsp;CRN</strong> (computed): <span class="math inline">\(\tau=1\)</span>: <span class="math inline">\((4.84-4.59)/4.84=5.2\%\)</span>, difference 0.25 with sds 0.08/0.09, so clearly separated. <span class="math inline">\(\tau=5\)</span>: 2.5%, difference 0.26 with sds 0.21/0.29, so within about one sd</li>
+<li>The jump from <span class="math inline">\(\tau=1\)</span> (≈4.6) to <span class="math inline">\(\tau=2\)</span> (≈9) for every model: beyond one step, covariates are masked and predictions are fed back autoregressively, so errors compound</li>
+<li><strong>What is evaluated:</strong> <span class="math inline">\(\mathbb{E}(\mathbf{Y}_{t+\tau}\mid\overline{\mathbf{H}}_t,\overline{\mathbf{A}}_{t:t+\tau-1}=\text{observed})\)</span>, the factual conditional mean. A confounded model can fit this well, because the factual data contain the same confounding pattern it learned</li>
+<li>So this validates the forecaster, not the counterfactual estimates</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="ablation-study" class="slide level2 smaller">
 <h2>Ablation Study</h2>
@@ -1212,6 +1628,26 @@ Piyush Chaudhari
 </div>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li>Row values are <span class="math inline">\(\Delta\)</span> = variant RMSE − CT RMSE, so <span class="math inline">\(+1.00\)</span> at <span class="math inline">\(\tau=6,\gamma=4\)</span> means 0.93 → 1.93</li>
+<li><strong>Group a (architecture internals):</strong> absolute PE is catastrophic at long horizons; non-trainable relative PE (sinusoids on offsets) is as good or slightly better, so <em>relative vs.&nbsp;absolute</em> matters, not learned vs.&nbsp;fixed. Removing cross-attention costs +0.10–0.16 at <span class="math inline">\(\gamma=4\)</span></li>
+<li><strong>Group b (training/loss):</strong> no EMA costs +0.33–0.38 at <span class="math inline">\(\gamma=4\)</span>, as large as anything except absolute PE. <span class="math inline">\(\alpha=0\)</span> costs only +0.07 at the hardest setting and is slightly <em>better</em> elsewhere</li>
+<li><strong>Key comparison:</strong> GR inside CT (<span class="math inline">\(+0.33\)</span>) vs.&nbsp;no balancing (<span class="math inline">\(+0.07\)</span>). Under GR, the adversarial term does net harm, consistent with the unbounded objective and vanishing gradients from slide 16</li>
+<li><strong>Group c:</strong> collapsing to one stream costs +0.23 at <span class="math inline">\(\tau=6,\gamma=4\)</span> with either loss</li>
+<li>My reading: the ranking is architecture/PE ≈ training stability &gt; balancing loss</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="the-cdc-loss-transfers-and-ct-is-faster" class="slide level2">
 <h2>The CDC Loss Transfers, and CT Is Faster</h2>
@@ -1306,6 +1742,24 @@ Piyush Chaudhari
 <div class="callout-pink">
 <p>Caveat: the standard deviations in Table 4 are large (≈ 0.2–0.35), so the CDC-vs-GR comparison for CRN is suggestive rather than decisive</p>
 </div>
+<aside class="notes">
+<ul>
+<li><strong>Left:</strong> same CRN architecture, only the adversarial term swapped (CDC also brings EMA with <span class="math inline">\(\beta=0.99\)</span>). At <span class="math inline">\(\tau=6\)</span>: <span class="math inline">\(1.10\to0.93\)</span> (−15%). At <span class="math inline">\(\tau\le2\)</span> slightly worse. Sds are ≈0.14–0.36, so suggestive only</li>
+<li>One interpretation: GR’s problems compound over the decoder’s multi-step rollout, so a stabler balancing objective pays off more at long horizons</li>
+<li><strong>Runtime ratios</strong> (computed): CRN 75.3/13.5 = 5.6×, RMSNs 8.1×, G-Net 8.7×. Includes data generation, averaged over <span class="math inline">\(\gamma\)</span></li>
+<li><strong>Why:</strong> an LSTM has <span class="math inline">\(O(T)\)</span> <em>sequential</em> steps per layer; attention does <span class="math inline">\(O(T^2)\)</span> work but in <span class="math inline">\(O(1)\)</span> sequential depth, which parallelizes on a GPU. Plus one training stage instead of 2–4, and no Monte Carlo at inference (G-Net does 50 rollouts)</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="inside-the-model" class="slide level2">
 <h2>Inside the Model</h2>
@@ -1349,6 +1803,25 @@ Piyush Chaudhari
 </div>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li><strong>t-SNE</strong> maps <span class="math inline">\(\mathbf{\Phi}_t\in\mathbb{R}^{d_r}\)</span> to 2D by matching neighbour probabilities (Gaussian in high-D, Student-t in 2D). It preserves <em>local</em> neighbourhoods; cluster sizes and inter-cluster distances are not meaningful</li>
+<li><strong>What balance should look like:</strong> in every local neighbourhood, the treatment mix ≈ the global treatment mix (<span class="math inline">\(P(\mathbf{A}\mid\mathbf{\Phi})\approx P(\mathbf{A})\)</span>)</li>
+<li><strong>Failure for large tumors:</strong> at <span class="math inline">\(\gamma=4\)</span>, <span class="math inline">\(P(\text{treat}\mid\text{large tumor})\approx1\)</span>, so <span class="math inline">\(P^\Phi_{\text{untreated}}\)</span> has almost no mass there. No representation can make two distributions equal where one has no support: an <strong>overlap</strong> violation that no loss can fix</li>
+<li><strong>Importance score (Appendix O):</strong> <span class="math inline">\(\Delta\)</span>RMSE when a stream’s cross-attention is removed; the stream still contributes to the pooled average but stops exchanging information</li>
+<li>Treatment stream importance ≈0 at small <span class="math inline">\(\tau\)</span>, rising with <span class="math inline">\(\tau\)</span>: for one step the current treatment enters directly through <span class="math inline">\(G_Y\)</span>’s <span class="math inline">\(\mathbf{A}_t\)</span> input; for multi-step, the planned sequence must be read through the treatment stream</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="strengths-and-limitations" class="slide level2">
 <h2>Strengths and Limitations</h2>
@@ -1375,6 +1848,27 @@ Piyush Chaudhari
 </ul>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li>My reading; the paper lists no limitations</li>
+<li><strong>Ignorability:</strong> if an unobserved <span class="math inline">\(U\)</span> drives both <span class="math inline">\(\mathbf{A}\)</span> and <span class="math inline">\(\mathbf{Y}\)</span>, then <span class="math inline">\(\mathbb{E}(\mathbf{Y}\mid\overline{\mathbf{H}},\mathbf{A}=\mathbf{a})\neq\mathbb{E}(\mathbf{Y}[\mathbf{a}]\mid\overline{\mathbf{H}})\)</span> for every estimator, balanced or not. Balancing removes the dependence of <span class="math inline">\(\mathbf{\Phi}\)</span> on <span class="math inline">\(\mathbf{A}\)</span>; it can’t remove the dependence of <span class="math inline">\(U\)</span> on <span class="math inline">\(\mathbf{A}\)</span></li>
+<li><strong>Uncertainty:</strong> <span class="math inline">\(G_Y\)</span> outputs a conditional mean; no predictive or epistemic intervals. MC dropout, ensembles or a distributional head would be natural add-ons</li>
+<li><strong>Autoregressive mean rollout</strong> approximates the G-formula only when dynamics are close to linear in <span class="math inline">\(\mathbf{Y}\)</span> (slide 8 note)</li>
+<li><strong>Static plans, discrete treatments:</strong> no dynamic regimes, no doses</li>
+<li><strong>Balance doesn’t dominate:</strong> see the <span class="math inline">\(\alpha=0\)</span> rows</li>
+<li>Speed-up ratios computed from Table 12</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="why-this-matters-for-clinical-data" class="slide level2">
 <h2>Why This Matters for Clinical Data</h2>
@@ -1403,6 +1897,25 @@ Piyush Chaudhari
 </div>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li><strong>Confounding by indication</strong> = treatment assigned because of prognostic factors, i.e.&nbsp;<span class="math inline">\(\overline{\mathbf{H}}\to\mathbf{A}\)</span> and <span class="math inline">\(\overline{\mathbf{H}}\to\mathbf{Y}\)</span></li>
+<li><strong>Checking overlap in practice:</strong> fit a propensity model <span class="math inline">\(\hat P(\mathbf{A}_t\mid\overline{\mathbf{H}}_t)\)</span>, look at the distribution of propensities per arm, and trim or flag histories with <span class="math inline">\(\hat P\)</span> near 0 or 1</li>
+<li><strong>Hidden confounding:</strong> sensitivity analysis (e.g.&nbsp;marginal sensitivity models that bound how much the true propensity can differ from the observed one) gives bounds rather than point estimates</li>
+<li><strong>Validating counterfactuals:</strong> reproduce known RCT effects (target-trial emulation), natural experiments, or semi-synthetic benchmarks built on our own covariates, as the paper does with MIMIC</li>
+<li><strong>Discussion hook:</strong> if a representation captured mechanisms (SMS), cross-site shift should change only a few parts of the model. Factual-RMSE gains alone don’t tell us whether that is happening</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="key-takeaways" class="slide level2">
 <h2>Key Takeaways</h2>
@@ -1430,6 +1943,25 @@ Piyush Chaudhari
 <div class="callout-pink">
 <p><strong>4.</strong> CT beats LSTM baselines, most clearly at long horizons and high confounding. The evidence for <em>counterfactual</em> correctness is still synthetic, and everything rests on no unobserved confounding</p>
 </div>
+<aside class="notes">
+<ul>
+<li><strong>1.</strong> The estimand is <span class="math inline">\(\mathbb{E}(\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}]\mid\overline{\mathbf{H}}_t)\)</span>; regression on observed treatments is biased for <span class="math inline">\(\tau&gt;1\)</span> because intermediate covariates are both mediators and confounders</li>
+<li><strong>2.</strong> Three streams with self- and cross-attention, clipped relative PE, causal masking, and a pooled <span class="math inline">\(\mathbf{\Phi}_t\)</span></li>
+<li><strong>3.</strong> CDC <span class="math inline">\(=\log d_a+\mathrm{KL}(U\|G_A)\)</span>: bounded, with the uniform as its unique target; its population optimum is a balanced <span class="math inline">\(\mathbf{\Phi}\)</span></li>
+<li><strong>4.</strong> Ablations: relative PE and EMA matter most; balancing helps only under strong confounding; real-world evaluation is factual only</li>
+<li>Backup slides follow appendices A–O for questions</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section>
 <section id="appendix" class="title-slide slide level1 center" data-background-color="#08080F">
@@ -1549,6 +2081,21 @@ Piyush Chaudhari
 </tbody>
 </table>
 </div>
+<aside class="notes">
+<ul>
+<li>Backup only. Use the table to jump during Q&amp;A</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="a-causal-diagram-and-g-computation" class="slide level2">
 <h2>A · Causal Diagram and G-Computation</h2>
@@ -1582,6 +2129,24 @@ Piyush Chaudhari
 </div>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li><strong>Fig. 3:</strong> <span class="math inline">\(\mathbf{U}_t\)</span> affects <span class="math inline">\(\mathbf{X}\)</span> and <span class="math inline">\(\mathbf{Y}\)</span> but has no arrow into <span class="math inline">\(\mathbf{A}\)</span>. That missing arrow <em>is</em> sequential ignorability in graph form</li>
+<li><strong>Reading the integral:</strong> the first factor is an ordinary regression of the final outcome on history, intermediate path and plan. The product is the probability of an intermediate path <span class="math inline">\((\mathbf{x}_j,\mathbf{y}_j)_{j=t+1}^{t+\tau-1}\)</span> when treatments follow the plan. Integrate the regression over that path distribution</li>
+<li>Each factor conditions on <em>planned</em> treatments <span class="math inline">\(\overline{\mathbf{a}}_{t:j-1}\)</span>, which is valid only because ignorability makes “observed under <span class="math inline">\(\mathbf{a}\)</span>” equal “would happen under <span class="math inline">\(\mathbf{a}\)</span>”</li>
+<li>G-Net estimates the path distribution and averages Monte Carlo rollouts. CT never writes the integral; it rolls forward with point predictions and relies on balance for the treatment comparison</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="b-the-wider-method-landscape-table-5" class="slide level2">
 <h2>B · The Wider Method Landscape (Table 5)</h2>
@@ -1697,6 +2262,22 @@ Piyush Chaudhari
 <p><strong>Why excluded:</strong> GP methods can’t use static covariates or multiple outcomes and don’t scale; SyncTwin handles one binary treatment at one time; DCRN needs a <em>stronger</em> ignorability. <strong>RL</strong> methods assume Markov states, but here the history grows with time</p>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li>C/SO/SI as on slide 9. <strong>Cov</strong> = ignorability given only current covariates (stronger: it ignores the rest of the history). <strong>CSI</strong> = continuous-time SI. <strong>DGM</strong> = assumes a parametric data-generating model</li>
+<li>Exclusions: GP methods don’t handle static covariates or multiple outcomes and scale as <span class="math inline">\(O(N^3)\)</span>; SyncTwin covers one binary treatment at one time; DCRN needs the stronger Cov assumption; RL methods assume a Markov state, but here the sufficient statistic is the growing history</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="c-inside-one-multi-input-block-eqs.-2539" class="slide level2">
 <h2>C · Inside One Multi-Input Block (Eqs. 25–39)</h2>
@@ -1752,6 +2333,26 @@ Piyush Chaudhari
 </div>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li><strong>Step 1:</strong> <span class="math inline">\(\tilde{\mathrm{A}}=\operatorname{LN}(\operatorname{MHA}(\mathrm{A},\mathrm{A},\mathrm{A})+\mathrm{A})\)</span>, self-attention with residual and LN</li>
+<li><strong>Step 2:</strong> queries from <span class="math inline">\(\tilde{\mathrm{A}}\)</span>, keys/values from <span class="math inline">\(\mathrm{X}\)</span> (and separately from <span class="math inline">\(\mathrm{Y}\)</span>). The output has the treatment stream’s length, with information pulled from the other stream</li>
+<li><strong>Step 3:</strong> <span class="math inline">\(\tilde{\tilde{\mathrm{A}}}=\tilde{\mathrm{A}}_\mathrm{X}+\tilde{\mathrm{A}}_\mathrm{Y}+\mathbf{1}\tilde{\mathbf{V}}^\top\)</span>. <span class="math inline">\(\mathbf{1}\tilde{\mathbf{V}}^\top\)</span> is the <span class="math inline">\(T\times d_h\)</span> matrix with <span class="math inline">\(\tilde{\mathbf{V}}\)</span> repeated on every row</li>
+<li><strong>Step 4:</strong> position-wise <span class="math inline">\(\operatorname{FF}(\mathbf{h})=W_2\operatorname{ReLU}(W_1\mathbf{h}+b_1)+b_2\)</span> with residual and LN</li>
+<li>Notation trap: <span class="math inline">\(V(\cdot)\)</span> is the value map; <span class="math inline">\(\mathbf{V}\)</span> is static covariates</li>
+<li>The diagram is my drawing from the equations</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="d-absolute-vs.-relative-positional-encoding" class="slide level2">
 <h2>D · Absolute vs.&nbsp;Relative Positional Encoding</h2>
@@ -1792,6 +2393,24 @@ Piyush Chaudhari
 </div>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li><strong>Sinusoids:</strong> dimension pair <span class="math inline">\(j\)</span> has frequency <span class="math inline">\(1/10000^{2j/d_h}\)</span>, from fast (small <span class="math inline">\(j\)</span>) to slow (large <span class="math inline">\(j\)</span>), like clock hands. A shift by <span class="math inline">\(k\)</span> steps is a fixed rotation of each <span class="math inline">\((\sin,\cos)\)</span> pair, so offsets are linearly recoverable</li>
+<li><strong>Absolute PE</strong> is added once at the input; relative PE enters every attention layer through keys and values</li>
+<li><strong>Learned absolute PE</strong> needs <span class="math inline">\(T\times d_h\)</span> parameters and has no vector for positions <span class="math inline">\(&gt;T\)</span></li>
+<li>The non-trainable relative variant applies the same sinusoids to the offset <span class="math inline">\(j-i\)</span>; it does as well as learned relative PE (<span class="math inline">\(-0.03\)</span>), so the relative-vs-absolute choice is what matters</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="e-the-training-loop-algorithm-1" class="slide level2">
 <h2>E · The Training Loop (Algorithm 1)</h2>
@@ -1818,6 +2437,24 @@ Piyush Chaudhari
 <p><span class="math inline">\(\alpha_e\)</span> rises from 0 toward <span class="math inline">\(\alpha=0.01\)</span> over epochs <span class="math inline">\(e=1,\dots,n_e\)</span>, so the model first learns to predict, then to balance</p>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li>Order per iteration: <span class="math inline">\(G_Y\)</span> step, then representation step (against the EMA classifier), EMA update of <span class="math inline">\(\theta_Y,\theta_R\)</span>, then classifier step (on the EMA representation), EMA update of <span class="math inline">\(\theta_A\)</span></li>
+<li>Each player sees the opponent’s <strong>smoothed</strong> parameters, which damps the oscillation of simultaneous adversarial updates</li>
+<li>Written as SGD; actual optimizer is Adam</li>
+<li><strong>Warm-up:</strong> at <span class="math inline">\(e=0\)</span> the bracket is <span class="math inline">\(2/2-1=0\)</span>; at <span class="math inline">\(e/n_e=0.3\)</span> it’s <span class="math inline">\(2/(1+e^{-3})-1\approx0.905\)</span>; it tends to 1. Same schedule for CRN’s <span class="math inline">\(\lambda\)</span> (from Ganin &amp; Lempitsky, 2015)</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="f-proof-sketch-of-theorem-4.1-appendix-f" class="slide level2">
 <h2>F · Proof Sketch of Theorem 4.1 (Appendix F)</h2>
@@ -1844,6 +2481,25 @@ Piyush Chaudhari
 </div>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li><span class="math inline">\(\pi_j\)</span> renamed from the paper’s <span class="math inline">\(\alpha_j\)</span> to avoid clashing with the CDC weight</li>
+<li><strong>Step 1 derivation:</strong> pointwise in <span class="math inline">\(x'\)</span>, maximize <span class="math inline">\(\sum_j\pi_jP^\Phi_j(x')\log g_j\)</span> subject to <span class="math inline">\(\sum_jg_j=1\)</span>. The Lagrangian gives <span class="math inline">\(g_j\propto\pi_jP^\Phi_j(x')\)</span>, i.e.&nbsp;Bayes’ rule</li>
+<li><strong>Step 2:</strong> <span class="math inline">\(\log G_A^{*j}=\log\pi_j+\log P^\Phi_j-\log P^\Phi\)</span>; take <span class="math inline">\(\mathbb{E}_{P^\Phi}\)</span> to get <span class="math inline">\(\log\pi_j-\mathrm{KL}(P^\Phi\|P^\Phi_j)\)</span></li>
+<li><strong>KL asymmetry:</strong> <span class="math inline">\(\mathrm{KL}(P\|Q)=\mathbb{E}_P[\log P/Q]\)</span> heavily penalizes <span class="math inline">\(Q\approx0\)</span> where <span class="math inline">\(P&gt;0\)</span>. Here <span class="math inline">\(P\)</span> is the mixture, so the objective especially punishes regions where one arm has no mass (the overlap failure again)</li>
+<li>“No stopping point” for GR is my reading of its instability; the paper shows it empirically</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="g-how-the-baselines-work-appendix-g" class="slide level2">
 <h2>G · How the Baselines Work (Appendix G)</h2>
@@ -1868,6 +2524,24 @@ Piyush Chaudhari
 </div>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li><strong>Stabilized weights:</strong> the denominator <span class="math inline">\(f(\mathbf{A}_n\mid\overline{\mathbf{H}}_n)\)</span> removes history-driven assignment; the numerator <span class="math inline">\(f(\mathbf{A}_n\mid\overline{\mathbf{A}}_{n-1})\)</span> keeps weights centred near 1 to reduce variance. Truncation at the 1st/99th percentiles trades a little bias for much less variance</li>
+<li><strong>CRN loss:</strong> <span class="math inline">\(\|\mathbf{Y}_{t+1}-G_Y\|^2-\lambda\,\mathrm{CE}\)</span>. The gradient-reversal layer is the identity going forward and multiplies the gradient by <span class="math inline">\(-\lambda\)</span> going backward, so <span class="math inline">\(G_A\)</span> minimizes CE while <span class="math inline">\(\mathbf{\Phi}\)</span> maximizes it</li>
+<li><strong>G-Net:</strong> samples <span class="math inline">\(\mathbf{X}_{t+k}=\hat{\mathbb{E}}(\cdot)+\text{residual}\)</span>, with residuals drawn from a 10% holdout; mean of <span class="math inline">\(M=50\)</span> rollouts</li>
+<li>Same tuning budget for every model</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="h-hyperparameter-tuning-tables-67" class="slide level2">
 <h2>H · Hyperparameter Tuning (Tables 6–7)</h2>
@@ -1961,6 +2635,24 @@ Piyush Chaudhari
 </div>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li><span class="math inline">\(C=\max\{d_a,d_y,d_x,d_v\}\)</span>, so hidden sizes scale with the input width</li>
+<li>50 random draws per model, selected by <strong>factual</strong> validation RMSE. Model selection therefore never directly targets counterfactual error, the realistic constraint for real data</li>
+<li>CT gets ~60% more epochs (EMA slows convergence) and smaller batches (attention memory is <span class="math inline">\(O(T^2)\)</span> and the masked copies double the batch)</li>
+<li><span class="math inline">\(d_h\)</span> rounded up to a multiple of <span class="math inline">\(n_h\)</span> because there is no output projection</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="i-edct-the-single-subnetwork-ablation" class="slide level2">
 <h2>I · EDCT: The Single-Subnetwork Ablation</h2>
@@ -1989,6 +2681,23 @@ Piyush Chaudhari
 <p><strong>Result:</strong> with GR it only matches CRN and is unstable; even with CDC it loses to CT at <span class="math inline">\(\tau=6,\gamma=4\)</span> (+0.23). The three-stream design matters</p>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li><strong>Encoder input:</strong> <span class="math inline">\(\mathbf{h}^0_t=\operatorname{Linear}(\operatorname{Concat}(\mathbf{A}_{t-1},\mathbf{Y}_t,\mathbf{X}_t,\mathbf{V}))\)</span>, so all modalities share one embedding and one attention pattern</li>
+<li><strong>Decoder:</strong> input <span class="math inline">\(\operatorname{Linear}(\operatorname{Concat}(\mathbf{a}_{t-1},\hat{\mathbf{Y}}_t,\mathbf{V}))\)</span>; cross-attends to the encoder’s <span class="math inline">\(\overline{\mathbf{\Phi}}_t\)</span>, hence <span class="math inline">\(d_h=d_r\)</span></li>
+<li>Two-stage like CRN. Same transformer ingredients as CT, so the gap to CT (<span class="math inline">\(+0.23\)</span>) isolates the effect of separate streams</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="j-the-tumor-growth-simulator-appendix-j" class="slide level2">
 <h2>J · The Tumor Growth Simulator (Appendix J)</h2>
@@ -2012,6 +2721,25 @@ Piyush Chaudhari
 <p>Tuned separately for every <span class="math inline">\(\gamma\)</span> on 1,000 factual validation series; 5 seeds</p>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li>Bracket = per-step growth factor: next volume = (1 + net rate) × current volume</li>
+<li><span class="math inline">\(\rho\log(K/\mathbf{Y}_t)\)</span>: Gompertz growth, zero at carrying capacity <span class="math inline">\(K\)</span>. <span class="math inline">\(\beta_cC_t\)</span>: chemo kill proportional to drug concentration, which decays exponentially between doses. <span class="math inline">\(\alpha_rd_t+\beta_rd_t^2\)</span>: linear-quadratic radiation response, immediate</li>
+<li><span class="math inline">\(\beta_c,\alpha_r,\beta_r\)</span> drawn per patient from a 3-component mixture; the component index is the static covariate. This creates treatment-effect heterogeneity the model must learn from <span class="math inline">\(\mathbf{V}\)</span></li>
+<li><strong>Assignment:</strong> <span class="math inline">\(\sigma\big(\frac{\gamma}{D_{\max}}(\overline{D}_{15}-D_{\max}/2)\big)\)</span>. The argument is 0 when the mean diameter is half the max; <span class="math inline">\(\gamma\)</span> is the slope</li>
+<li>Treatments coded as one 4-level categorical (none/chemo/radio/both)</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="j-fig.-2-all-three-settings" class="slide level2">
 <h2>J · Fig. 2: All Three Settings</h2>
@@ -2071,6 +2799,25 @@ Piyush Chaudhari
 <p>In (a), CT, CT (<span class="math inline">\(\alpha=0\)</span>) and CRN are nearly tied. The gap opens in (b) and (c), especially for <span class="math inline">\(\gamma\ge3\)</span>: CT’s advantage is a <strong>multi-step</strong> advantage</p>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li><ol type="a">
+<li>one-step: CT, CT (<span class="math inline">\(\alpha=0\)</span>) and CRN nearly coincide; one-step prediction needs little extrapolation</li>
+</ol></li>
+<li>(b), (c) <span class="math inline">\(\tau=6\)</span>: gaps open for <span class="math inline">\(\gamma\ge3\)</span>. The advantage is a multi-step one</li>
+<li>MSMs degrade fastest with <span class="math inline">\(\gamma\)</span>: linear outcome model + increasingly extreme weights</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="j-one-step-and-single-sliding-results-tables-9-11" class="slide level2">
 <h2>J · One-Step and Single-Sliding Results (Tables 9, 11)</h2>
@@ -2225,6 +2972,23 @@ Piyush Chaudhari
 <div class="callout-pink">
 <p>Two things the main tables hide: at one step the CDC loss gives <strong>no gain</strong> (CT (<span class="math inline">\(\alpha=0\)</span>) is best at <span class="math inline">\(\gamma=1,3,4\)</span>), and in the single-sliding setting at <span class="math inline">\(\gamma=4\)</span>, <strong>RMSNs beat CT for</strong> <span class="math inline">\(\tau\le3\)</span>. CT wins at the longest horizons, where CRN degrades sharply</p>
 </div>
+<aside class="notes">
+<ul>
+<li><strong>One-step:</strong> CT vs CT (<span class="math inline">\(\alpha=0\)</span>) differ by ≤0.02, within seed noise; CDC brings no one-step gain</li>
+<li><strong>Single sliding at</strong> <span class="math inline">\(\gamma=4\)</span>: RMSNs best for <span class="math inline">\(\tau\le3\)</span>. One possible reason (my reading): with a single treatment, the IPTW product has few non-trivial factors at short horizons, so weights stay well-behaved; as <span class="math inline">\(\tau\)</span> grows the product variance grows (0.94 → 1.58)</li>
+<li>CRN degrades 1.11 → 1.83 with <span class="math inline">\(\tau\)</span>; CT stays nearly flat 1.01 → 1.29</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="j-random-trajectories-at-every-horizon-table-10" class="slide level2">
 <h2>J · Random Trajectories at Every Horizon (Table 10)</h2>
@@ -2388,6 +3152,23 @@ Piyush Chaudhari
 <p>Errors <em>fall</em> with <span class="math inline">\(\tau\)</span> here: treatment shrinks tumors, and small volumes are easier to predict. Standard deviations at <span class="math inline">\(\gamma=4\)</span> are large (≈ 0.25–0.4)</p>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li><span class="math inline">\(\gamma=0\)</span>: CT and CT (<span class="math inline">\(\alpha=0\)</span>) within 0.01, as expected: with randomized assignment <span class="math inline">\(P^\Phi_j\)</span> are already equal, so <span class="math inline">\(L_{\text{conf}}\)</span> is near its minimum from the start</li>
+<li><span class="math inline">\(\gamma=4\)</span>: CT beats CT (<span class="math inline">\(\alpha=0\)</span>) by 0.03–0.07 at every horizon, the paper’s cleanest evidence that the balancing term itself helps</li>
+<li>Sds ≈0.25–0.4 at <span class="math inline">\(\gamma=4\)</span>, so per-horizon gaps to the runner-up are within one sd</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="k-the-semi-synthetic-simulator-appendix-k" class="slide level2">
 <h2>K · The Semi-Synthetic Simulator (Appendix K)</h2>
@@ -2408,6 +3189,25 @@ Piyush Chaudhari
 <p><strong>Evaluation:</strong> <span class="math inline">\(d_a=3\)</span>, <span class="math inline">\(d_y=2\)</span>; one step: all <span class="math inline">\(2^3=8\)</span> counterfactuals; multi-step (<span class="math inline">\(\tau_{\max}=10\)</span>): 10 random plans per patient and time step. Tuned on 200 validation patients; RMSE on standardized outcomes; 5 seeds with the GP draws held fixed</p>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li><span class="math inline">\(j\)</span> indexes outcomes (<span class="math inline">\(d_y=2\)</span>), <span class="math inline">\(l\)</span> treatments (<span class="math inline">\(d_a=3\)</span>)</li>
+<li><strong>Eq. 70:</strong> B-spline trend (rapid decline / mild decline / stable) + GP draw <span class="math inline">\(g^j(t)\)</span> (Matérn kernel, a random smooth wiggle) + <span class="math inline">\(f^j_Z(\mathbf{X}_t)\)</span>, a random function of real vitals via random Fourier features + small noise</li>
+<li><strong>Eq. 71:</strong> <span class="math inline">\(\overline{A}_{T_l}(\overline{\mathbf{Y}}_{t-1})\)</span> = mean of the last <span class="math inline">\(T_l\)</span> outcomes. Treatment probability rises with recent outcomes and vitals, which is the confounding</li>
+<li><strong>Eq. 73:</strong> effect window <span class="math inline">\(w^l\)</span>, inverse-square decay, scaled by <span class="math inline">\(p\)</span>, combined across treatments via <span class="math inline">\(\min\)</span>; <span class="math inline">\(\beta_{lj}\in\{c,0\}\)</span> gives sparse treatment–outcome links. The printed denominator <span class="math inline">\((w^l-i)^2\)</span> presumably means decay in <span class="math inline">\(t-i\)</span></li>
+<li>Evaluation: one step = all <span class="math inline">\(2^3=8\)</span> combinations; multi-step = 10 random plans per patient and origin, <span class="math inline">\(\tau_{\max}=10\)</span></li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="l-real-world-protocol-appendix-l" class="slide level2">
 <h2>L · Real-World Protocol (Appendix L)</h2>
@@ -2428,6 +3228,23 @@ Piyush Chaudhari
 </div>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li><span class="math inline">\(d_x=25\)</span>, <span class="math inline">\(d_v=44\)</span> (one-hot), <span class="math inline">\(d_a=2\)</span>, <span class="math inline">\(d_y=1\)</span>; hourly, forward/backward fill, standardized</li>
+<li>Rolling origin with <span class="math inline">\(\tau_{\max}=5\)</span>: slide the origin along each sub-trajectory, mask covariates after it, predict <span class="math inline">\(\tau\)</span> ahead, report error in mmHg</li>
+<li>Actual future treatments are fed in, so this estimates the factual conditional mean, not a counterfactual</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="m-model-size-table-13" class="slide level2">
 <h2>M · Model Size (Table 13)</h2>
@@ -2522,6 +3339,22 @@ Piyush Chaudhari
 <p>Sizes come from separate tuning per model, so they reflect what each search preferred, not a controlled comparison at equal size</p>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li>On MIMIC: CT 45K vs.&nbsp;151K–477K (semi-synthetic) and 69K vs.&nbsp;219K–947K (real), i.e.&nbsp;3–14× smaller than the other neural models</li>
+<li>So the gains aren’t from extra capacity. But the sizes are each search’s preference, not a matched-size comparison</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="n-learned-representations-fig.-5" class="slide level2">
 <h2>N · Learned Representations (Fig. 5)</h2>
@@ -2564,6 +3397,23 @@ Piyush Chaudhari
 </div>
 </div>
 </div>
+<aside class="notes">
+<ul>
+<li>Same 6,000 <span class="math inline">\(\mathbf{\Phi}_t\)</span> points in both panels</li>
+<li>Goal in one line: <span class="math inline">\(P(\mathbf{A}\mid\mathbf{\Phi})\approx P(\mathbf{A})\)</span> (mixed in a) while <span class="math inline">\(\mathbb{E}(\mathbf{Y}_{t+1}\mid\mathbf{\Phi},\mathbf{A})\)</span> varies smoothly (gradient in b)</li>
+<li>Where (b) is yellow (large tumors), (a) separates: <span class="math inline">\(P(\text{untreated}\mid\text{large})\approx0\)</span> at <span class="math inline">\(\gamma=4\)</span>, so there is no support to balance against</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 <!-- ------------------------------------------------------------------------
 
 ## Further Reading
