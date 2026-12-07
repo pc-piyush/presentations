@@ -213,7 +213,7 @@ Yesterday's vasopressor raised today's blood pressure. Today's blood pressure no
 **The idea.** For patient $i$ at each time step $t=1,\dots,T^{(i)}$ the data contain:
 
 | Symbol | Meaning | Paper's own example (COVID-19 ICU) |
-|-----------------|-----------------|---------------------------------------|
+|------------------|------------------|------------------------------------|
 | $\mathbf{X}_t\in\mathbb{R}^{d_x}$ | $d_x$ time-varying covariates | blood pressure, heart rate |
 | $\mathbf{A}_t\in\{a_1,\dots,a_{d_a}\}$ | a categorical treatment with $d_a$ options | ventilation |
 | $\mathbf{Y}_t\in\mathbb{R}^{d_y}$ | $d_y$ outcomes | respiratory frequency |
@@ -277,7 +277,7 @@ Input: everything we know about the patient so far, plus a proposed treatment sc
 **The idea.** The four baselines, as described in the paper's related work and Appendix G, with the "Training" column taken from the runtime table (Table 12):
 
 | Method | How it handles time-varying confounding | Backbone | Training |
-|--------------|-------------------------------|--------------|--------------|
+|----------------|------------------------|----------------|----------------|
 | **MSMs** (marginal structural models) | IPTW from logistic propensity models; linear outcome model | linear / logistic | 2 logistic regressions + 1 linear regression |
 | **RMSNs** (recurrent MSMs) | IPTW, with two propensity networks; weights used to train prediction networks | LSTM encoder–decoder | multi-stage |
 | **CRN** (counterfactual recurrent network) | adversarial balanced representations via **gradient reversal** | LSTM encoder–decoder | 2-stage |
@@ -844,7 +844,7 @@ A divider slide. Everything after it is backup material. In the reveal.js deck t
 A map from each of the paper's appendices to its backup slide.
 
 | Appendix | Topic | Slide |
-|:----------:|------------------------------------------------|:----------:|
+|:--------------:|---------------------------------------|:--------------:|
 | A | Assumptions for identification, causal diagram, G-computation | 31 |
 | B | The wider method landscape (Table 5) | 32 |
 | C | The full equations of one transformer block | 33 |

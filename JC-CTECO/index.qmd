@@ -65,6 +65,14 @@ format:
 **The goal: get the top rows' capabilities with the bottom row's learnability**
 :::
 
+::: {.notes}
+- **Seeing vs. doing, formally.** $P(Y\mid X=x)$ averages $Y$ over units where $X$ *happened* to equal $x$. $P(Y\mid do(X=x))$ replaces $X$'s own mechanism with the constant $x$, deleting every arrow into $X$
+- They differ whenever there is a back-door path $X\leftarrow Z\to Y$. With $Z$ observed: $P(Y\mid do(x))=\sum_z P(Y\mid x,z)\,P(z)$. Note $P(z)$, not $P(z\mid x)$: that swap is the whole difference between conditioning and intervening
+- **ICM:** the joint factorizes causally as $P(X_1,\dots,X_n)=\prod_i P(X_i\mid\mathbf{PA}_i)$, and changing one factor tells you nothing about the others
+- **SMS:** a distribution shift changes only a few of those factors. In the causal factorization the shift is *sparse*; in an arbitrary entangled factorization (e.g. $P(\text{cause}\mid\text{effect})$) the same shift spreads over many terms
+- **Ladder:** rung 1 = associations $P(Y\mid X)$, rung 2 = interventions $P(Y\mid do(X))$, rung 3 = unit-level counterfactuals. Keep this in mind for slide 4
+:::
+
 ------------------------------------------------------------------------
 
 ## From CRL to the Causal Transformer
@@ -81,6 +89,14 @@ Today's paper is one concrete instance of that agenda, in a narrower clinical se
 
 ::: callout-pink
 The key difference: CT **does not learn causal variables**. $\mathbf{X}$, $\mathbf{A}$, $\mathbf{Y}$ and the causal graph are given; representation learning is used only to *adjust for confounding*. It is causal inference *with* deep representations, not causal representation learning
+:::
+
+::: {.notes}
+- **Notation bridge.** Potential outcome $\mathbf{Y}[\mathbf{a}]$ = the outcome under treatment $\mathbf{a}$. Under the assumptions on slide 9, $\mathbb{E}(\mathbf{Y}[\mathbf{a}]\mid\overline{\mathbf{H}})=\mathbb{E}(\mathbf{Y}\mid do(\mathbf{A}=\mathbf{a}),\overline{\mathbf{H}})$: same object, Rubin vs. Pearl notation
+- The plan $\overline{\mathbf{a}}_{t:t+\tau-1}$ is a **static (open-loop) regime**: the whole sequence is fixed at time $t$, not a policy that reacts to future covariates
+- **Invariance ↔ balance.** "Balanced" means $P(\mathbf{\Phi}_t\mid\mathbf{A}_t=a_j)$ is the same for every $j$, i.e. $\mathbf{\Phi}_t\perp\!\!\!\perp\mathbf{A}_t$. Domain adaptation asks for the same thing with "treatment arm" replaced by "source vs. target domain"
+- **Ignorability in graph terms:** no arrow from an unobserved variable into $\mathbf{A}_t$ that also reaches $\mathbf{Y}$
+- Pink box: CT takes $\mathbf{X},\mathbf{A},\mathbf{Y}$ and the graph as given. Representation learning is a tool for estimation, not for discovering variables
 :::
 
 ------------------------------------------------------------------------
@@ -109,6 +125,14 @@ The hierarchy from the CRL paper (Table I), with today's model added
 :::
 :::::
 
+::: {.notes}
+- The CT row is **my placement**, not a claim from either paper
+- **Rung 3 (counterfactual)** conditions on the unit's *post-treatment* evidence: e.g. $\mathbb{E}(\mathbf{Y}[\mathbf{a}']\mid\mathbf{A}=\mathbf{a},\mathbf{Y}=\mathbf{y},\overline{\mathbf{H}})$. Computing it needs an SCM: abduction (posterior over the noise $\mathbf{U}$ given what happened), action (set $\mathbf{a}'$), prediction
+- **CT's target** $\mathbb{E}(\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}]\mid\overline{\mathbf{H}}_t)$ conditions only on pre-decision history, so it is rung 2: an interventional expectation, averaged over all patients with that history
+- Subtlety if asked: under sequential ignorability, additionally conditioning on the factual $\mathbf{A}_t$ alone does *not* change the expectation (since $\mathbf{A}_t\perp\!\!\!\perp\mathbf{Y}[\mathbf{a}]\mid\overline{\mathbf{H}}_t$). What makes something genuinely rung 3 is conditioning on the observed outcome under the factual treatment
+- "Predict under intervention" only for $do(\mathbf{A})$; there is no way to intervene on $\mathbf{X}$ or $\mathbf{Y}$
+:::
+
 ------------------------------------------------------------------------
 
 ## Paper at a Glance
@@ -128,6 +152,13 @@ Two contributions:
 1.  A multi-input transformer architecture with separate subnetworks for **covariates, treatments and outcomes**, trained end-to-end in a single stage
 
 2.  The **CDC loss**: learn representations predictive of the next outcome but *non-predictive* of the current treatment, with a theorem showing this yields balanced representations
+
+::: {.notes}
+- **Why LSTMs struggle with long range.** $h_t=f(h_{t-1},x_t)$, so the gradient from step $t$ back to step $s$ is a product of $t-s$ Jacobians $\prod\partial h_k/\partial h_{k-1}$, which tends to vanish or explode. The path length between two positions is $O(t-s)$
+- **Attention** connects any two positions with path length $O(1)$ per layer. Cost is $O(T^2)$ per layer, which is fine here since $T\le 100$
+- Contribution 2 in symbols: learn $\mathbf{\Phi}_t$ such that $G_Y(\mathbf{\Phi}_t,\mathbf{A}_t)\approx\mathbf{Y}_{t+1}$ while $\mathbf{\Phi}_t\perp\!\!\!\perp\mathbf{A}_t$
+- "Single stage, end-to-end": one network and one training run covers both $\tau=1$ and $\tau>1$, vs. CRN/RMSN's separate encoder and decoder trainings
+:::
 
 ------------------------------------------------------------------------
 
@@ -155,6 +186,13 @@ Personalized medicine needs **counterfactual outcomes over time**, estimated fro
 
 ::: callout-pink
 State of the art in 2022 (RMSNs, CRN, G-Net) handles confounding, but every one of them is built on shallow LSTM encoder–decoders
+:::
+
+::: {.notes}
+- **Where naive regression goes wrong, precisely.** For one step, ignorability + consistency give $\mathbb{E}(\mathbf{Y}_{t+1}[\mathbf{a}]\mid\overline{\mathbf{H}}_t)=\mathbb{E}(\mathbf{Y}_{t+1}\mid\overline{\mathbf{H}}_t,\mathbf{A}_t=\mathbf{a})$, so a flexible regression is *identified*. The practical problem is **covariate shift**: the model is fit mostly on histories where $\mathbf{a}$ was actually given, and must extrapolate to histories where it rarely was
+- **For multiple steps** it is a bias, not just variance: $\mathbb{E}(\mathbf{Y}_{t+\tau}\mid\overline{\mathbf{H}}_t,\overline{\mathbf{A}}_{t:t+\tau-1}=\overline{\mathbf{a}})\neq\mathbb{E}(\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}]\mid\overline{\mathbf{H}}_t)$, because the future treatments in the data were chosen based on intermediate covariates you are not conditioning on (next slide)
+- Example: vasopressors are given *because* BP is low, so $\mathbb{E}(\text{BP}\mid\text{vaso}=1)$ is low even if the drug raises BP
+- RCTs give $\mathbb{E}(\mathbf{Y}[\mathbf{a}])$ (population average, fixed regimen); here we want the history-conditional version for an arbitrary plan
 :::
 
 ------------------------------------------------------------------------
@@ -223,6 +261,16 @@ State of the art in 2022 (RMSNs, CRN, G-Net) handles confounding, but every one 
 Standard regression can't get both right. This is why the field uses IPTW (MSMs, RMSNs), G-computation (G-Net) or **balanced representations** (CRN, CT)
 :::
 
+::: {.notes}
+- **Target:** $\mathbb{E}(Y_{t+2}[a_t,a_{t+1}])$. Two paths through $X_{t+1}$: the causal path $A_t\to X_{t+1}\to Y_{t+2}$ (part of $A_t$'s effect) and the back-door path $A_{t+1}\leftarrow X_{t+1}\to Y_{t+2}$
+- **Condition on** $X_{t+1}$ (regress $Y_{t+2}$ on $X_t,A_t,X_{t+1},A_{t+1}$): blocks the back door but also the causal path, so you lose part of $A_t$'s effect. Worse, if unobserved noise $U$ affects both $X_{t+1}$ and $Y$, then $X_{t+1}$ is a **collider** on $A_t\to X_{t+1}\leftarrow U\to Y$, and conditioning *opens* a spurious path
+- **Don't condition:** the back door through $X_{t+1}$ stays open, so $A_{t+1}$ is confounded
+- **G-formula** resolves it by conditioning *and then integrating out* the mediator under the plan: $\sum_{x}\mathbb{E}(Y_{t+2}\mid x_t,a_t,x,a_{t+1})\,P(X_{t+1}=x\mid x_t,a_t)$
+- **IPTW** weights each patient by $w=\prod_k 1/P(A_k\mid\overline{H}_k)$, which creates a pseudo-population where treatment is independent of history
+- **Balanced representations** aim to make $\mathbf{\Phi}_t\perp\!\!\!\perp\mathbf{A}_t$ at every step
+- Diagram simplified from Fig. 3, which also has unobserved $\mathbf{U}_t$ with no arrow into treatment
+:::
+
 ------------------------------------------------------------------------
 
 ## Problem Formulation
@@ -244,6 +292,16 @@ $$\mathbb{E}\big(\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}_{t:t+\tau-1}]\;\big|\
 
 ::: callout
 **Target:** the expected potential outcome $\tau$ steps ahead under a chosen treatment plan $\overline{\mathbf{a}}_{t:t+\tau-1}$, given everything observed so far. CT learns it as a function $g(\tau,\overline{\mathbf{a}}_{t:t+\tau-1},\overline{\mathbf{H}}_t)$
+:::
+
+::: {.notes}
+- Dimensions: $d_x$ covariates (25 in MIMIC), $d_a$ treatment categories (one-hot), $d_y$ outcomes, $\mathbf{V}$ static. Overline = whole sequence up to that index
+- History stops at $\mathbf{A}_{t-1}$: $\mathbf{A}_t$ is the decision being evaluated, so it is an *input* to the query, not part of the history
+- Lowercase $\overline{\mathbf{a}}_{t:t+\tau-1}=(\mathbf{a}_t,\dots,\mathbf{a}_{t+\tau-1})$ is a chosen constant sequence. $\mathbf{Y}_{t+\tau}[\cdot]$ is the outcome $\tau$ steps after the origin if the plan is followed
+- The estimand is a **conditional mean**, so squared loss is the right training loss: the minimizer of $\mathbb{E}\|\mathbf{Y}-g\|^2$ is $\mathbb{E}(\mathbf{Y}\mid\cdot)$
+- $g(\tau,\overline{\mathbf{a}},\overline{\mathbf{H}}_t)$ is one function for all $\tau$, implemented **autoregressively**: predict $\hat{\mathbf{Y}}_{t+1}$, feed it back, predict $\hat{\mathbf{Y}}_{t+2}$, and so on
+- Caveat for the autoregressive rollout: feeding back $\hat{\mathbf{Y}}$ (a conditional mean) rather than sampling is exact only if the dynamics are linear in $\mathbf{Y}$; otherwise it is an approximation to the G-formula integral
+- The paper's own §3 example is a COVID ICU (outcome: respiratory frequency); BP here matches the real-world experiment
 :::
 
 ------------------------------------------------------------------------
@@ -284,6 +342,15 @@ $\mathbf{A}_t \perp\!\!\!\perp \mathbf{Y}_{t+1}[\mathbf{a}_t] \mid \overline{\ma
 - Assumption 3 is **untestable** and does the heavy lifting on real EHR data
 :::
 
+::: {.notes}
+- **Identification chain for one step:**
+  $\mathbb{E}(\mathbf{Y}_{t+1}[\mathbf{a}]\mid\overline{\mathbf{H}}_t)\overset{\text{(3)}}{=}\mathbb{E}(\mathbf{Y}_{t+1}[\mathbf{a}]\mid\overline{\mathbf{H}}_t,\mathbf{A}_t=\mathbf{a})\overset{\text{(1)}}{=}\mathbb{E}(\mathbf{Y}_{t+1}\mid\overline{\mathbf{H}}_t,\mathbf{A}_t=\mathbf{a})$, and (2) guarantees the conditioning event has positive probability so the last term is defined
+- For multiple steps you apply this recursively, integrating over intermediate $\mathbf{X},\mathbf{Y}$; that gives the G-computation formula (backup A)
+- **Overlap** written as $0<P<1$ for every treatment and every history with positive probability. In practice it fails as near-violations: propensities close to 0 or 1 make IPTW weights explode and leave balancing with nothing to match against
+- **Ignorability** $\mathbf{A}_t\perp\!\!\!\perp\mathbf{Y}_{t+1}[\mathbf{a}_t]\mid\overline{\mathbf{H}}_t$: given the record, the treatment choice carries no extra information about potential outcomes
+- Testability: overlap can be checked with a fitted propensity model; ignorability involves unobserved potential outcomes, so it is untestable. The standard response is **sensitivity analysis** (how strong would hidden confounding need to be to change the conclusion?). The paper does not do this
+:::
+
 ------------------------------------------------------------------------
 
 ## Where CT Sits
@@ -300,6 +367,14 @@ $\mathbf{A}_t \perp\!\!\!\perp \mathbf{Y}_{t+1}[\mathbf{a}_t] \mid \overline{\ma
 CT keeps CRN's idea (balanced representations) but changes **both** the backbone and the adversarial loss. The ablations test which change matters
 :::
 
+::: {.notes}
+- **MSMs:** stabilized weights $SW=\prod_n f(\mathbf{A}_n\mid\overline{\mathbf{A}}_{n-1})/\prod_n f(\mathbf{A}_n\mid\overline{\mathbf{H}}_n)$, then a weighted linear outcome model. Variance of the product grows with $\tau$, which is why they degrade at long horizons
+- **RMSNs:** the same weights estimated by two LSTM propensity networks; encoder trained with one-step weights, decoder with $\tau_{\max}$-step weights. Three trainings in sequence = "multi-stage"
+- **CRN:** loss $\|\mathbf{Y}_{t+1}-G_Y\|^2-\lambda\,\mathrm{CE}(G_A(\mathbf{\Phi}_t),\mathbf{A}_t)$ with a gradient-reversal layer, so $\mathbf{\Phi}$ *maximizes* the classifier's cross-entropy
+- **G-Net:** one LSTM predicts $\mathbb{E}(\mathbf{X}_{t+1},\mathbf{Y}_{t+1}\mid\cdot)$; samples are made by adding held-out residuals; averages $M=50$ rollouts. That is a Monte Carlo estimate of the G-formula integral
+- **CT** keeps CRN's estimator family (balanced representations) and changes two independent things: the backbone and the adversarial loss. The ablation separates them
+:::
+
 ------------------------------------------------------------------------
 
 ## Causal Transformer: Overview
@@ -314,6 +389,14 @@ Fig. 1 of the paper. Treatments / interventions (blue), outcomes / predictions (
 
 ::: callout
 Three parallel transformer subnetworks fused by $B$ stacked multi-input blocks with **cross-attention**. Their outputs are pooled into a balanced representation $\mathbf{\Phi}_t$, which feeds an outcome head $G_Y$ and a treatment classifier $G_A$
+:::
+
+::: {.notes}
+- **Shapes.** Each stream is a $T\times d_h$ matrix (one row per time step). $B$ blocks map three such matrices to three such matrices. Pooling gives $\mathbf{\Phi}_t\in\mathbb{R}^{d_r}$ per step
+- **Heads.** $G_Y:\mathbb{R}^{d_r+d_a}\to\mathbb{R}^{d_y}$ and $G_A:\mathbb{R}^{d_r}\to\Delta^{d_a-1}$ (softmax over treatments). Both are one-hidden-layer networks with $n_{\text{FC}}$ units
+- **Inference for** $\tau$ **steps.** Origin at $t$. Step $k$: the treatment stream gets $\mathbf{a}_{t+k}$, the outcome stream gets the previous prediction $\hat{\mathbf{Y}}_{t+k}$, compute $\mathbf{\Phi}_{t+k}$, then $\hat{\mathbf{Y}}_{t+k+1}=G_Y(\mathbf{\Phi}_{t+k},\mathbf{a}_{t+k})$. Repeat. The covariate stream receives nothing new after $t$
+- $G_A$ is used only in training; at inference only $G_Y$ matters
+- Figure omits LN and residuals
 :::
 
 ------------------------------------------------------------------------
@@ -352,6 +435,14 @@ Each stream gets its own linear embedding (shared across time steps); static cov
 $$\begin{gathered}\mathbf{A}_t^0,\mathbf{a}_t^0=\operatorname{Linear}_A(\mathbf{A}_t,\mathbf{a}_t),\qquad \mathbf{X}_t^0=\operatorname{Linear}_X(\mathbf{X}_t),\\ \mathbf{Y}_t^0,\hat{\mathbf{Y}}_t^0=\operatorname{Linear}_Y(\mathbf{Y}_t,\hat{\mathbf{Y}}_t),\qquad \tilde{\mathbf{V}}=\operatorname{Linear}_V(\mathbf{V})\end{gathered}$$
 :::
 
+::: {.notes}
+- **Sequence lengths differ.** Treatment and outcome streams have length $t+\tau-1$; the covariate stream has length $t$. Cross-attention handles mismatched lengths naturally (queries and keys can have different counts)
+- **Embeddings** (Eq. 2): $\operatorname{Linear}_A:\mathbb{R}^{d_a}\to\mathbb{R}^{d_h}$ on one-hot treatments, $\operatorname{Linear}_X:\mathbb{R}^{d_x}\to\mathbb{R}^{d_h}$, $\operatorname{Linear}_Y:\mathbb{R}^{d_y}\to\mathbb{R}^{d_h}$, $\operatorname{Linear}_V:\mathbb{R}^{d_v}\to\mathbb{R}^{d_h}$. Superscript $0$ = input to block 1
+- Weights are shared across time, and the same $\operatorname{Linear}_A$ embeds factual $\mathbf{A}$ and planned $\mathbf{a}$. Likewise $\operatorname{Linear}_Y$ embeds true $\mathbf{Y}$ and predicted $\hat{\mathbf{Y}}$. So at inference the model can't tell a real value from a planned or predicted one, which is the point
+- **Index alignment:** the treatment stream is shifted by one, so position $i$ carries $\mathbf{A}_{i-1}$. The representation at $i$ never contains the current treatment $\mathbf{A}_i$ it must be balanced against
+- $\tilde{\mathbf{V}}$ is a single $d_h$ vector per patient, broadcast to every time step inside each block
+:::
+
 ------------------------------------------------------------------------
 
 ## Multi-Input Transformer Blocks
@@ -381,6 +472,17 @@ The usual output projection after concatenation is **dropped** "to reduce risk o
 **Causal masking:** attention logits to future positions are set to $-\infty$, so information flows only forward in time, in every self- and cross-attention
 :::
 
+::: {.notes}
+- **Shapes.** Input $\mathrm{H}\in\mathbb{R}^{T\times d_h}$. Per head: $Q=\mathrm{H}W_Q$, $K=\mathrm{H}W_K$, $V=\mathrm{H}W_V$ with $W\in\mathbb{R}^{d_h\times d_{qkv}}$ (plus biases). $QK^\top\in\mathbb{R}^{T\times T}$; row $i$ scores position $i$ against every position $j$
+- **Softmax** is row-wise, so each row of weights is non-negative and sums to 1; output row $i$ is a convex combination of value rows
+- **Why** $\sqrt{d_{qkv}}$: if entries of $q,k$ are roughly independent with unit variance, $q^\top k$ has variance $d_{qkv}$. Dividing by $\sqrt{d_{qkv}}$ brings it back to $\approx 1$, so the softmax doesn't saturate and gradients don't vanish
+- **Heads.** $n_h$ heads with $d_{qkv}=d_h/n_h$; concatenation gives back $T\times d_h$. Because the output projection $W_O$ is dropped, $d_h$ must be divisible by $n_h$ (hence the rounding in Appendix H)
+- **Cross-attention.** $Q$ from stream A ($T_A\times d_{qkv}$), $K,V$ from stream X ($T_X\times d_{qkv}$); scores are $T_A\times T_X$, output is $T_A\times d_h$. Each stream does two cross-attentions, one per other stream, and the outputs are summed ("parallel attention combination")
+- **Causal mask:** add $M$ with $M_{ij}=-\infty$ for $j>i$ before the softmax, so $e^{-\infty}=0$ weight
+- **LayerNorm:** $\operatorname{LN}(\mathbf{h})=\frac{\gamma}{\sigma}\odot(\mathbf{h}-\mu)+\beta$, with $\mu,\sigma$ over the $d_h$ features of one time step. Residual: $\operatorname{LN}(\text{sublayer}(\mathbf{h})+\mathbf{h})$
+- Full equations: backup slide C
+:::
+
 ------------------------------------------------------------------------
 
 ## Relative Positional Encoding
@@ -408,6 +510,16 @@ $$(\operatorname{Attn})_i=\sum_{j}\alpha_{ij}\,(V_j+a^{V}_{ij})$$
 In the ablation, swapping in absolute PE is the **single most damaging change** ($+1.00$ RMSE at $\tau=6,\gamma=4$)
 :::
 :::::
+
+::: {.notes}
+- Attention alone is **permutation-equivariant**: shuffle the rows of $\mathrm{H}$ and the output rows shuffle the same way. Order must be injected
+- **Formula, piece by piece.** $j-i\le 0$ under causal masking = how many steps back. $\operatorname{clip}(x,l_{\max})=\max\{-l_{\max},\min\{l_{\max},x\}\}$. $w^K_\ell,w^V_\ell\in\mathbb{R}^{d_{qkv}}$ are learned, one per offset $\ell$
+- **Score:** $Q_i^\top(K_j+a^K_{ij})=Q_i^\top K_j+Q_i^\top a^K_{ij}$. The second term is a content-dependent bias for "$j$ is $\ell$ steps before me". So the model can learn e.g. "attend strongly to the treatment 2 steps back"
+- **Value:** $V_j+a^V_{ij}$ means the message passed from $j$ also carries "I'm from $\ell$ steps ago", so position information reaches later layers
+- **Parameters:** only non-positive offsets are needed with causal masking, so $(l_{\max}+1)$ vectors of size $d_{qkv}$ per table, shared across heads, blocks and all three subnetworks. $l_{\max}=15/20/30$
+- **Generalization:** every offset beyond $l_{\max}$ maps to the same vector, so a test sequence longer than any training sequence only produces offsets the model has already seen
+- **Ablation:** absolute PE gives $+1.00$ at $\tau=6,\gamma=4$, i.e. RMSE goes from 0.93 to 1.93, more than doubling
+:::
 
 ------------------------------------------------------------------------
 
@@ -441,6 +553,15 @@ Goal (b): an adversary. If it *can't* recover $\mathbf{A}_t$ from $\mathbf{\Phi}
 
 ::: callout
 Intuition: if $\mathbf{\Phi}_t$ carries no information about which treatment was chosen, then comparing outcomes across treatments *conditional on* $\mathbf{\Phi}_t$ is no longer confounded by the history
+:::
+
+::: {.notes}
+- **Pooling (Eq. 10).** For $i\le t$, average the three stream outputs of the last block $B$; for $i>t$ there is no covariate stream, so average two. Then $\mathbf{\Phi}_t=\operatorname{ELU}(\operatorname{Linear}(\tilde{\mathbf{\Phi}}_t))\in\mathbb{R}^{d_r}$
+- $\mathbf{A}^B_{i-1}$: treatment index lags by one (left shift), so $\mathbf{\Phi}_i$ never contains $\mathbf{A}_i$. $\operatorname{ELU}(z)=z$ for $z>0$, $e^z-1$ otherwise
+- **Why** $G_Y$ **also gets** $\mathbf{A}_t$: if $\mathbf{\Phi}_t\perp\!\!\!\perp\mathbf{A}_t$ and $G_Y$ only saw $\mathbf{\Phi}_t$, it could not represent any treatment effect. Treatment enters $G_Y$ through a separate input
+- **Why balance helps (estimation argument).** $G_Y$ is fit on factual pairs $(\mathbf{\Phi}_t,\mathbf{A}_t)$. For a counterfactual query we evaluate $G_Y(\mathbf{\Phi}_t,\mathbf{a}')$ on patients who got $\mathbf{a}\neq\mathbf{a}'$. If $P(\mathbf{\Phi}\mid\mathbf{A}=\mathbf{a})=P(\mathbf{\Phi}\mid\mathbf{A}=\mathbf{a}')$, those inputs come from the same distribution $G_Y$ was trained on for arm $\mathbf{a}'$: no covariate shift between factual training and counterfactual evaluation
+- *(background)* This mirrors Shalit et al. (2017, CFR): counterfactual error ≤ factual error + a distance between the arms' representation distributions. Balance shrinks the second term
+- **Cost:** if $\mathbf{\Phi}$ throws away confounder information to become balanced, $G_Y$ can no longer adjust for it, which introduces bias. Hence a small $\alpha$
 :::
 
 ------------------------------------------------------------------------
@@ -506,6 +627,16 @@ $$L_{\text{conf}}=-\sum_{j=1}^{d_a}\frac{1}{d_a}\log G_A^{j}(\mathbf{\Phi}_t)$$
 ::::
 ::::::
 
+::: {.notes}
+- **Who gets which gradient.** $L_{G_Y}\to\theta_Y,\theta_R$. $L_{\text{conf}}\to\theta_R$ only ($\theta_A$ frozen). $L_{G_A}\to\theta_A$ only ($\theta_R$ frozen). So the classifier learns to detect treatment, and the representation learns to make *that* classifier output uniform
+- $L_{G_A}=-\log G_A^{\mathbf{A}_t}(\mathbf{\Phi}_t)$: cross-entropy picks out the log-probability of the true treatment
+- **CDC decomposes nicely:** $L_{\text{conf}}=-\frac{1}{d_a}\sum_j\log p_j=\log d_a+\mathrm{KL}(U\,\|\,p)$, with $U$ uniform. Bounded below by $\log d_a$, with a unique minimizer $p=U$
+- **Gradient reversal is unbounded:** $\mathbf{\Phi}$ maximizes $-\log p_{\text{true}}$, which $\to\infty$ as $p_{\text{true}}\to 0$. The optimum pushes the classifier to be *confidently wrong*, which still means $\mathbf{\Phi}$ carries treatment information (just flip the label)
+- **Vanishing gradients, concretely:** the gradient of cross-entropy w.r.t. the logits is $p-e_{\text{true}}$. When $G_A$ becomes accurate, $p\approx e_{\text{true}}$ and the reversed gradient reaching $\mathbf{\Phi}$ is $\approx 0$. For CDC the gradient is $p-U$, which is *largest* exactly when $G_A$ is confident
+- Domain confusion (Tzeng et al., 2015) uses the same uniform-target trick with domain labels instead of treatment labels
+- Bar chart: my schematic, not from the paper
+:::
+
 ------------------------------------------------------------------------
 
 ## Training: Adversarial Objective + EMA
@@ -537,6 +668,16 @@ Defaults: $\alpha=0.01$ (rising exponentially during training), $\beta=0.99$
 :::
 :::::
 
+::: {.notes}
+- **Reading the objective.** Line 1: $(\theta_Y,\theta_R)$ minimize factual MSE plus $\alpha L_{\text{conf}}$ with the classifier fixed at $\hat\theta_A$. Line 2: $\theta_A$ minimizes $\alpha L_{G_A}$ with the representation fixed at $\hat\theta_R$. Each line is a minimization, but they couple through $G_A$'s accuracy, so the solution concept is an **equilibrium** (each player best-responds to the other)
+- In practice: alternating single gradient steps, not inner loops to convergence (Algorithm 1, backup E). The $\alpha$ in line 2 only rescales the classifier's effective learning rate
+- **EMA:** $\theta_{\text{EMA}}^{(i)}=\beta\theta_{\text{EMA}}^{(i-1)}+(1-\beta)\theta^{(i)}$, an exponentially weighted average with effective window $1/(1-\beta)=100$ steps. Each player trains against the opponent's EMA weights
+- Why it helps *(background)*: in adversarial games, plain gradient descent iterates can orbit the equilibrium (e.g. bilinear games) while their *average* converges to it. EMA is a cheap running average of the iterates
+- $\alpha$ **warm-up:** $\alpha_e=\alpha\big(\tfrac{2}{1+e^{-10e/n_e}}-1\big)$, from 0 to $\approx 0.9\alpha$ at $30\%$ of training. Learn to predict first, then balance
+- **Masking augmentation:** duplicate each sequence, sample $t_s$, and set the attention logits to the last $t_s$ covariate positions to $-\infty$. Training then sees both the full-covariate case ($\tau=1$) and the no-future-covariate case ($\tau>1$)
+- **DropAttention:** zero individual $\alpha_{ij}$ with prob. $p$ (standard dropout rescaling). **Teacher forcing:** true $\mathbf{Y}$ fed in during training, $\hat{\mathbf{Y}}$ at test time, which creates a train/test mismatch (exposure bias) that grows with $\tau$
+:::
+
 ------------------------------------------------------------------------
 
 ## Theory: CDC Yields Balanced Representations
@@ -566,6 +707,16 @@ i.e., the representation is **balanced across treatments**
 - Perfect balance can discard outcome-relevant information, so $\alpha$ is a trade-off
 :::
 :::::
+
+::: {.notes}
+- **Setup.** $\pi_j=P(\mathbf{A}_t=a_j)$. $P^\Phi_j$ = distribution of $\mathbf{\Phi}_t$ in arm $j$. Mixture $P^\Phi=\sum_j\pi_jP^\Phi_j$ = distribution over all patients
+- **Classifier's problem (Eqs. 22–23):** maximize $\sum_j\pi_j\mathbb{E}_{P^\Phi_j}[\log G_A^j]$ subject to $\sum_jG_A^j=1$. The solution is Bayes' rule: $G_A^{*j}(x)=\pi_jP^\Phi_j(x)/P^\Phi(x)$
+- **Representation's problem (Eq. 21):** maximize $\sum_j\mathbb{E}_{x\sim P^\Phi}[\log G_A^{*j}(x)]$, the population version of minimizing $L_{\text{conf}}$
+- **Plug in:** $\log G_A^{*j}=\log\pi_j+\log P^\Phi_j-\log P^\Phi$. Taking $\mathbb{E}_{P^\Phi}$: $\mathbb{E}_{P^\Phi}[\log P^\Phi_j-\log P^\Phi]=-\mathrm{KL}(P^\Phi\|P^\Phi_j)$. So the objective is $-\sum_j\mathrm{KL}(P^\Phi\|P^\Phi_j)+\text{const}$
+- **Conclusion:** each KL $\ge0$, with equality iff $P^\Phi_j=P^\Phi$. All zero iff all arms are identical. "Reversed" = the mixture is the first argument
+- **Caveats:** this is about the population optimum with an optimal classifier. No statement about finite samples, about whether alternating SGD reaches it, or about multi-step bias. *(background)* CRN also has a GAN-style population result that its minimax optimum is balanced, so the practical difference between GR and CDC is optimization behaviour, not the target
+- **Trade-off:** exact balance + outcome accuracy can conflict when a feature predicts both treatment and outcome; $\alpha=0.01$ sets the exchange rate
+:::
 
 ------------------------------------------------------------------------
 
@@ -613,6 +764,15 @@ Only **factual** outcomes evaluable
 :::
 :::::
 
+::: {.notes}
+- **Why simulators:** RMSE on counterfactuals needs $\mathbf{Y}[\overline{\mathbf{a}}]$ for plans not taken; only a simulator provides it
+- **Tumor (Eq. 68):** $\mathbf{Y}_{t+1}=(1+\rho\log\frac{K}{\mathbf{Y}_t}-\beta_cC_t-(\alpha_rd_t+\beta_rd_t^2)+\varepsilon_t)\mathbf{Y}_t$. Gompertz growth toward capacity $K$; chemo via concentration $C_t$ (decays exponentially, so a lagged effect); radiation linear-quadratic in dose $d_t$ (immediate)
+- **Confounding knob (Eq. 69):** $P(\text{treat})=\sigma\big(\frac{\gamma}{D_{\max}}(\overline{D}_{15}-D_{\max}/2)\big)$. $\gamma=0$ gives $\sigma(0)=\frac12$ regardless of size, i.e. randomized; larger $\gamma$ makes the sigmoid steeper in tumor diameter
+- **Semi-synthetic:** untreated outcome = B-spline trend + GP draw + random function of real vitals; treatment probability is a sigmoid of recent outcomes and vitals (confounding); effects decay over a window. Details on backup K
+- **Metric:** RMSE; tumor RMSE normalized by $V_{\max}=1150\,\text{cm}^3$, computed only on counterfactual outcomes after the rolling origin. Mean ± sd over 5 seeds
+- **Rolling origin:** each test patient contributes a prediction at every possible origin $t$, so one trajectory yields many queries
+:::
+
 ------------------------------------------------------------------------
 
 ## Results: Fully Synthetic (Tumor Growth) {.smaller}
@@ -646,6 +806,15 @@ Normalized RMSE, $\tau=6$, random trajectories (Table 10)
 Gains grow with **confounding** $\gamma$ and **horizon** $\tau$; at low $\gamma$ CRN is close (and best at $\gamma=1$). For **one-step** prediction at $\gamma=4$, CT (1.32) is not better than CRN (1.30)
 :::
 
+::: {.notes}
+- Each cell = normalized RMSE averaged over all test patients, origins and simulated plans, then over 5 seeds
+- **CT vs. CT** ($\alpha=0$): identical for $\gamma\le2$, then 0.80 → 0.77 and 1.00 → 0.93. The CDC term only matters once the arms' history distributions differ enough to need balancing
+- **CT vs. CRN:** 0.93 vs 1.10 at $\gamma=4$ is a 15% reduction; at $\gamma=1$ CRN is marginally better (0.62 vs 0.63)
+- **One step at** $\gamma=4$: CT 1.32 vs CRN 1.30, no advantage. The gains come from chained, multi-step prediction
+- Standard deviations at high $\gamma$ are ~0.25–0.4 (backup J), so many pairwise gaps are within one sd
+- Why errors fall with $\tau$ in random trajectories: more treatment over longer plans shrinks tumors, and small volumes give small absolute errors (backup J)
+:::
+
 ------------------------------------------------------------------------
 
 ## Results: Semi-Synthetic MIMIC-III
@@ -674,6 +843,15 @@ A plain transformer with CRN's loss (EDCT w/ GR) only matches CRN; most of the g
 :::
 :::::
 
+::: {.notes}
+- RMSE on standardized outcomes (units = outcome standard deviations)
+- **Relative gains vs. CRN** (computed): $\tau=1$: $(0.30-0.20)/0.30=33\%$; $\tau=6$: 25%; $\tau=10$: 24%. The paper's 38.5% is averaged over all baselines, which includes the weak MSMs and G-Net
+- **Decomposition** (my reading): CRN → CT ($\alpha=0$) at $\tau=10$ is $0.78\to0.61$; CT ($\alpha=0$) → CT is $0.61\to0.59$. So ~90% of the improvement over CRN comes without any balancing loss
+- **EDCT w/ GR** = one concatenated stream + transformer + CRN's two-stage training and loss. It matches CRN (0.78 at $\tau=10$), so transformer-instead-of-LSTM alone doesn't explain the gain; the three-stream structure does
+- MSMs $>10$ at long $\tau$: products of many inverse probabilities give extreme weights, and a linear outcome model can't absorb them
+- CT's sds ≤ 0.02, so these gaps are well outside seed noise
+:::
+
 ------------------------------------------------------------------------
 
 ## Results: Real-World MIMIC-III
@@ -700,6 +878,14 @@ True counterfactuals are unknown here, so this measures **factual** prediction. 
 :::
 :::::
 
+::: {.notes}
+- RMSE in mmHg of diastolic BP, mean ± sd over 5 random sub-samples
+- **Margin vs. CRN** (computed): $\tau=1$: $(4.84-4.59)/4.84=5.2\%$, difference 0.25 with sds 0.08/0.09, so clearly separated. $\tau=5$: 2.5%, difference 0.26 with sds 0.21/0.29, so within about one sd
+- The jump from $\tau=1$ (≈4.6) to $\tau=2$ (≈9) for every model: beyond one step, covariates are masked and predictions are fed back autoregressively, so errors compound
+- **What is evaluated:** $\mathbb{E}(\mathbf{Y}_{t+\tau}\mid\overline{\mathbf{H}}_t,\overline{\mathbf{A}}_{t:t+\tau-1}=\text{observed})$, the factual conditional mean. A confounded model can fit this well, because the factual data contain the same confounding pattern it learned
+- So this validates the forecaster, not the counterfactual estimates
+:::
+
 ------------------------------------------------------------------------
 
 ## Ablation Study {.smaller}
@@ -723,6 +909,15 @@ True counterfactuals are unknown here, so this measures **factual** prediction. 
 
 ::: callout
 Biggest effects: **relative PE**, **EMA**, and **avoiding gradient reversal**. Balancing itself ($\alpha=0$) matters only at the hardest setting; adding GR to CT is *worse* than no balancing at all
+:::
+
+::: {.notes}
+- Row values are $\Delta$ = variant RMSE − CT RMSE, so $+1.00$ at $\tau=6,\gamma=4$ means 0.93 → 1.93
+- **Group a (architecture internals):** absolute PE is catastrophic at long horizons; non-trainable relative PE (sinusoids on offsets) is as good or slightly better, so *relative vs. absolute* matters, not learned vs. fixed. Removing cross-attention costs +0.10–0.16 at $\gamma=4$
+- **Group b (training/loss):** no EMA costs +0.33–0.38 at $\gamma=4$, as large as anything except absolute PE. $\alpha=0$ costs only +0.07 at the hardest setting and is slightly *better* elsewhere
+- **Key comparison:** GR inside CT ($+0.33$) vs. no balancing ($+0.07$). Under GR, the adversarial term does net harm, consistent with the unbounded objective and vanishing gradients from slide 16
+- **Group c:** collapsing to one stream costs +0.23 at $\tau=6,\gamma=4$ with either loss
+- My reading: the ranking is architecture/PE ≈ training stability > balancing loss
 :::
 
 ------------------------------------------------------------------------
@@ -758,6 +953,13 @@ Fastest neural model: parallel attention plus single-stage training
 
 ::: callout-pink
 Caveat: the standard deviations in Table 4 are large (≈ 0.2–0.35), so the CDC-vs-GR comparison for CRN is suggestive rather than decisive
+:::
+
+::: {.notes}
+- **Left:** same CRN architecture, only the adversarial term swapped (CDC also brings EMA with $\beta=0.99$). At $\tau=6$: $1.10\to0.93$ (−15%). At $\tau\le2$ slightly worse. Sds are ≈0.14–0.36, so suggestive only
+- One interpretation: GR's problems compound over the decoder's multi-step rollout, so a stabler balancing objective pays off more at long horizons
+- **Runtime ratios** (computed): CRN 75.3/13.5 = 5.6×, RMSNs 8.1×, G-Net 8.7×. Includes data generation, averaged over $\gamma$
+- **Why:** an LSTM has $O(T)$ *sequential* steps per layer; attention does $O(T^2)$ work but in $O(1)$ sequential depth, which parallelizes on a GPU. Plus one training stage instead of 2–4, and no Monte Carlo at inference (G-Net does 50 rollouts)
 :::
 
 ------------------------------------------------------------------------
@@ -800,6 +1002,14 @@ Fig. 6: RMSE increase when a subnetwork's cross-attention is removed (semi-synth
 ::::::
 :::::::::::
 
+::: {.notes}
+- **t-SNE** maps $\mathbf{\Phi}_t\in\mathbb{R}^{d_r}$ to 2D by matching neighbour probabilities (Gaussian in high-D, Student-t in 2D). It preserves *local* neighbourhoods; cluster sizes and inter-cluster distances are not meaningful
+- **What balance should look like:** in every local neighbourhood, the treatment mix ≈ the global treatment mix ($P(\mathbf{A}\mid\mathbf{\Phi})\approx P(\mathbf{A})$)
+- **Failure for large tumors:** at $\gamma=4$, $P(\text{treat}\mid\text{large tumor})\approx1$, so $P^\Phi_{\text{untreated}}$ has almost no mass there. No representation can make two distributions equal where one has no support: an **overlap** violation that no loss can fix
+- **Importance score (Appendix O):** $\Delta$RMSE when a stream's cross-attention is removed; the stream still contributes to the pooled average but stops exchanging information
+- Treatment stream importance ≈0 at small $\tau$, rising with $\tau$: for one step the current treatment enters directly through $G_Y$'s $\mathbf{A}_t$ input; for multi-step, the planned sequence must be read through the treatment stream
+:::
+
 ------------------------------------------------------------------------
 
 ## Strengths and Limitations
@@ -828,6 +1038,16 @@ Fig. 6: RMSE increase when a subnetwork's cross-attention is removed (semi-synth
 :::
 :::::
 
+::: {.notes}
+- My reading; the paper lists no limitations
+- **Ignorability:** if an unobserved $U$ drives both $\mathbf{A}$ and $\mathbf{Y}$, then $\mathbb{E}(\mathbf{Y}\mid\overline{\mathbf{H}},\mathbf{A}=\mathbf{a})\neq\mathbb{E}(\mathbf{Y}[\mathbf{a}]\mid\overline{\mathbf{H}})$ for every estimator, balanced or not. Balancing removes the dependence of $\mathbf{\Phi}$ on $\mathbf{A}$; it can't remove the dependence of $U$ on $\mathbf{A}$
+- **Uncertainty:** $G_Y$ outputs a conditional mean; no predictive or epistemic intervals. MC dropout, ensembles or a distributional head would be natural add-ons
+- **Autoregressive mean rollout** approximates the G-formula only when dynamics are close to linear in $\mathbf{Y}$ (slide 8 note)
+- **Static plans, discrete treatments:** no dynamic regimes, no doses
+- **Balance doesn't dominate:** see the $\alpha=0$ rows
+- Speed-up ratios computed from Table 12
+:::
+
 ------------------------------------------------------------------------
 
 ## Why This Matters for Clinical Data
@@ -854,6 +1074,14 @@ Fig. 6: RMSE increase when a subnetwork's cross-attention is removed (semi-synth
 Would a CT-style model trained on multi-site data (e.g., PCORnet / OMOP) give stable counterfactuals across sites, or only better forecasts?
 :::
 
+::: {.notes}
+- **Confounding by indication** = treatment assigned because of prognostic factors, i.e. $\overline{\mathbf{H}}\to\mathbf{A}$ and $\overline{\mathbf{H}}\to\mathbf{Y}$
+- **Checking overlap in practice:** fit a propensity model $\hat P(\mathbf{A}_t\mid\overline{\mathbf{H}}_t)$, look at the distribution of propensities per arm, and trim or flag histories with $\hat P$ near 0 or 1
+- **Hidden confounding:** sensitivity analysis (e.g. marginal sensitivity models that bound how much the true propensity can differ from the observed one) gives bounds rather than point estimates
+- **Validating counterfactuals:** reproduce known RCT effects (target-trial emulation), natural experiments, or semi-synthetic benchmarks built on our own covariates, as the paper does with MIMIC
+- **Discussion hook:** if a representation captured mechanisms (SMS), cross-site shift should change only a few parts of the model. Factual-RMSE gains alone don't tell us whether that is happening
+:::
+
 ------------------------------------------------------------------------
 
 ## Key Takeaways
@@ -872,6 +1100,14 @@ Would a CT-style model trained on multi-site data (e.g., PCORnet / OMOP) give st
 
 ::: callout-pink
 **4.** CT beats LSTM baselines, most clearly at long horizons and high confounding. The evidence for *counterfactual* correctness is still synthetic, and everything rests on no unobserved confounding
+:::
+
+::: {.notes}
+- **1.** The estimand is $\mathbb{E}(\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}]\mid\overline{\mathbf{H}}_t)$; regression on observed treatments is biased for $\tau>1$ because intermediate covariates are both mediators and confounders
+- **2.** Three streams with self- and cross-attention, clipped relative PE, causal masking, and a pooled $\mathbf{\Phi}_t$
+- **3.** CDC $=\log d_a+\mathrm{KL}(U\|G_A)$: bounded, with the uniform as its unique target; its population optimum is a balanced $\mathbf{\Phi}$
+- **4.** Ablations: relative PE and EMA matter most; balancing helps only under strong confounding; real-world evaluation is factual only
+- Backup slides follow appendices A–O for questions
 :::
 
 # Appendix {background-color="#08080F"}
@@ -900,6 +1136,10 @@ Backup slides following the paper's appendices (A–O)
 | **M** | Runtime and model size | Parameter counts (Table 13) | 46 |
 | **N** | Learned representations | Both t-SNE panels (Fig. 5) | 47 |
 | **O** | Subnetwork importance | Covered in the main talk (slide 25) | 25 |
+:::
+
+::: {.notes}
+- Backup only. Use the table to jump during Q&A
 :::
 
 ------------------------------------------------------------------------
@@ -932,6 +1172,13 @@ $$\begin{aligned}\mathbb{E}\big(\mathbf{Y}_{t+\tau}[\overline{\mathbf{a}}_{t:t+\
 Simulate the intermediate covariates and outcomes step by step **under the plan**, then average the final outcome over them. G-Net does this literally with Monte Carlo sampling; CT avoids it with balanced representations
 :::
 
+::: {.notes}
+- **Fig. 3:** $\mathbf{U}_t$ affects $\mathbf{X}$ and $\mathbf{Y}$ but has no arrow into $\mathbf{A}$. That missing arrow *is* sequential ignorability in graph form
+- **Reading the integral:** the first factor is an ordinary regression of the final outcome on history, intermediate path and plan. The product is the probability of an intermediate path $(\mathbf{x}_j,\mathbf{y}_j)_{j=t+1}^{t+\tau-1}$ when treatments follow the plan. Integrate the regression over that path distribution
+- Each factor conditions on *planned* treatments $\overline{\mathbf{a}}_{t:j-1}$, which is valid only because ignorability makes "observed under $\mathbf{a}$" equal "would happen under $\mathbf{a}$"
+- G-Net estimates the path distribution and averages Monte Carlo rollouts. CT never writes the integral; it rolls forward with point predictions and relies on balance for the treatment comparison
+:::
+
 ------------------------------------------------------------------------
 
 ## B · The Wider Method Landscape (Table 5)
@@ -960,6 +1207,11 @@ C = consistency, SO = sequential overlap, SI = sequential ignorability, Cov = ig
 **Why excluded:** GP methods can't use static covariates or multiple outcomes and don't scale; SyncTwin handles one binary treatment at one time; DCRN needs a *stronger* ignorability. **RL** methods assume Markov states, but here the history grows with time
 :::
 :::::
+
+::: {.notes}
+- C/SO/SI as on slide 9. **Cov** = ignorability given only current covariates (stronger: it ignores the rest of the history). **CSI** = continuous-time SI. **DGM** = assumes a parametric data-generating model
+- Exclusions: GP methods don't handle static covariates or multiple outcomes and scale as $O(N^3)$; SyncTwin covers one binary treatment at one time; DCRN needs the stronger Cov assumption; RL methods assume a Markov state, but here the sufficient statistic is the growing history
+:::
 
 ------------------------------------------------------------------------
 
@@ -1026,6 +1278,15 @@ The treatment tensors are **left-shifted**: at step $t$ the block sees $\mathbf{
 ::::
 ::::::
 
+::: {.notes}
+- **Step 1:** $\tilde{\mathrm{A}}=\operatorname{LN}(\operatorname{MHA}(\mathrm{A},\mathrm{A},\mathrm{A})+\mathrm{A})$, self-attention with residual and LN
+- **Step 2:** queries from $\tilde{\mathrm{A}}$, keys/values from $\mathrm{X}$ (and separately from $\mathrm{Y}$). The output has the treatment stream's length, with information pulled from the other stream
+- **Step 3:** $\tilde{\tilde{\mathrm{A}}}=\tilde{\mathrm{A}}_\mathrm{X}+\tilde{\mathrm{A}}_\mathrm{Y}+\mathbf{1}\tilde{\mathbf{V}}^\top$. $\mathbf{1}\tilde{\mathbf{V}}^\top$ is the $T\times d_h$ matrix with $\tilde{\mathbf{V}}$ repeated on every row
+- **Step 4:** position-wise $\operatorname{FF}(\mathbf{h})=W_2\operatorname{ReLU}(W_1\mathbf{h}+b_1)+b_2$ with residual and LN
+- Notation trap: $V(\cdot)$ is the value map; $\mathbf{V}$ is static covariates
+- The diagram is my drawing from the equations
+:::
+
 ------------------------------------------------------------------------
 
 ## D · Absolute vs. Relative Positional Encoding
@@ -1059,6 +1320,13 @@ Neighbouring steps get similar codes, and a time shift is a linear transformatio
 ::::
 ::::::
 
+::: {.notes}
+- **Sinusoids:** dimension pair $j$ has frequency $1/10000^{2j/d_h}$, from fast (small $j$) to slow (large $j$), like clock hands. A shift by $k$ steps is a fixed rotation of each $(\sin,\cos)$ pair, so offsets are linearly recoverable
+- **Absolute PE** is added once at the input; relative PE enters every attention layer through keys and values
+- **Learned absolute PE** needs $T\times d_h$ parameters and has no vector for positions $>T$
+- The non-trainable relative variant applies the same sinusoids to the offset $j-i$; it does as well as learned relative PE ($-0.03$), so the relative-vs-absolute choice is what matters
+:::
+
 ------------------------------------------------------------------------
 
 ## E · The Training Loop (Algorithm 1)
@@ -1088,6 +1356,13 @@ $$\alpha_e=\alpha\cdot\Big(\frac{2}{1+\exp(-10\,e/n_e)}-1\Big)$$
 $\alpha_e$ rises from 0 toward $\alpha=0.01$ over epochs $e=1,\dots,n_e$, so the model first learns to predict, then to balance
 :::
 :::::
+
+::: {.notes}
+- Order per iteration: $G_Y$ step, then representation step (against the EMA classifier), EMA update of $\theta_Y,\theta_R$, then classifier step (on the EMA representation), EMA update of $\theta_A$
+- Each player sees the opponent's **smoothed** parameters, which damps the oscillation of simultaneous adversarial updates
+- Written as SGD; actual optimizer is Adam
+- **Warm-up:** at $e=0$ the bracket is $2/2-1=0$; at $e/n_e=0.3$ it's $2/(1+e^{-3})-1\approx0.905$; it tends to 1. Same schedule for CRN's $\lambda$ (from Ganin & Lempitsky, 2015)
+:::
 
 ------------------------------------------------------------------------
 
@@ -1123,6 +1398,14 @@ Compare CRN's gradient reversal, which **maximizes** the classifier's loss and s
 ::::
 ::::::
 
+::: {.notes}
+- $\pi_j$ renamed from the paper's $\alpha_j$ to avoid clashing with the CDC weight
+- **Step 1 derivation:** pointwise in $x'$, maximize $\sum_j\pi_jP^\Phi_j(x')\log g_j$ subject to $\sum_jg_j=1$. The Lagrangian gives $g_j\propto\pi_jP^\Phi_j(x')$, i.e. Bayes' rule
+- **Step 2:** $\log G_A^{*j}=\log\pi_j+\log P^\Phi_j-\log P^\Phi$; take $\mathbb{E}_{P^\Phi}$ to get $\log\pi_j-\mathrm{KL}(P^\Phi\|P^\Phi_j)$
+- **KL asymmetry:** $\mathrm{KL}(P\|Q)=\mathbb{E}_P[\log P/Q]$ heavily penalizes $Q\approx0$ where $P>0$. Here $P$ is the mixture, so the objective especially punishes regions where one arm has no mass (the overlap failure again)
+- "No stopping point" for GR is my reading of its instability; the paper shows it empirically
+:::
+
 ------------------------------------------------------------------------
 
 ## G · How the Baselines Work (Appendix G)
@@ -1151,6 +1434,13 @@ through a gradient-reversal layer: $G_A$ minimizes the cross-entropy, $\mathbf{\
 
 ::: callout
 All baselines use PyTorch Lightning, Adam, teacher forcing and the same random search as CT, so differences come from the method, not the tuning budget
+:::
+
+::: {.notes}
+- **Stabilized weights:** the denominator $f(\mathbf{A}_n\mid\overline{\mathbf{H}}_n)$ removes history-driven assignment; the numerator $f(\mathbf{A}_n\mid\overline{\mathbf{A}}_{n-1})$ keeps weights centred near 1 to reduce variance. Truncation at the 1st/99th percentiles trades a little bias for much less variance
+- **CRN loss:** $\|\mathbf{Y}_{t+1}-G_Y\|^2-\lambda\,\mathrm{CE}$. The gradient-reversal layer is the identity going forward and multiplies the gradient by $-\lambda$ going backward, so $G_A$ minimizes CE while $\mathbf{\Phi}$ maximizes it
+- **G-Net:** samples $\mathbf{X}_{t+k}=\hat{\mathbb{E}}(\cdot)+\text{residual}$, with residuals drawn from a 10% holdout; mean of $M=50$ rollouts
+- Same tuning budget for every model
 :::
 
 ------------------------------------------------------------------------
@@ -1191,6 +1481,13 @@ Model selection uses **factual** error only, the same for all models, because co
 ::::
 ::::::
 
+::: {.notes}
+- $C=\max\{d_a,d_y,d_x,d_v\}$, so hidden sizes scale with the input width
+- 50 random draws per model, selected by **factual** validation RMSE. Model selection therefore never directly targets counterfactual error, the realistic constraint for real data
+- CT gets ~60% more epochs (EMA slows convergence) and smaller batches (attention memory is $O(T^2)$ and the masked copies double the batch)
+- $d_h$ rounded up to a multiple of $n_h$ because there is no output projection
+:::
+
 ------------------------------------------------------------------------
 
 ## I · EDCT: The Single-Subnetwork Ablation
@@ -1220,6 +1517,12 @@ decoder input: $\operatorname{Linear}(\operatorname{Concat}(\mathbf{a}_{t-1},\ha
 **Result:** with GR it only matches CRN and is unstable; even with CDC it loses to CT at $\tau=6,\gamma=4$ (+0.23). The three-stream design matters
 :::
 :::::::
+
+::: {.notes}
+- **Encoder input:** $\mathbf{h}^0_t=\operatorname{Linear}(\operatorname{Concat}(\mathbf{A}_{t-1},\mathbf{Y}_t,\mathbf{X}_t,\mathbf{V}))$, so all modalities share one embedding and one attention pattern
+- **Decoder:** input $\operatorname{Linear}(\operatorname{Concat}(\mathbf{a}_{t-1},\hat{\mathbf{Y}}_t,\mathbf{V}))$; cross-attends to the encoder's $\overline{\mathbf{\Phi}}_t$, hence $d_h=d_r$
+- Two-stage like CRN. Same transformer ingredients as CT, so the gap to CT ($+0.23$) isolates the effect of separate streams
+:::
 
 ------------------------------------------------------------------------
 
@@ -1253,6 +1556,14 @@ $\overline{D}_{15}$ = mean tumor diameter over the last 15 days. $\gamma=0$ is a
 Tuned separately for every $\gamma$ on 1,000 factual validation series; 5 seeds
 :::
 :::::
+
+::: {.notes}
+- Bracket = per-step growth factor: next volume = (1 + net rate) × current volume
+- $\rho\log(K/\mathbf{Y}_t)$: Gompertz growth, zero at carrying capacity $K$. $\beta_cC_t$: chemo kill proportional to drug concentration, which decays exponentially between doses. $\alpha_rd_t+\beta_rd_t^2$: linear-quadratic radiation response, immediate
+- $\beta_c,\alpha_r,\beta_r$ drawn per patient from a 3-component mixture; the component index is the static covariate. This creates treatment-effect heterogeneity the model must learn from $\mathbf{V}$
+- **Assignment:** $\sigma\big(\frac{\gamma}{D_{\max}}(\overline{D}_{15}-D_{\max}/2)\big)$. The argument is 0 when the mean diameter is half the max; $\gamma$ is the slope
+- Treatments coded as one 4-level categorical (none/chemo/radio/both)
+:::
 
 ------------------------------------------------------------------------
 
@@ -1300,6 +1611,12 @@ In (a), CT, CT ($\alpha=0$) and CRN are nearly tied. The gap opens in (b) and (c
 :::
 :::::
 
+::: {.notes}
+- (a) one-step: CT, CT ($\alpha=0$) and CRN nearly coincide; one-step prediction needs little extrapolation
+- (b), (c) $\tau=6$: gaps open for $\gamma\ge3$. The advantage is a multi-step one
+- MSMs degrade fastest with $\gamma$: linear outcome model + increasingly extreme weights
+:::
+
 ------------------------------------------------------------------------
 
 ## J · One-Step and Single-Sliding Results (Tables 9, 11)
@@ -1334,6 +1651,12 @@ In (a), CT, CT ($\alpha=0$) and CRN are nearly tied. The gap opens in (b) and (c
 
 ::: callout-pink
 Two things the main tables hide: at one step the CDC loss gives **no gain** (CT ($\alpha=0$) is best at $\gamma=1,3,4$), and in the single-sliding setting at $\gamma=4$, **RMSNs beat CT for** $\tau\le3$. CT wins at the longest horizons, where CRN degrades sharply
+:::
+
+::: {.notes}
+- **One-step:** CT vs CT ($\alpha=0$) differ by ≤0.02, within seed noise; CDC brings no one-step gain
+- **Single sliding at** $\gamma=4$: RMSNs best for $\tau\le3$. One possible reason (my reading): with a single treatment, the IPTW product has few non-trivial factors at short horizons, so weights stay well-behaved; as $\tau$ grows the product variance grows (0.94 → 1.58)
+- CRN degrades 1.11 → 1.83 with $\tau$; CT stays nearly flat 1.01 → 1.29
 :::
 
 ------------------------------------------------------------------------
@@ -1378,6 +1701,12 @@ Errors *fall* with $\tau$ here: treatment shrinks tumors, and small volumes are 
 :::
 :::::
 
+::: {.notes}
+- $\gamma=0$: CT and CT ($\alpha=0$) within 0.01, as expected: with randomized assignment $P^\Phi_j$ are already equal, so $L_{\text{conf}}$ is near its minimum from the start
+- $\gamma=4$: CT beats CT ($\alpha=0$) by 0.03–0.07 at every horizon, the paper's cleanest evidence that the balancing term itself helps
+- Sds ≈0.25–0.4 at $\gamma=4$, so per-horizon gaps to the runner-up are within one sd
+:::
+
 ------------------------------------------------------------------------
 
 ## K · The Semi-Synthetic Simulator (Appendix K)
@@ -1410,6 +1739,14 @@ Effects last a window $w^l$, decay with the inverse square of time, are scaled b
 :::
 :::::
 
+::: {.notes}
+- $j$ indexes outcomes ($d_y=2$), $l$ treatments ($d_a=3$)
+- **Eq. 70:** B-spline trend (rapid decline / mild decline / stable) + GP draw $g^j(t)$ (Matérn kernel, a random smooth wiggle) + $f^j_Z(\mathbf{X}_t)$, a random function of real vitals via random Fourier features + small noise
+- **Eq. 71:** $\overline{A}_{T_l}(\overline{\mathbf{Y}}_{t-1})$ = mean of the last $T_l$ outcomes. Treatment probability rises with recent outcomes and vitals, which is the confounding
+- **Eq. 73:** effect window $w^l$, inverse-square decay, scaled by $p$, combined across treatments via $\min$; $\beta_{lj}\in\{c,0\}$ gives sparse treatment–outcome links. The printed denominator $(w^l-i)^2$ presumably means decay in $t-i$
+- Evaluation: one step = all $2^3=8$ combinations; multi-step = 10 random plans per patient and origin, $\tau_{\max}=10$
+:::
+
 ------------------------------------------------------------------------
 
 ## L · Real-World Protocol (Appendix L)
@@ -1433,6 +1770,12 @@ Every patient's *actual* treatments are fed in, so this is still a test of **fac
 :::
 ::::
 ::::::
+
+::: {.notes}
+- $d_x=25$, $d_v=44$ (one-hot), $d_a=2$, $d_y=1$; hourly, forward/backward fill, standardized
+- Rolling origin with $\tau_{\max}=5$: slide the origin along each sub-trajectory, mask covariates after it, predict $\tau$ ahead, report error in mmHg
+- Actual future treatments are fed in, so this estimates the factual conditional mean, not a counterfactual
+:::
 
 ------------------------------------------------------------------------
 
@@ -1459,6 +1802,11 @@ On the small tumor simulator CT is mid-sized (10–11K). On the MIMIC-III data i
 Sizes come from separate tuning per model, so they reflect what each search preferred, not a controlled comparison at equal size
 :::
 :::::
+
+::: {.notes}
+- On MIMIC: CT 45K vs. 151K–477K (semi-synthetic) and 69K vs. 219K–947K (real), i.e. 3–14× smaller than the other neural models
+- So the gains aren't from extra capacity. But the sizes are each search's preference, not a matched-size comparison
+:::
 
 ------------------------------------------------------------------------
 
@@ -1488,6 +1836,12 @@ Sizes come from separate tuning per model, so they reflect what each search pref
 
 ::: {.callout style="font-size:0.68em"}
 100 tumor-simulator validation patients ($\gamma=4$) × 60 steps = 6,000 points. **Goal:** treatments mixed in (a), outcome varying smoothly in (b). Where the outcome is large (yellow in b), treatments separate in (a): almost no large-tumor patient goes untreated, so there is **no overlap** to balance with
+:::
+
+::: {.notes}
+- Same 6,000 $\mathbf{\Phi}_t$ points in both panels
+- Goal in one line: $P(\mathbf{A}\mid\mathbf{\Phi})\approx P(\mathbf{A})$ (mixed in a) while $\mathbb{E}(\mathbf{Y}_{t+1}\mid\mathbf{\Phi},\mathbf{A})$ varies smoothly (gradient in b)
+- Where (b) is yellow (large tumors), (a) separates: $P(\text{untreated}\mid\text{large})\approx0$ at $\gamma=4$, so there is no support to balance against
 :::
 
 ```{=html}
